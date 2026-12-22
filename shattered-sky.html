@@ -5012,6 +5012,39 @@ function rialaLeg(K,{suit,silv,plate,suitD},side){
   return grp;
 }
 
+function kairoLeg(K,{trou,boot,bootD,gold},side){
+  const {add}=K,R=secRing;
+  const grp=new THREE.Group();
+  add(grp,trou,loftGeo([R(SEC.limb,.075,.080,.090,-side*.02),R(SEC.limb,.010,.146,.162),R(SEC.limb,-.150,.164,.188,side*.008,.006),
+    R(SEC.limb,-.300,.158,.176,side*.010,.010),R(SEC.limb,-.410,.118,.136,0,.012),R(SEC.limb,-.485,.092,.108,0,.010),R(SEC.limb,-.540,.056,.066)],24));
+  const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+  add(shin,trou,loftGeo([R(SEC.limb,.050,.060,.070),R(SEC.limb,.005,.098,.114,0,.018),R(SEC.limb,-.090,.114,.138,side*.006,-.012),
+    R(SEC.limb,-.205,.142,.164,side*.010,-.024),R(SEC.limb,-.270,.146,.160,side*.008,-.016),R(SEC.limb,-.325,.092,.104,0,-.004)],24));
+  // boot shaft, cut to a point at the front, with a gold seam and ankle strap
+  add(shin,boot,loftGeo([R(SEC.limb,-.300,.092,.104,0,0,.022),R(SEC.limb,-.330,.102,.114,0,0,.022),R(SEC.limb,-.430,.074,.090,0,-.010),R(SEC.limb,-.545,.056,.072,0,-.006),R(SEC.limb,-.600,.048,.060)],28));
+  add(shin,gold,[bandGeo([[0,-.318,.128],[0,-.440,.096],[0,-.535,.082]],[.020,.013,.007],.012),
+    loftGeo([R(SEC.limb,-.492,.064,.080,0,-.006),R(SEC.limb,-.510,.074,.090,0,-.006),R(SEC.limb,-.530,.062,.078,0,-.006)],20)]);
+  const foot=animeFoot(K,shin,boot,bootD);
+  grp.userData.shin=shin;grp.userData.foot=foot;
+  return grp;
+}
+const KAIRO_GUST=[ // root                dir                 len  width thick curl
+    [[ .03,.36,-.03],[-.42, 1,-.58],.62,.128,.066, .20],
+    [[-.07,.35,-.02],[-.95, 1,-.50],.66,.126,.066, .20],
+    [[ .11,.34,-.04],[ .06, 1,-.72],.52,.118,.062, .18],
+    [[-.14,.30,-.04],[-1.0,.52,-.42],.60,.118,.060, .16],
+    [[ .16,.28,-.06],[ .52,.80,-.80],.40,.104,.058, .14],
+    [[-.18,.22,-.05],[-1.0,.06,-.58],.46,.100,.052, .10],
+    [[ .19,.21,-.07],[ .72,.26,-.90],.32,.092,.050, .08],
+    [[-.02,.31,-.14],[-.44,.52,-1.0],.66,.128,.066, .16],
+    [[-.11,.25,-.15],[-.80,.20,-1.0],.58,.114,.060, .12],
+    [[ .10,.25,-.16],[ .22,.36,-1.0],.48,.108,.058, .10],
+    [[-.05,.36, .07],[-.86,.86, .02],.46,.100,.054, .18],
+    [[ .07,.35, .08],[-.50, 1, .02],.34,.092,.052, .16]
+];
+const KAIRO_UNDER=[ [[-.13,.31,-.09],[-.86,1,-.80],.40,.090,.050,.10],[[ .13,.31,-.09],[ .74,1,-.86],.38,.090,.050,.10],
+    [[ .00,.17,-.19],[ .06,-.26,-1],.32,.100,.050,-.10],[[-.10,.14,-.17],[-.34,-.62,-1],.27,.080,.044,-.10],[[ .10,.14,-.17],[ .34,-.62,-1],.27,.080,.044,-.10]
+];
 /* ---- KAIRO ----
    Lean and angular: wide shoulders, a hard V to the waist, long legs. Navy
    wrap vest edged in gold over white sleeves, crimson trousers gathered into
@@ -5073,22 +5106,7 @@ ANIME_BODY.kairo=function(def){
   if(pcol)kairoPauldron(K,aL.children[0],pcol,gold);
 
   // ---------------- LEGS ----------------
-  function leg(side){
-    const grp=new THREE.Group();
-    add(grp,trou,loftGeo([R(SEC.limb,.075,.080,.090,-side*.02),R(SEC.limb,.010,.146,.162),R(SEC.limb,-.150,.164,.188,side*.008,.006),
-      R(SEC.limb,-.300,.158,.176,side*.010,.010),R(SEC.limb,-.410,.118,.136,0,.012),R(SEC.limb,-.485,.092,.108,0,.010),R(SEC.limb,-.540,.056,.066)],24));
-    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
-    add(shin,trou,loftGeo([R(SEC.limb,.050,.060,.070),R(SEC.limb,.005,.098,.114,0,.018),R(SEC.limb,-.090,.114,.138,side*.006,-.012),
-      R(SEC.limb,-.205,.142,.164,side*.010,-.024),R(SEC.limb,-.270,.146,.160,side*.008,-.016),R(SEC.limb,-.325,.092,.104,0,-.004)],24));
-    // boot shaft, cut to a point at the front, with a gold seam and ankle strap
-    add(shin,boot,loftGeo([R(SEC.limb,-.300,.092,.104,0,0,.022),R(SEC.limb,-.330,.102,.114,0,0,.022),R(SEC.limb,-.430,.074,.090,0,-.010),R(SEC.limb,-.545,.056,.072,0,-.006),R(SEC.limb,-.600,.048,.060)],28));
-    add(shin,gold,[bandGeo([[0,-.318,.128],[0,-.440,.096],[0,-.535,.082]],[.020,.013,.007],.012),
-      loftGeo([R(SEC.limb,-.492,.064,.080,0,-.006),R(SEC.limb,-.510,.074,.090,0,-.006),R(SEC.limb,-.530,.062,.078,0,-.006)],20)]);
-    const foot=animeFoot(K,shin,boot,bootD);
-    grp.userData.shin=shin;grp.userData.foot=foot;
-    return grp;
-  }
-  const lL=leg(-1),lR=leg(1);lL.position.set(-.150,.42,0);lR.position.set(.150,.42,0);body.add(lL);body.add(lR);
+  const LM={trou,boot,bootD,gold},lL=kairoLeg(K,LM,-1),lR=kairoLeg(K,LM,1);lL.position.set(-.150,.42,0);lR.position.set(.150,.42,0);body.add(lL);body.add(lR);
   parts.lL=lL;parts.lR=lR;
 
   // ---------------- HEAD ----------------
@@ -5109,24 +5127,9 @@ ANIME_BODY.kairo=function(def){
   /* The crest is one gust of wind: everything rakes back and over to his left,
      long on that side, cropped short on the other. The lopsided outline is his
      signature, so no two locks mirror each other. */
-  [ // root                dir                 len  width thick curl
-    [[ .03,.36,-.03],[-.42, 1,-.58],.62,.128,.066, .20],
-    [[-.07,.35,-.02],[-.95, 1,-.50],.66,.126,.066, .20],
-    [[ .11,.34,-.04],[ .06, 1,-.72],.52,.118,.062, .18],
-    [[-.14,.30,-.04],[-1.0,.52,-.42],.60,.118,.060, .16],
-    [[ .16,.28,-.06],[ .52,.80,-.80],.40,.104,.058, .14],
-    [[-.18,.22,-.05],[-1.0,.06,-.58],.46,.100,.052, .10],
-    [[ .19,.21,-.07],[ .72,.26,-.90],.32,.092,.050, .08],
-    [[-.02,.31,-.14],[-.44,.52,-1.0],.66,.128,.066, .16],
-    [[-.11,.25,-.15],[-.80,.20,-1.0],.58,.114,.060, .12],
-    [[ .10,.25,-.16],[ .22,.36,-1.0],.48,.108,.058, .10],
-    [[-.05,.36, .07],[-.86,.86, .02],.46,.100,.054, .18],
-    [[ .07,.35, .08],[-.50, 1, .02],.34,.092,.052, .16]
-  ].forEach(v=>lock(hair,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  KAIRO_GUST.forEach(v=>lock(hair,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
   // darker locks tucked beneath, so the mass has depth between its spikes
-  [ [[-.13,.31,-.09],[-.86,1,-.80],.40,.090,.050,.10],[[ .13,.31,-.09],[ .74,1,-.86],.38,.090,.050,.10],
-    [[ .00,.17,-.19],[ .06,-.26,-1],.32,.100,.050,-.10],[[-.10,.14,-.17],[-.34,-.62,-1],.27,.080,.044,-.10],[[ .10,.14,-.17],[ .34,-.62,-1],.27,.080,.044,-.10]
-  ].forEach(v=>lock(hair,hairLo,v[0],v[1],v[2],v[3],v[4],v[5]));
+  KAIRO_UNDER.forEach(v=>lock(hair,hairLo,v[0],v[1],v[2],v[3],v[4],v[5]));
   // fringe: three uneven blades raked across the brow, one long lock beside each cheek. These never grow with a form.
   [ [[ .08,.330,.140],[-.70,-.46,.50],.250,.060,.028,-.16],[[-.02,.335,.145],[-.86,-.40,.40],.250,.058,.028,-.16],
     [[ .12,.318,.125],[ .52,-.70,.44],.190,.052,.028,-.16]
@@ -6168,6 +6171,100 @@ ANIME_BODY.unit9=function(def){
     j.children[0].geometry=loftGeo([[-.04,.5],[.06,1],[.62,.82],[.86,.60],[1,.10]].map(([u,k],i)=>[[-w*k,.4],[-w*k*.4,1],[w*k*.4,1],[w*k,.4],[w*k,-.4],[-w*k,-.4]].map(q=>[q[0]+(i===4?w*.5:0),u*len,q[1]*.016])),16);return j;};
   [[0,.400],[-.32,.390],[.32,.390],[-.66,.370],[.66,.370],[-1.02,.330],[1.02,.330],[-1.38,.270],[1.38,.270]].forEach(([a,l],i)=>vane([Math.sin(a)*.120,.300+Math.cos(a)*.060-Math.abs(a)*.06,-.120-(i%2)*.004],[Math.sin(a)*1.1,Math.cos(a),-.50],l,.050,i===0?hairHi:i%4<3&&i%4>0?hairM:hairHi));
   add(core,hairM,loftGeo([[[-.020,.250,.200],[.020,.250,.200],[.016,.250,.170],[-.016,.250,.170]],[[-.026,.360,.140],[.026,.360,.140],[.022,.340,.100],[-.022,.340,.100]],[[-.014,.470,.020],[.014,.470,.020],[.012,.390,-.040],[-.012,.390,-.040]],[[-.002,.500,-.150],[.002,.500,-.150],[.002,.380,-.130],[-.002,.380,-.130]]],16));
+  return K.done();
+};
+
+/* ---- KAIRO SYTH ----
+   Kairo's body and Kairo's clothes, a finished world later. The wind that
+   shaped his hair has turned round and blows the other way. The armoured
+   shoulder is gone and so is the sleeve; the arm it left bare is splitting,
+   and there is light on the inside. Nothing in his face is in any hurry. */
+ANIME_BODY.kairosyth=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const ash=c=>{const g=(c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11,m=s=>Math.round((c>>s&255)*.62+g*.38+4);return m(16)<<16|m(8)<<8|m(0);};
+  const skin=toon(ash(p.skin),'skin'),vest=toon(lift(p.gi,.40),'cloth'),vestD=toon(lift(p.collar,.52),'cloth'),trou=toon(Math.max(p.giD>>16&255,p.giD&255)>70?p.giD:lift(shadeHex(p.sash,.8),.31),'cloth'),trim=toon(p.trim,'metal'),
+        slv=toon(lift(p.sleeve,.40),'cloth'),sash=toon(lift(p.sash,.46),'cloth'),sashD=toon(lift(shadeHex(p.sash,.66),.28),'cloth'),boot=toon(lift(p.boot,.28),'cloth'),bootD=toon(lift(shadeHex(p.boot,.6),.18),'cloth'),
+        coll=toon(lift(p.collar,.40),'cloth'),glass=toon(0x3a3048,'metal'),glassD=toon(0x241c30,'metal');
+  parts.skinM=skin;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.55),'hair'),hairLo=toon(shadeHex(p.hair,.72),'hair'),white=toon(0xe6e2ea,'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+
+  // ---------------- HEAD first: the light in the cracks is the light in his eyes ----------------
+  const head=joint(body,0,1.60,0);parts.head=head;head.scale.setScalar(.95);
+  const eyeF=q=>[q[0]*1.03,.154+(q[1]-.156)*.56];
+  const face=animeFace(K,head,skin,hairLo,{
+    HR:[[-.066,.060,.050,.122],[-.032,.124,.108,.072],[.040,.166,.166,.026],[.125,.188,.194,.008],[.200,.196,.202,0],[.290,.190,.198,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]],
+    eye:eyeF,brow:q=>[q[0]*1.0,.196+(q[1]-.214)*.34]});           // level brows, half-shut eyes: calm, not angry
+  const glow=parts.eyeM,ink=flat(0x0c0b12);
+  // his left eye has gone dark all the way through, and it is spreading
+  add(parts.face.open,ink,face.decal([[.036,.146],[.070,.176],[.136,.190],[.132,.156],[.110,.134],[.066,.130]].map(eyeF).map(q=>[-q[0],q[1]]),.0052),FL);
+  const crack=(pts,w)=>{const V=pts.map(q=>[q[0],q[1],face.faceZ(q[0],q[1])+.004]);return bandGeo(V,V.map((_,i)=>i===0||i===V.length-1?.0008:w*(i%2?1:.62)),.004);};
+  add(head,glow,[crack([[-.092,.122],[-.082,.090],[-.104,.060],[-.090,.022],[-.108,-.010]],.0062),crack([[-.104,.060],[-.134,.050],[-.150,.022]],.0045),crack([[-.110,.196],[-.096,.232],[-.122,.262],[-.108,.300]],.0055),crack([[-.122,.262],[-.150,.268],[-.166,.250]],.004)],FL);
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.38,.220,.135,0,-.02),R(SEC.limb,1.47,.142,.122,0,-.014),R(SEC.limb,1.66,.124,.116,0,.002)]));
+  const CH=[R(SEC.waist,.84,.238,.178),R(SEC.waist,.96,.262,.190),R(SEC.waist,1.08,.330,.214,0,.002),R(SEC.chest,1.20,.402,.246,0,.004),R(SEC.chest,1.31,.442,.252,0,.002),R(SEC.chest,1.40,.424,.206,0,-.014),R(SEC.chest,1.470,.300,.158,0,-.022),R(SEC.chest,1.52,.150,.120,0,-.02)];
+  add(body,vest,loftGeo(CH,30));
+  // the vest hangs open to the breastbone, on the hole he was let in through
+  add(body,skin,loftGeo([[[-.120,1.475,.108],[.120,1.475,.108],[.115,1.475,.080],[-.115,1.475,.080]],[[-.150,1.39,.196],[-.020,1.39,.214],[.110,1.39,.200],[.110,1.39,.10],[-.150,1.39,.10]].slice(0,2).concat([[.110,1.39,.10],[-.150,1.39,.10]]),[[-.110,1.27,.252],[.050,1.27,.262],[.050,1.27,.15],[-.110,1.27,.15]],[[-.020,1.110,.232],[-.006,1.110,.232],[-.006,1.110,.15],[-.020,1.110,.15]]],20));
+  add(body,trim,[bandGeo([[-.158,1.475,.092],[-.168,1.39,.196],[-.122,1.27,.248],[-.024,1.095,.234]],[.020,.024,.022,.014],.020),bandGeo([[.150,1.475,.090],[.120,1.39,.206],[.058,1.27,.258],[-.014,1.110,.238],[-.140,.960,.180]],[.022,.024,.024,.022,.016],.022)]);
+  const B=(pts,w)=>bandGeo(pts,pts.map((_,i)=>i===0||i===pts.length-1?.001:w*(i%2?1:.65)),.008);
+  const star=[[0,.052],[.012,.012],[.040,.018],[.014,-.012],[.022,-.060],[-.006,-.020],[-.040,-.034],[-.018,.002],[-.036,.036],[-.008,.016]],sc=[-.030,1.315];
+  add(body,glow,[loftGeo([star.map(q=>[sc[0]+q[0]*1.1,sc[1]+q[1]*1.1,.225]),star.map(q=>[sc[0]+q[0]*1.1,sc[1]+q[1]*1.1,.262])],12),
+    B([[-.030,1.360,.252],[-.050,1.400,.216],[-.020,1.440,.170],[-.056,1.500,.118],[-.036,1.560,.124]],.008),B([[-.060,1.325,.254],[-.100,1.350,.234],[-.130,1.330,.226]],.007),B([[-.022,1.265,.260],[-.040,1.215,.252],[-.018,1.160,.242]],.007)],FL);
+  // collar: still folded the way Kairo folds it, torn down one side
+  add(body,coll,[loftGeo([R(SEC.head,1.425,.205,.190,0,-.012,-.030),R(SEC.head,1.485,.232,.215,0,-.012,-.044),R(SEC.head,1.555,.206,.192,0,-.016,-.070),R(SEC.head,1.535,.165,.150,0,-.016,-.070)],26),
+    loftGeo([R(SEC.head,1.385,.225,.198,0,-.010,-.022),R(SEC.head,1.432,.258,.232,0,-.008,-.030),R(SEC.head,1.480,.225,.205,0,-.010,-.040)],26)]);
+  // sash, with the knot come loose
+  add(body,sash,[loftGeo([R(SEC.waist,.795,.246,.186),R(SEC.waist,.835,.268,.206,0,0,-.012),R(SEC.waist,.880,.250,.190,0,0,-.012)],26),loftGeo([R(SEC.waist,.870,.246,.186,0,0,.010),R(SEC.waist,.910,.264,.202,0,0,.010),R(SEC.waist,.950,.244,.184)],26)]);
+  add(body,trou,loftGeo([R(SEC.waist,.84,.228,.172),R(SEC.waist,.66,.236,.186),R(SEC.waist,.48,.226,.180),R(SEC.waist,.37,.150,.135),R(SEC.waist,.31,.040,.060)],34));
+  parts.cloth=[];
+  const strip=(x,z,y,m,len,w,sw,lean)=>{const j=joint(body,x,y,z);j.userData.swing=sw;parts.cloth.push(j);const o=z<0?-1:1;
+    add(j,m,bandGeo([[0,.010,0],[lean*.4,-len*.40,o*.050],[lean*.8,-len*.72,o*.066],[lean,-len,o*.080]],[w*.8,w,w*.86,.002],.014,[x*.8,0,o]));return j;};
+  strip(.130,.176,.860,sash,.62,.052,.9,.05);strip(.160,.166,.860,sashD,.46,.044,1.1,.10);
+  // the tails of the vest have gone to ribbons, longest behind
+  [[-.170,.150,.36,.070],[-.075,.184,.44,.066],[.045,.186,.34,.060],[.215,.100,.42,.066],[-.235,.040,.50,.066],[.238,-.040,.54,.066],[-.215,-.105,.70,.072],[-.120,-.165,.86,.076],[-.020,-.182,.74,.074],[.085,-.176,.92,.076],[.180,-.135,.66,.072]].forEach(([x,z,l,w],i)=>strip(x,z,.815,i%2?vestD:vest,l,w,.6+(z<0?.7:0)+(i%2)*.15,x*.35));
+
+  // what grew where the pauldron was: splinters of something that is not armour
+  const shard=(par,root,dir,len,w,m)=>{const D=new THREE.Vector3(...dir).normalize(),g=loftGeo([[-.05,.6],[.12,1],[.60,.62],[1,.01]].map(([u,k])=>[[0,1.1],[.9,.1],[.35,-.9],[-.6,-.7],[-.9,.3]].map(q=>[q[0]*w*k,u*len,q[1]*w*k])),8);
+    const M=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),D));M.setPosition(...root);g.applyMatrix4(M);add(par,m,g);};
+  [[[-.300,1.400,-.130],[-.55,1,-.75],.36,.050],[[-.200,1.410,-.160],[-.22,1,-.80],.26,.042],[[-.360,1.300,-.160],[-1,.62,-.90],.27,.044],[[-.240,1.250,-.210],[-.60,.40,-1],.20,.040]].forEach((v,i)=>shard(body,v[0],v[1],v[2],v[3],i%2?glassD:glass));
+
+  // ---------------- ARMS ----------------
+  const aL=joint(body,-.452,1.35,0),aR=joint(body,.452,1.35,0);parts.aL=aL;parts.aR=aR;
+  aR.add(kairoArm(K,{skin,slv,vest,gold:trim},1));
+  // the bare one: Kairo's arm, coming apart along the lines of somebody else's
+  const grp=new THREE.Group();
+  add(grp,skin,loftGeo([R(SEC.limb,.090,.050,.060,.02),R(SEC.limb,.050,.128,.136),R(SEC.limb,-.030,.162,.166,-.010),R(SEC.limb,-.140,.132,.142,-.004),R(SEC.limb,-.240,.132,.154,0,.012),R(SEC.limb,-.350,.114,.132,0,.008),R(SEC.limb,-.440,.092,.100),R(SEC.limb,-.495,.054,.060)],30));
+  add(grp,slv,Array.from({length:7},(_,i)=>{const a=i/7*Math.PI*2+.3,s=Math.sin(a),c=Math.cos(a),l=.07+(i*5%7)*.018;return bandGeo([[s*.080,.095,c*.088],[s*.150,.050,c*.156],[s*.178,-l,c*.182]],[.050,.076,.002],.014,[s,.4,c]);}));
+  shard(grp,[-.070,.060,-.030],[-.80,1,-.30],.30,.050,glass);shard(grp,[-.110,.020,-.060],[-1,.45,-.50],.22,.042,glassD);shard(grp,[-.020,.080,-.050],[-.30,1,-.45],.20,.038,glassD);
+  add(grp,glow,[B([[-.040,-.060,.168],[-.074,-.110,.142],[-.036,-.170,.150],[-.070,-.240,.146],[-.040,-.310,.142],[-.056,-.380,.120]],.010),B([[-.074,-.110,.142],[-.118,-.140,.090],[-.128,-.200,.050]],.007),B([[.030,-.200,.156],[.056,-.260,.136],[.034,-.330,.134]],.006)],FL);
+  const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+  add(fore,skin,loftGeo([R(SEC.limb,.040,.056,.064),R(SEC.limb,0,.094,.102,0,-.004),R(SEC.limb,-.090,.114,.122,-.004),R(SEC.limb,-.220,.100,.108),R(SEC.limb,-.360,.072,.082),R(SEC.limb,-.450,.056,.066)],30));
+  add(fore,sash,[-.300,-.350,-.400].map((y,i)=>loftGeo([R(SEC.limb,y+.024,.086-i*.008,.096-i*.008,0,0,.02),R(SEC.limb,y+.010,.096-i*.008,.106-i*.008,0,0,.02),R(SEC.limb,y-.022,.090-i*.008,.100-i*.008,0,0,.02)],22)));
+  add(fore,glow,[B([[-.030,.000,.106],[.020,-.060,.120],[-.024,-.120,.122],[.016,-.180,.116],[-.010,-.250,.108]],.010),B([[-.024,-.120,.122],[-.074,-.150,.092],[-.090,-.220,.056]],.007),B([[-.062,-.020,-.080],[-.040,-.100,-.110],[-.070,-.190,-.090],[-.040,-.260,-.092]],.008),
+    B([[-.052,-.455,.010],[-.058,-.510,.030],[-.050,-.560,.010],[-.052,-.640,.020]],.007)],FL);
+  add(fore,skin,animePalm(-1,1.22));
+  grp.userData.fore=fore;aL.add(grp);
+
+  // ---------------- LEGS ----------------
+  const lL=kairoLeg(K,{trou,boot,bootD,gold:trim},-1),lR=kairoLeg(K,{trou,boot,bootD,gold:trim},1);
+  lL.position.set(-.150,.42,0);lR.position.set(.150,.42,0);body.add(lL);body.add(lR);parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HAIR: Kairo's gust, blowing the other way ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.150,.196,.200,0,-.022,.085),R(SEC.head,.205,.214,.222,0,-.018,.080),R(SEC.head,.310,.206,.214,0,-.018,.030),R(SEC.head,.385,.148,.156,0,-.018),R(SEC.head,.420,.050,.056,0,-.018)],34));
+  const lock=animeLock(K),mir=v=>[[-v[0][0],v[0][1],v[0][2]],[-v[1][0],v[1][1]*.80,v[1][2]],...v.slice(2)];
+  KAIRO_GUST.forEach((v,i)=>{const m=mir(v);lock(hair,i%5===2?hairHi:hairM,m[0],m[1],m[2]*1.06,m[3]*.92,m[4],m[5]);});
+  KAIRO_UNDER.forEach(v=>{const m=mir(v);lock(hair,hairLo,m[0],m[1],m[2]*(v[1][1]<0?1.35:1),m[3],m[4],m[5]);});
+  // one streak that has already given up, and it stays white through every form
+  [[[-.120,.335,.030],[.50,.62,-1],.60,.050,.050,.14],[[-.150,.270,-.020],[.10,.34,-1],.44,.044,.044,.10]].forEach(v=>lock(hair,white,...v));
+  // the fringe falls straight, over the good eye
+  [ [[.040,.335,.145],[.30,-1,.34],.235,.054,.026,-.10],[[.100,.322,.125],[.34,-1,.30],.270,.054,.026,-.08],[[-.030,.338,.145],[-.26,-1,.42],.150,.046,.026,-.10] ].forEach(v=>lock(core,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  lock(core,white,[-.080,.328,.132],[-.42,-1,.34],.200,.034,.026,-.10);
+  [-1,1].forEach(s=>lock(core,hairM,[s*.182,.265,.060],[s*.10,-1,.10],s>0?.290:.230,.046,.026,0));
   return K.done();
 };
 // ============ FIGHTER ============
@@ -13120,9 +13217,11 @@ const WIN_POSES=[
   // both arms thrown up, one knee kicked high: he cannot believe it either
   {aLx:-2.70,aLz:-.42,eL:-.42,aRx:-2.70,aRz:.42,eR:-.42,bx:-.14,by:.12,hx:-.14,lLx:-1.10,lLz:-.14,lRx:.10,lRz:.12,kL:1.35,kR:.08,pump:1},
   // forearm up, reading the result off it; the other hand already back at its side
-  {aLx:.04,aLz:-.16,eL:-.12,aRx:-.38,aRy:-.60,aRz:.16,eR:-1.62,bx:.02,by:-.10,hx:.20,lLx:-.02,lLz:-.14,lRx:.02,lRz:.14,kL:.03,kR:.03}
+  {aLx:.04,aLz:-.16,eL:-.12,aRx:-.38,aRy:-.60,aRz:.16,eR:-1.62,bx:.02,by:-.10,hx:.20,lLx:-.02,lLz:-.14,lRx:.02,lRz:.14,kL:.03,kR:.03},
+  // turning over a hand that is not his, mildly interested
+  {aLx:-.52,aLy:.16,aLz:-.24,eL:-1.36,aRx:.06,aRz:.16,eR:-.16,bx:-.02,by:-.22,hx:.16,lLx:-.03,lLz:-.13,lRx:.03,lRz:.13,kL:.03,kR:.05}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
