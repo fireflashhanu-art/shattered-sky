@@ -6527,6 +6527,122 @@ ANIME_BODY.vane=function(def){
   [-1,1].forEach(s=>lock(core,hairM,[s*.186,.235,.040],[s*.02,-1,.20],.170,.044,.026,0));
   return K.done();
 };
+
+/* ---- KAELUM ----
+   The gardener, dressed for a throne he has never liked sitting in. A heavy
+   old man's strength under pale plate shaped like seed pods, a sickle over
+   each shoulder, soil on his hands that nine thousand years have not moved,
+   and at his belt the worlds he has not planted yet. The horns grow straight
+   up out of his brow in a ring: nobody made him that crown. */
+ANIME_BODY.kaelum=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const mix=(a,b,t)=>{const m=s=>Math.round((a>>s&255)*(1-t)+(b>>s&255)*t);return m(16)<<16|m(8)<<8|m(0);};
+  const skin=toon(p.skin,'skin'),plate=toon(mix(lift(p.trim,.80),0xffffff,.20),'metal'),plateD=toon(mix(lift(p.trim,.70),p.gi,.45),'metal'),robe=toon(lift(p.gi,.56),'cloth'),robeD=toon(lift(p.giD,.44),'cloth'),
+        under=toon(mix(lift(p.giD,.46),0x8a8ea0,.30),'cloth'),gold=toon(0xe0bc62,'metal'),goldD=toon(0x8e6c2c,'metal'),soil=toon(0x6a5444,'cloth'),soilD=toon(0x43342a,'cloth'),steel=toon(0xbfc8d8,'metal');
+  parts.skinM=skin;const FL={flat:true};parts.portraitLow=true;
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.25),'hair'),hairLo=toon(shadeHex(p.hair,.70),'hair'),silver=toon(0xdfe2ee,'hair'),silverD=toon(0xa6abc2,'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+
+  // ---------------- HEAD first ----------------
+  const head=joint(body,0,1.625,.006);parts.head=head;head.scale.setScalar(.96);
+  const face=animeFace(K,head,skin,silverD,{
+    HR:[[-.074,.078,.056,.120],[-.038,.146,.118,.068],[.036,.184,.172,.026],[.122,.194,.196,.008],[.200,.198,.204,0],[.295,.192,.200,-.006],[.368,.144,.154,-.012],[.402,.060,.070,-.014]],
+    eye:q=>[.002+q[0]*1.0,.150+(q[1]-.156)*.56],brow:q=>[q[0]*1.08,.190+(q[1]-.202)*1.10+(q[1]>.21?.010:0)-(q[0]-.09)*.06]});
+  const glow=parts.eyeM,line=flat(shadeHex(p.skin,.62)),ln=(P,w)=>bandGeo(P.map(q=>[q[0],q[1],face.faceZ(q[0],q[1])+.004]),[.001,w,.001],.004);
+  add(head,line,[-1,1].flatMap(s=>[ln([[s*.060,.118],[s*.098,.102],[s*.130,.112]],.004),ln([[s*.054,.080],[s*.082,.052],[s*.092,.020]],.0045),ln([[s*.154,.150],[s*.168,.144],[s*.180,.130]],.0035)]).concat([ln([[-.020,.236],[-.012,.262],[-.018,.290]],.004),ln([[.020,.236],[.012,.262],[.018,.290]],.004)]),FL);
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.40,.260,.150,0,-.02),R(SEC.limb,1.48,.172,.138,0,-.010),R(SEC.limb,1.69,.142,.128,0,.004)]));
+  add(body,robe,loftGeo([R(SEC.waist,.82,.258,.196),R(SEC.waist,.96,.274,.204),R(SEC.waist,1.09,.346,.226),R(SEC.chest,1.21,.430,.252,0,.004),R(SEC.chest,1.33,.474,.258,0,.002),R(SEC.chest,1.42,.454,.212,0,-.014),R(SEC.chest,1.480,.330,.162,0,-.020),R(SEC.chest,1.525,.176,.130,0,-.018)],30));
+  // breastplate: four pod-shaped plates closing on a ridge, each cut to a point low on the ribs
+  const pod=(s,P,t)=>{const f=(x,y)=>.276-Math.abs(x)*.20-Math.max(0,y-1.34)*.46-Math.max(0,1.20-y)*.12,mx=P.reduce((a,b)=>a+b[0],0)/P.length,my=P.reduce((a,b)=>a+b[1],0)/P.length;
+    return loftGeo([P.map(q=>[s*q[0],q[1],f(q[0],q[1])-.06]),P.map(q=>[s*q[0],q[1],f(q[0],q[1])+t]),P.map(q=>{const x=mx+(q[0]-mx)*.55,y=my+(q[1]-my)*.60;return [s*x,y,f(x,y)+t+.022];})],14);};
+  add(body,plateD,[-1,1].map(s=>pod(s,[[.150,1.400],[.330,1.420],[.420,1.340],[.390,1.220],[.290,1.090],[.200,1.200]],.004)));
+  add(body,plate,[-1,1].map(s=>pod(s,[[.008,1.420],[.140,1.440],[.236,1.360],[.216,1.230],[.110,1.060],[.008,.985]],.016)));
+  add(body,gold,[-1,1].map(s=>bandGeo([[s*.140,1.440,.206],[s*.240,1.362,.254],[s*.220,1.232,.262],[s*.112,1.058,.254],[s*.006,.978,.250]],[.006,.010,.010,.009,.003],.014)));
+  // an ear of wheat up the ridge
+  add(body,flat(0xe8bc50),[bandGeo([[0,1.050,.300],[0,1.180,.322],[0,1.300,.326]],[.006,.010,.006],.010),...[0,1,2].flatMap(i=>[-1,1].map(s=>{const y=1.165+i*.066,z=.330-Math.max(0,y-1.30)*.42;return bandGeo([[s*.006,y,z],[s*.050,y+.036,z-.006],[s*.052,y+.092,z-.026]],[.004,.024,.001],.012);})),bandGeo([[0,1.310,.322],[0,1.365,.302],[0,1.425,.270]],[.004,.024,.001],.012)],FL);
+  // stole of the robe beneath, down both sides of the neck
+  add(body,under,[-1,1].map(s=>bandGeo([[s*.172,1.500,-.040],[s*.176,1.496,.080],[s*.120,1.440,.186],[s*.070,1.400,.236]],[.040,.044,.040,.010],.026)));
+  add(body,plate,[loftGeo([R(SEC.head,1.462,.214,.176,0,-.014,-.030),R(SEC.head,1.500,.236,.202,0,-.014,-.040),R(SEC.head,1.560,.250,.220,0,-.030,-.090),R(SEC.head,1.530,.186,.160,0,-.022,-.070)],22)]);
+
+  // ---------------- BELT: the worlds he has not planted ----------------
+  add(body,robeD,loftGeo([R(SEC.waist,.790,.256,.196),R(SEC.waist,.812,.282,.222),R(SEC.waist,.925,.284,.224),R(SEC.waist,.945,.262,.202)],22));
+  add(body,gold,[.812,.925].map(y=>loftGeo([R(SEC.waist,y-.012,.278,.218),R(SEC.waist,y-.006,.290,.230),R(SEC.waist,y+.006,.290,.230),R(SEC.waist,y+.012,.278,.218)],18)));
+  const gem=(x,y,z,r)=>loftGeo([[-1,.02],[-.45,.86],[.35,.92],[1,.02]].map(([v,k],n)=>[0,1,2,3,4,5].map(i=>{const a=i*1.0472+n*.26;return [x+Math.sin(a)*r*k,y+v*r,z+Math.cos(a)*r*k];})),10);
+  const worlds=[0x57c8a8,0x6aa2ff,0xffb24a,0xd86aa8,0x9ad84a,0xb89aff];
+  [[-.205,.150],[-.128,.206],[-.045,.230],[.045,.230],[.128,.206],[.205,.150]].forEach(([x,z],i)=>{const r=i===2||i===3?.036:.030;add(body,flat(worlds[i]),gem(x,.868,z+.012,r),FL);
+    add(body,goldD,[bandGeo([[x-r*1.1,.868-r,z+.006],[x-r*1.25,.868,z+.010],[x-r*1.1,.868+r,z+.006]],[.003,.007,.003],.014),bandGeo([[x+r*1.1,.868-r,z+.006],[x+r*1.25,.868,z+.010],[x+r*1.1,.868+r,z+.006]],[.003,.007,.003],.014)]);});
+  add(body,under,loftGeo([R(SEC.waist,.82,.250,.190),R(SEC.waist,.66,.252,.196),R(SEC.waist,.48,.240,.190),R(SEC.waist,.37,.156,.142),R(SEC.waist,.31,.040,.060)],34));
+  // tassets, then the skirts of the robe behind them; a pruning hook on the left
+  parts.cloth=[];
+  [[.42,1.12,.36,.24,.25],[-1.12,-.42,.36,.24,.25]].forEach(v=>{const j=joint(body,0,.812,0);j.userData.swing=v[4];parts.cloth.push(j);const a=animePanel(v[0],v[1],0,v[2],v[3],.292,.232);add(j,plate,a.g);add(j,gold,a.e);});
+  [[1.10,1.95,.80,.36,.6],[-1.95,-1.10,.80,.36,.6],[1.95,3.10,.92,.40,.9],[-3.10,-1.95,.92,.40,.9]].forEach(v=>{const j=joint(body,0,.812,0);j.userData.swing=v[4];parts.cloth.push(j);const a=animePanel(v[0],v[1],0,v[2],v[3],.272,.212);add(j,robe,a.g);add(j,gold,a.e);});
+  const fj=joint(body,0,.812,.220);fj.userData.swing=.6;parts.cloth.push(fj);
+  add(fj,robeD,bandGeo([[0,0,0],[0,-.26,.040],[0,-.50,.050],[0,-.62,.056]],[.070,.086,.080,.002],.018));add(fj,gold,[bandGeo([[-.078,-.05,.016],[-.090,-.26,.050],[-.082,-.50,.060],[0,-.625,.068]],[.004,.006,.006,.002],.012),bandGeo([[.078,-.05,.016],[.090,-.26,.050],[.082,-.50,.060],[0,-.625,.068]],[.004,.006,.006,.002],.012),bandGeo([[0,-.16,.048],[0,-.30,.060],[0,-.46,.066]],[.002,.012,.001],.010)]);
+  // mantle: one long fall from the collar, seeded with light
+  [[2.30,1.02,.85],[2.72,1.14,1.0],[3.14,1.20,1.1],[-2.72,1.14,1.0],[-2.30,1.02,.85]].forEach(([a,l,sw],i)=>{const s=Math.sin(a),c=Math.cos(a),j=joint(body,s*.180,1.500,c*.140-.020);j.userData.swing=sw;parts.cloth.push(j);
+    const N=[s*.6,.3,c],P=[[0,0,0],[s*.220,-.060,c*.110],[s*.340,-l*.40,c*.170],[s*.380,-l*.76,c*.230],[s*.400,-l,c*.270]];
+    add(j,i%2?robeD:robe,bandGeo(P,[.080,.130,.150,.160,.004],.022,N));add(j,gold,bandGeo([P[3],[(P[3][0]+P[4][0])/2,(P[3][1]+P[4][1])/2,(P[3][2]+P[4][2])/2+c*.012],P[4]],[.004,.014,.001],.026,N));
+    add(j,glow,[.30,.52,.70].map((u,n)=>{const q=[s*(.30+u*.10),-l*u,c*(.150+u*.10)-(-c)*.020];return bandGeo([[q[0],q[1]+.034,q[2]+c*.016],[q[0],q[1],q[2]+c*.020],[q[0],q[1]-.034,q[2]+c*.016]],[.001,.009-n*.001,.001],.006,N);}),FL);});
+
+  // ---------------- ARMS ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,robe,loftGeo([R(SEC.limb,.110,.040,.056,-side*.02),R(SEC.limb,.076,.140,.146),R(SEC.limb,-.016,.182,.182,side*.008),R(SEC.limb,-.150,.166,.174),R(SEC.limb,-.300,.150,.162,0,.004),R(SEC.limb,-.430,.130,.140),R(SEC.limb,-.500,.078,.088)],28));
+    // pauldron: two pods and, sweeping up off the top one, the sickle
+    const pl=(y,w,d,h,k)=>loftGeo([R(SEC.limb,y+h,w*.40,d*.46,-side*.040),R(SEC.limb,y+h*.62,w*.84,d*.88,-side*.008),R(SEC.limb,y,w,d,side*.010).map(q=>{const o=Math.max(0,q[0]*side/w-.30);return [q[0]+side*o*k,q[1]-o*.16,q[2]*(1-o*.45)];}),R(SEC.limb,y+.016,w*.82,d*.86)],20);
+    add(grp,plateD,pl(-.150,.212,.214,.13,.05));add(grp,plate,pl(-.040,.244,.240,.165,.09));
+    const edge=[[-side*.020,.160,.050],[side*.150,.215,.030],[side*.300,.330,-.010],[side*.370,.500,-.060],[side*.340,.680,-.110],[side*.230,.800,-.150]];
+    add(grp,steel,bandGeo(edge,[.034,.056,.062,.054,.036,.001],.016,[0,.10,1]));
+    add(grp,gold,[bandGeo(edge.slice(0,5).map((q,i)=>[q[0]-side*[.010,.030,.052,.048,.030][i]*.9,q[1]+[.024,.034,.026,.006,-.012][i],q[2]+.004]),[.004,.010,.010,.008,.001],.022,[0,.10,1]),loftGeo([R(SEC.limb,.100,.050,.060,side*.010),R(SEC.limb,.135,.066,.074,side*.010),R(SEC.limb,.175,.056,.062,side*.010),R(SEC.limb,.190,.030,.034,side*.010)],18)]);
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,under,loftGeo([R(SEC.limb,.045,.070,.080),R(SEC.limb,0,.114,.124,0,-.004),R(SEC.limb,-.100,.128,.138,side*.004),R(SEC.limb,-.300,.100,.110),R(SEC.limb,-.450,.068,.078)],28));
+    // vambrace opening like a husk at the elbow
+    add(fore,plate,loftGeo([R(SEC.limb,-.050,.130,.142,0,0,.045),R(SEC.limb,-.080,.156,.168,0,0,.045),R(SEC.limb,-.210,.138,.150),R(SEC.limb,-.340,.108,.120),R(SEC.limb,-.420,.100,.110),R(SEC.limb,-.436,.078,.088)],22));
+    add(fore,gold,[loftGeo([R(SEC.limb,-.404,.100,.112),R(SEC.limb,-.414,.112,.124),R(SEC.limb,-.434,.108,.120),R(SEC.limb,-.442,.090,.100)],18),bandGeo([[side*.060,-.130,.152],[side*.040,-.260,.140],[side*.024,-.390,.118]],[.003,.013,.002],.012)]);
+    add(fore,plateD,bandGeo([[side*.150,-.060,-.020],[side*.176,.040,-.080],[side*.150,.170,-.150]],[.044,.040,.001],.030,[side,0,-.3]));
+    // working hands
+    add(fore,soil,animePalm(side,1.40));add(fore,soilD,[.064,.022,-.022,-.064].map(z=>bandGeo([[side*.052,-.500,z],[side*.054,-.560,z*1.08],[side*.044,-.620,z*1.1]],[.003,.010,.002],.010,[side,0,0])));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.498,1.365,0),aR=joint(body,.498,1.365,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,under,loftGeo([R(SEC.limb,.075,.086,.096,-side*.02),R(SEC.limb,.010,.152,.168),R(SEC.limb,-.150,.170,.194,side*.008,.006),R(SEC.limb,-.310,.150,.170,side*.004,.010),R(SEC.limb,-.430,.118,.136,0,.010),R(SEC.limb,-.540,.060,.070)],28));
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,under,loftGeo([R(SEC.limb,.050,.066,.076),R(SEC.limb,.005,.104,.118,0,.010),R(SEC.limb,-.110,.116,.138,side*.004,-.014),R(SEC.limb,-.300,.088,.106,0,-.010)],28));
+    add(shin,plate,[loftGeo([R(SEC.blade,.170,.003,.006,0,.138),R(SEC.blade,.050,.066,.054,0,.118),R(SEC.blade,-.020,.090,.066,0,.112),R(SEC.blade,-.110,.004,.010,0,.156)],16),
+      loftGeo([R(SEC.limb,-.130,.118,.140,0,-.010,.050),R(SEC.limb,-.170,.138,.158,0,-.010,.050),R(SEC.limb,-.330,.112,.128,0,-.010),R(SEC.limb,-.500,.086,.102,0,-.004),R(SEC.limb,-.560,.092,.108),R(SEC.limb,-.575,.066,.080)],22)]);
+    add(shin,gold,[bandGeo([[0,-.150,.166],[0,-.330,.130],[0,-.530,.108]],[.004,.015,.003],.014),bandGeo([[side*.130,-.130,.030],[side*.120,-.330,.030],[side*.092,-.520,.020]],[.002,.010,.002],.010,[side,0,0])]);
+    const foot=animeFoot(K,shin,plateD,soilD);foot.scale.set(1.12,1.02,1.04);
+    add(foot,plate,loftGeo([R(SEC.blade,.054,.024,.014,0,.046),R(SEC.blade,.014,.054,.046,0,.100),R(SEC.blade,-.026,.040,.048,0,.186),R(SEC.blade,-.050,.003,.008,0,.262)],18));
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.162,.42,0);lR.position.set(.162,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HAIR AND BEARD (his own silver) AND THE CROWN (which is what changes) ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,silverD,loftGeo([R(SEC.head,.090,.198,.192,0,-.036,.11),R(SEC.head,.205,.214,.218,0,-.024,.080),R(SEC.head,.310,.210,.216,0,-.018,.034),R(SEC.head,.392,.152,.160,0,-.018),R(SEC.head,.428,.050,.056,0,-.018)],34));
+  const lock=animeLock(K);
+  [[0,.376,.108],[-.080,.368,.096],[.080,.368,.096],[-.150,.326,.062],[.150,.326,.062]].forEach(([x,y,z],i)=>lock(core,i%2?silver:silverD,[x,y,z],[x*1.6,.24,-1],.32,.060,.032,.10));
+  [[-.170,-.110,.40],[.170,-.110,.42],[-.110,-.180,.50],[.110,-.180,.48],[0,-.210,.54]].forEach(([x,z,l],i)=>lock(core,i%2?silver:silverD,[x,.220,z],[x*1.6,-1,-.46],l,.092,.040,.06));
+  // full beard, squared off at the sides, coming to three points
+  [-1,1].forEach(s=>{lock(core,silver,[s*.016,.068,.216],[s*1,-.70,-.10],.170,.030,.024,-.10);lock(core,silverD,[s*.190,.140,.040],[s*.02,-1,.30],.190,.052,.034,0);lock(core,silverD,[s*.150,.010,.100],[s*.06,-1,.28],.200,.060,.040,0);lock(core,silver,[s*.084,-.026,.150],[s*.06,-1,.26],.270,.062,.042,0);});
+  const bd=lock(core,silver,[0,-.034,.170],[0,-1,.22],.360,.072,.048,0);
+  add(bd,gold,loftGeo([R(SEC.limb,.215,.036,.030),R(SEC.limb,.228,.056,.044),R(SEC.limb,.254,.054,.042),R(SEC.limb,.268,.032,.026)],16));
+  // the crown: a ring of horn, tallest over the brow, every one slightly bowed inward at the tip
+  add(core,gold,loftGeo([R(SEC.head,.300,.200,.208,0,-.010,.040),R(SEC.head,.312,.216,.224,0,-.010,.040),R(SEC.head,.344,.206,.214,0,-.012,.040),R(SEC.head,.350,.180,.190,0,-.012,.040)],20));
+  [[0,.44],[.42,.36],[-.42,.36],[.84,.50],[-.84,.50],[1.34,.34],[-1.34,.34],[1.90,.42],[-1.90,.42],[2.55,.30],[-2.55,.30],[3.14,.34]].forEach(([a,l],i)=>{const s=Math.sin(a),c=Math.cos(a),j=lock(hair,i%3===0?hairHi:i%3===1?hairM:hairLo,[s*.196,.330+c*.030,c*.200-.012],[s*.52,1,c*.40-.10],l,.040,.040,.16);j.userData.floppy=.02;});
+  add(core,glow,gem(0,.352,.226,.026),FL);
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -13483,9 +13599,11 @@ const WIN_POSES=[
   // fingertips together, waiting for it to be quiet again
   {aLx:-.34,aLy:.66,aLz:-.10,eL:-1.52,aRx:-.34,aRy:-.66,aRz:.10,eR:-1.52,bx:-.03,by:.10,hx:.08,lLx:0,lLz:-.09,lRx:0,lRz:.09,kL:.03,kR:.03},
   // checking his watch, hand on the hip: early, for once
-  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.56,aRy:-.50,aRz:.30,eR:-1.36,bx:-.02,by:-.16,hx:.14,lLx:-.12,lLz:-.15,lRx:.08,lRz:.14,kL:.20,kR:.04}
+  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.56,aRy:-.50,aRz:.30,eR:-1.36,bx:-.02,by:-.16,hx:.14,lLx:-.12,lLz:-.15,lRx:.08,lRz:.14,kL:.20,kR:.04},
+  // one hand behind him, the other held out palm up, as if weighing what is left
+  {aLx:.66,aLy:1.80,aLz:-.10,eL:-1.15,aRx:-.62,aRy:.30,aRz:.34,eR:-.98,bx:-.06,by:-.08,hx:.08,lLx:-.04,lLz:-.15,lRx:.05,lRz:.15,kL:.04,kR:.04}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,vane:12,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,vane:12,kaelum:13,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
