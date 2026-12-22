@@ -6643,6 +6643,138 @@ ANIME_BODY.kaelum=function(def){
   add(core,glow,gem(0,.352,.226,.026),FL);
   return K.done();
 };
+
+/* ---- SYTH ABSOLUTE ----
+   One god put back together out of two, and you can see the join. Syth's
+   frame and Syth's beard, but the wood has burned black and gone hard, the
+   roots on his back have come to an edge, and a bright crack runs from his
+   brow to his belt where the halves were closed. One antler is dead white
+   bone; the other did not survive, and has been regrown in crimson. */
+ANIME_BODY.sythabsolute=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const mix=(a,b,t)=>{const m=s=>Math.round((a>>s&255)*(1-t)+(b>>s&255)*t);return m(16)<<16|m(8)<<8|m(0);};
+  const skin=toon(p.skin,'skin'),skinD=flat(shadeHex(p.skin,.50)),coat=toon(mix(lift(p.gi,.36),0x6a6478,.22),'cloth'),coatD=toon(mix(lift(p.giD,.26),0x4a4458,.24),'cloth'),plate=toon(mix(lift(p.gi,.52),0x9a92a8,.30),'metal'),plateD=toon(mix(lift(p.giD,.36),0x5c566a,.30),'metal'),
+        trim=toon(lift(p.trim,.80),'cloth'),trimD=toon(lift(shadeHex(p.trim,.6),.46),'cloth'),wood=toon(0x5a4c58,'cloth'),woodD=toon(0x3a303c,'cloth'),trou=toon(mix(0x8c8298,p.gi,.16),'cloth'),bone=toon(0xf0e8e4,'cloth'),boneD=toon(0xb8aab0,'cloth'),steel=toon(0xd8d2dc,'metal'),ruby=toon(0xd8204e,'metal'),light=flat(0xff4a7e),hot=flat(0xffe0ea);
+  parts.skinM=skin;parts.portraitLow=true;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(0xffffff,'hair'),hairLo=toon(shadeHex(p.hair,.74),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+  const root=(pts,w)=>bandGeo(pts,pts.map((_,i)=>w*(1-.93*Math.pow(i/(pts.length-1),1.4))),w*1.05,[.35,.25,1]);
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.38,.280,.156,0,-.02),R(SEC.limb,1.48,.184,.144,0,-.010),R(SEC.limb,1.70,.148,.134,0,.004)]));
+  // bare chest under an open war coat
+  add(body,skin,loftGeo([R(SEC.waist,.84,.222,.172),R(SEC.waist,.98,.238,.180),R(SEC.waist,1.10,.312,.208),R(SEC.chest,1.21,.410,.240,0,.004),R(SEC.chest,1.33,.462,.246,0,.002),R(SEC.chest,1.42,.440,.200,0,-.014),R(SEC.chest,1.480,.310,.152,0,-.020),R(SEC.chest,1.515,.170,.124,0,-.018)],30));
+  add(body,skin,[-1,1].map(s=>loftGeo([[[s*.018,1.416,.200],[s*.250,1.404,.176],[s*.250,1.404,.12],[s*.018,1.416,.12]],[[s*.012,1.334,.284],[s*.268,1.330,.236],[s*.268,1.330,.16],[s*.012,1.334,.16]],[[s*.018,1.258,.292],[s*.196,1.262,.262],[s*.196,1.262,.16],[s*.018,1.258,.16]],[[s*.034,1.236,.262],[s*.150,1.240,.244],[s*.150,1.240,.16],[s*.034,1.236,.16]]],16)));
+  add(body,skin,[-1,1].flatMap(s=>[[1.190,.090,.236],[1.105,.082,.214],[1.020,.074,.194]].map(([y,w,z])=>loftGeo([[[s*.012,y+.034,z-.02],[s*w,y+.030,z-.036],[s*w,y+.030,z-.10],[s*.012,y+.034,z-.10]],[[s*.010,y,z+.016],[s*(w+.008),y,z-.008],[s*(w+.008),y,z-.10],[s*.010,y,z-.10]],[[s*.012,y-.034,z-.020],[s*w,y-.032,z-.036],[s*w,y-.032,z-.10],[s*.012,y-.034,z-.10]]],16))));
+  add(body,skinD,[-1,1].flatMap(s=>[bandGeo([[s*.200,1.250,.262],[s*.110,1.226,.274],[s*.020,1.242,.282]],[.001,.008,.001],.004),...[1.148,1.062].map((y,i)=>bandGeo([[s*.090,y+.006,.206-i*.020],[s*.050,y,.220-i*.020],[s*.012,y,.224-i*.020]],[.001,.005,.001],.004))]),FL);
+  // the join: brow to belt, never straight, still hot
+  const seam=[[.028,1.500,.166],[-.022,1.430,.214],[.034,1.360,.292],[-.030,1.280,.304],[.026,1.200,.268],[-.018,1.110,.246],[.022,1.020,.224],[-.004,.930,.196]];
+  add(body,light,[bandGeo(seam,[.004,.010,.015,.017,.013,.011,.009,.003],.010),...[[2,[.110,1.392,.268],[.180,1.372,.258]],[3,[-.110,1.300,.284],[-.200,1.350,.262]],[4,[.080,1.176,.246],[.130,1.200,.234]],[5,[-.074,1.084,.226],[-.110,1.040,.206]]].map(([i,a,b])=>bandGeo([seam[i],a,b],[.009,.006,.001],.008))],FL);
+  add(body,hot,bandGeo(seam.map(q=>[q[0],q[1],q[2]+.007]),[.001,.003,.006,.007,.005,.004,.003,.001],.008),FL);
+  // black stitches of root, holding it shut
+  add(body,flat(0x241a26),[[-.004,1.396,.262,.5],[.002,1.318,.306,-.4],[-.004,1.238,.292,.45],[.004,1.066,.240,-.4]].map(([x,y,z,a])=>{const c=Math.cos(a)*.060,s=Math.sin(a)*.040;return bandGeo([[x-c,y-s,z-.004],[x,y,z+.016],[x+c,y+s,z-.004]],[.003,.0075,.003],.008);}),FL);
+
+  // ---------------- COAT: open, high-shouldered, plated ----------------
+  add(body,coat,[-1,1].map(s=>loftGeo([[.880,.246,.196,.150],[1.000,.262,.204,.170],[1.100,.338,.228,.190],[1.220,.434,.258,.250],[1.340,.488,.262,.296],[1.430,.462,.214,.260],[1.492,.320,.166,.180]].map(([y,w,d,x])=>[[s*x,y,d*(1-Math.pow(x/w,2)*.55)+.022],[s*w*.94,y,d*.42],[s*w,y,0],[s*w*.90,y,-d*.62],[s*w*.40,y,-d*1.04],[0,y,-d*1.08],[0,y,-d*.70],[s*w*.60,y,-d*.30]]),26)));
+  add(body,trim,[-1,1].map(s=>bandGeo([[s*.176,1.500,.120],[s*.258,1.430,.176],[s*.292,1.340,.212],[s*.246,1.220,.222],[s*.186,1.100,.196],[s*.164,1.000,.170],[s*.148,.880,.160]],[.012,.020,.022,.020,.018,.016,.010],.026,[s*.2,0,1])));
+  add(body,plate,[-1,1].flatMap(s=>[[1.300,.360,.158],[1.200,.330,.150],[1.110,.270,.140]].map(([y,x,z])=>bandGeo([[s*(x-.050),y-.030,z+.040],[s*(x+.040),y+.020,z-.010],[s*(x+.100),y+.080,z-.120]],[.006,.034,.001],.022,[s*.8,0,1]))));
+  // collar: a broken ring of dead wood standing off his neck
+  add(body,coatD,loftGeo([R(SEC.head,1.440,.236,.186,0,-.020,-.040),R(SEC.head,1.500,.250,.208,0,-.022,-.060),R(SEC.head,1.548,.232,.196,0,-.030,-.110),R(SEC.head,1.510,.178,.146,0,-.022,-.080)],22));
+  add(body,wood,[[2.05,.17],[2.45,.25],[2.86,.31],[-2.05,.20],[-2.45,.28],[-2.86,.24]].map(([a,l])=>{const s=Math.sin(a),c=Math.cos(a);return root([[s*.220,1.480,c*.180-.02],[s*.262,1.480+l*.5,c*.220-.03],[s*.250,1.480+l,c*.200-.02]],.040);}));
+
+  // ---------------- BELT AND SKIRTS ----------------
+  add(body,trimD,loftGeo([R(SEC.waist,.796,.246,.192),R(SEC.waist,.816,.268,.212),R(SEC.waist,.916,.270,.214),R(SEC.waist,.936,.248,.194)],22));
+  add(body,wood,[loftGeo([R(SEC.limb,.838,.270,.214,0,0,.04),R(SEC.limb,.852,.286,.228,0,0,.04),R(SEC.limb,.872,.270,.214,0,0,.04)],18)]);
+  add(body,bone,[-1,1].map(s=>bandGeo([[s*.010,.930,.222],[s*.070,.880,.232],[s*.052,.806,.232],[s*.004,.770,.226]],[.004,.022,.020,.002],.024)));add(body,light,loftGeo([[.002,.214],[.030,.232],[.026,.246],[.004,.256]].map(([r,z])=>[0,1,2,3,4,5].map(i=>[Math.sin(i*1.047)*r,.856+Math.cos(i*1.047)*r*1.5,z])),12),FL);
+  add(body,trou,loftGeo([R(SEC.waist,.84,.238,.184),R(SEC.waist,.66,.244,.192),R(SEC.waist,.48,.232,.184),R(SEC.waist,.37,.142,.128),R(SEC.waist,.31,.040,.056)],34));
+  parts.cloth=[];
+  [[.94,1.70,.84,.36,.65,0],[-1.70,-.94,.84,.36,.65,0],[1.72,2.44,1.02,.42,.9,1],[-2.44,-1.72,1.02,.42,.9,1],[2.46,3.82,1.10,.44,1.05,0]].forEach(v=>{const j=joint(body,0,.830,0);j.userData.swing=v[4];parts.cloth.push(j);
+    const a=animePanel(v[0],v[1],0,v[2],v[3],.262,.206),k=1.03+v[3];add(j,v[5]?coatD:coat,a.g);add(j,trim,a.e);
+    // the cold cracks climb out of the hem
+    add(j,light,[.32,.68].map((u,n)=>{const t=v[0]+(v[1]-v[0])*u,s=Math.sin(t),c=Math.cos(t),q=(f,d)=>{const r=1+(k-1)*f;return [s*.262*r+c*d+s*.012,-v[2]*f,c*.206*r-s*d+c*.012];};return bandGeo([q(.92,0),q(.78,.022),q(.66,-.016),q(.50-n*.10,.010)],[.007,.008,.006,.001],.006,[s,0,c]);}),FL);});
+
+  // ---------------- BACK: his four roots, come to an edge ----------------
+  [[-1,1],[1,1],[-1,0],[1,0]].forEach(([s,u],i)=>{const j=joint(body,s*(u?.130:.100),u?1.380:1.140,-.210);j.userData.swing=.25+i*.06;parts.cloth.push(j);
+    const S=u?[[0,0,0],[s*.200,.180,-.170],[s*.460,.300,-.230]]:[[0,0,0],[s*.200,.000,-.190],[s*.430,-.060,-.240]];
+    add(j,wood,root([...S,[S[2][0]+s*.10,S[2][1]+(u?.06:-.05),S[2][2]]],u?.052:.044));
+    const h=S[2],B=u?[[-.10,.02],[.10,.12],[.30,.08],[.44,-.12],[.48,-.38],[.42,-.62]]:[[-.08,.03],[.10,.03],[.24,-.10],[.30,-.32],[.26,-.54],[.16,-.70]],P=B.map(([x,y],n)=>[h[0]+s*x,h[1]+y,h[2]+.010+n*.026]);
+    add(j,steel,bandGeo(P,[.020,.060,.074,.064,.040,.001],.018,[s*.12,.1,1]));
+    add(j,light,bandGeo(P.map((q,n)=>{const m=[.012,.040,.052,.046,.028,0][n],a=B[Math.min(n+1,5)],b=B[Math.max(n-1,0)],dx=(a[0]-b[0]),dy=a[1]-b[1],L=Math.hypot(dx,dy);return [q[0]+s*(dy/L)*m,q[1]-(dx/L)*m,q[2]+.006];}),[.003,.008,.010,.009,.006,.001],.022,[s*.12,.1,1]),FL);
+    add(j,ruby,bandGeo([[h[0]-s*.030,h[1]+.070,h[2]+.022],[h[0]+s*.010,h[1]+.010,h[2]+.034],[h[0]+s*.030,h[1]-.060,h[2]+.022]],[.004,.030,.004],.030));});
+
+  // ---------------- ARMS: his left still wood, his right gone to blade ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,coat,loftGeo([R(SEC.limb,.110,.040,.054,-side*.02),R(SEC.limb,.078,.142,.148),R(SEC.limb,-.018,.186,.186,side*.010),R(SEC.limb,-.170,.166,.176),R(SEC.limb,-.330,.146,.158),R(SEC.limb,-.440,.132,.144),R(SEC.limb,-.490,.086,.096)],28));
+    add(grp,trim,loftGeo([R(SEC.limb,-.370,.144,.156),R(SEC.limb,-.384,.154,.166),R(SEC.limb,-.410,.152,.164),R(SEC.limb,-.420,.138,.150)],18));
+    // pauldron: three black leaves laid like shingles, each edge lit
+    [[-.100,.226,.05],[-.010,.240,.09],[.070,.220,.15]].forEach(([y,w,k],n)=>{const top=(q)=>{const o=Math.max(0,q[0]*side/w-.20);return [q[0]+side*o*k*1.6,q[1]+o*(n===2?.16:-.02),q[2]*(1-o*.5)];};
+      add(grp,n%2?plateD:plate,loftGeo([R(SEC.limb,y+.110,w*.46,w*.50,-side*.030),R(SEC.limb,y+.070,w*.86,w*.88,-side*.006),R(SEC.limb,y,w,w,side*.010).map(top),R(SEC.limb,y+.016,w*.80,w*.82)],20));});
+    add(grp,trim,bandGeo([[side*.060,.150,.120],[side*.190,.100,.120],[side*.290,.120,.000],[side*.190,.100,-.120]],[.003,.012,.014,.003],.014));
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,skin,loftGeo([R(SEC.limb,.050,.066,.076),R(SEC.limb,0,.114,.124,0,-.004),R(SEC.limb,-.100,.136,.146,side*.006),R(SEC.limb,-.240,.114,.124),R(SEC.limb,-.460,.064,.074)],30));
+    const M=side<0?wood:plate,MD=side<0?woodD:plateD;
+    add(fore,M,loftGeo([R(SEC.limb,-.120,.128,.138,0,0,.04),R(SEC.limb,-.150,.150,.162,0,0,.04),R(SEC.limb,-.280,.126,.138),R(SEC.limb,-.400,.098,.110),R(SEC.limb,-.460,.080,.090)],24));
+    if(side<0)add(fore,MD,[[.3,.120],[1.6,.070],[2.8,.150],[4.1,.060],[5.2,.110]].map(([a,l])=>{const s=Math.sin(a),c=Math.cos(a);return root([[s*.092,-.440,c*.102],[s*.128,-.300,c*.138],[s*.148,-.160,c*.160],[s*.146,-.160+l,c*.158]],.020);}));
+    else{add(fore,steel,bandGeo([[.090,-.440,-.030],[.160,-.300,-.060],[.220,-.100,-.110],[.200,.120,-.170]],[.012,.040,.044,.001],.018,[.3,0,1]));add(fore,trim,loftGeo([R(SEC.limb,-.424,.098,.110),R(SEC.limb,-.434,.108,.120),R(SEC.limb,-.452,.104,.116),R(SEC.limb,-.460,.086,.096)],18));}
+    add(fore,light,bandGeo([[side*.030,-.170,.164],[side*.060,-.240,.148],[side*.022,-.310,.138],[side*.044,-.430,.104]],[.001,.009,.008,.001],.007),FL);
+    add(fore,M,animePalm(side,1.42));
+    add(fore,MD,[.062,.021,-.021,-.061].map(z=>root([[side*.044,-.545,z*1.15],[side*.040,-.640,z*1.2],[side*.024,-.750,z*1.2]],.011)));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.498,1.365,0),aR=joint(body,.498,1.365,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,trou,loftGeo([R(SEC.limb,.075,.080,.090,-side*.02),R(SEC.limb,.010,.150,.166),R(SEC.limb,-.150,.168,.190,side*.008,.006),R(SEC.limb,-.320,.148,.168,0,.010),R(SEC.limb,-.440,.116,.134,0,.010),R(SEC.limb,-.540,.058,.068)],28));
+    add(grp,plate,bandGeo([[side*.130,.000,.110],[side*.150,-.160,.140],[side*.110,-.340,.140]],[.020,.056,.001],.022,[side*.8,0,1]));
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,trou,loftGeo([R(SEC.limb,.050,.062,.072),R(SEC.limb,.005,.100,.114,0,.012),R(SEC.limb,-.110,.112,.134,side*.004,-.012),R(SEC.limb,-.240,.080,.096)],28));
+    add(shin,plate,[loftGeo([R(SEC.blade,.150,.003,.006,0,.136),R(SEC.blade,.040,.064,.050,0,.118),R(SEC.blade,-.030,.080,.060,0,.112),R(SEC.blade,-.120,.004,.010,0,.150)],16),
+      loftGeo([R(SEC.limb,-.130,.112,.134,0,-.010,.045),R(SEC.limb,-.165,.132,.152,0,-.010,.045),R(SEC.limb,-.330,.106,.122,0,-.010),R(SEC.limb,-.500,.080,.096,0,-.004),R(SEC.limb,-.580,.078,.092)],22)]);
+    add(shin,trim,loftGeo([R(SEC.limb,-.500,.082,.098,0,-.004),R(SEC.limb,-.512,.094,.110,0,-.004),R(SEC.limb,-.540,.092,.108),R(SEC.limb,-.552,.080,.094)],18));
+    add(shin,light,bandGeo([[side*.010,-.190,.150],[-side*.018,-.270,.136],[side*.014,-.350,.122],[0,-.470,.100]],[.001,.009,.007,.001],.007),FL);
+    const foot=animeFoot(K,shin,plateD,woodD);foot.scale.set(1.06,1,1.02);
+    add(foot,woodD,[-.050,.000,.050].map((x,i)=>root([[x*.6,.020,.090],[x,-.020,.180],[x*1.3,-.050,.260],[x*1.6,-.074,.330+(i%2)*.04]],.028)));
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.158,.42,0);lR.position.set(.158,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD ----------------
+  const head=joint(body,0,1.635,.004);parts.head=head;head.scale.setScalar(.95);
+  const eyeF=q=>[.002+q[0]*1.02,.150+(q[1]-.156)*.50+(q[0]-.09)*.10];
+  const browM=toon(0x9a929e,'hair');
+  const face=animeFace(K,head,skin,browM,{
+    HR:[[-.090,.084,.060,.120],[-.050,.154,.122,.068],[.032,.190,.172,.026],[.120,.196,.196,.008],[.200,.196,.202,0],[.295,.186,.196,-.006],[.368,.140,.150,-.012],[.402,.058,.068,-.014]],
+    eye:eyeF,brow:q=>[q[0]*1.06,.184+(q[1]-.202)*1.05+(q[1]>.21?.010:0)+(q[0]-.09)*.10]});
+  add(parts.face.open,flat(0x12060c),[-1,1].map(s=>face.decal([[.032,.144],[.070,.178],[.140,.194],[.136,.154],[.110,.130],[.066,.126]].map(eyeF).map(q=>[q[0]*s,q[1]]),.0052)),FL);
+  // the join goes on up past his left eye
+  const fz=(x,y)=>face.faceZ(x,y);
+  add(head,light,bandGeo([[.030,-.020],[-.040,.040],[-.066,.100],[-.050,.146],[-.074,.200],[-.040,.262],[-.060,.330]].map(([x,y])=>[x,y,fz(x,y)+.005]),[.001,.004,.0055,.004,.006,.005,.001],.005),FL);
+  // Syth's beard, gone white, over the burned jaw
+  add(head,woodD,[-1,1].map(s=>bandGeo([[s*.202,.110,.020],[s*.200,.040,.070],[s*.166,-.028,.120],[s*.104,-.066,.158],[s*.030,-.082,.184]],[.010,.022,.026,.024,.016],.016,[s*.6,-.2,1])));
+  add(head,bone,[[0,.250],[-.048,.200],[.048,.200],[-.096,.140],[.096,.140],[-.140,.085],[.140,.085]].map(([x,l])=>root([[x,-.040+Math.abs(x)*.30,.188-Math.abs(x)*.42],[x*1.02,-.040-l*.5,.210-Math.abs(x)*.42],[x*.84,-.046-l,.206-Math.abs(x)*.36]],.029)));
+  // antlers: bone on his left, crimson regrowth on his right
+  const hornL=[[[.110,.330,.020],[.200,.430,-.020],[.290,.560,-.070],[.400,.680,-.100],[.400,.880,-.120]],[[.225,.460,-.030],[.360,.480,.010],[.460,.600,.030]],[[.295,.570,-.072],[.250,.710,-.050],[.290,.850,-.030]],[[.402,.690,-.102],[.510,.740,-.120],[.570,.860,-.120]]];
+  hornL.forEach((P,i)=>add(head,i%2?boneD:bone,root(P.map(q=>[-q[0],q[1],q[2]]),i?.026:.042)));
+  add(head,bone,root([[.110,.330,.020],[.180,.410,-.010],[.230,.480,-.040]],.050));
+  const shard=(a,b,w)=>bandGeo([a,[(a[0]*.6+b[0]*.4),(a[1]*.6+b[1]*.4),(a[2]*.6+b[2]*.4)],b],[w*.55,w,.001],w*1.2,[.3,.2,1]);
+  add(head,ruby,[shard([.200,.440,-.020],[.350,.640,-.080],.044),shard([.300,.570,-.060],[.330,.850,-.090],.036),shard([.320,.600,-.070],[.520,.760,-.110],.034),shard([.230,.470,-.020],[.430,.540,.020],.030)]);
+  add(head,light,[bandGeo([[.205,.455,.022],[.270,.540,-.012],[.330,.640,-.040]],[.002,.009,.001],.010)],FL);
+
+  // ---------------- HAIR: white, thrown straight back ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.080,.196,.190,0,-.040,.11),R(SEC.head,.205,.212,.216,0,-.026,.080),R(SEC.head,.310,.206,.212,0,-.020,.034),R(SEC.head,.390,.150,.158,0,-.018),R(SEC.head,.425,.050,.056,0,-.018)],34));
+  const lock=animeLock(K);
+  [[0,.372,.110],[-.072,.366,.100],[.072,.366,.100],[-.136,.334,.070],[.136,.334,.070],[-.178,.276,.040],[.178,.276,.040]].forEach(([x,y,z],i)=>lock(hair,i%3===1?hairHi:hairM,[x,y,z],[x*1.7,i<3?.80:.40,-1],i<3?.50:.42,.066,.040,.14));
+  [[-.176,-.110,.54,0],[.176,-.110,.50,0],[-.130,-.170,.68,1],[.130,-.170,.72,1],[-.056,-.205,.80,0],[.060,-.205,.76,0],[0,-.215,.88,1]].forEach(([x,z,l,m])=>lock(hair,m?hairLo:hairM,[x,.230,z],[x*1.9,-1,-.60],l,.100,.044,.10));
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -13601,9 +13733,11 @@ const WIN_POSES=[
   // checking his watch, hand on the hip: early, for once
   {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.56,aRy:-.50,aRz:.30,eR:-1.36,bx:-.02,by:-.16,hx:.14,lLx:-.12,lLz:-.15,lRx:.08,lRz:.14,kL:.20,kR:.04},
   // one hand behind him, the other held out palm up, as if weighing what is left
-  {aLx:.66,aLy:1.80,aLz:-.10,eL:-1.15,aRx:-.62,aRy:.30,aRz:.34,eR:-.98,bx:-.06,by:-.08,hx:.08,lLx:-.04,lLz:-.15,lRx:.05,lRz:.15,kL:.04,kR:.04}
+  {aLx:.66,aLy:1.80,aLz:-.10,eL:-1.15,aRx:-.62,aRy:.30,aRz:.34,eR:-.98,bx:-.06,by:-.08,hx:.08,lLx:-.04,lLz:-.15,lRx:.05,lRz:.15,kL:.04,kR:.04},
+  // arms opened low and wide, chin down: there, it is finished
+  {aLx:-.34,aLy:-.30,aLz:-.62,eL:-.50,aRx:-.34,aRy:.30,aRz:.62,eR:-.50,bx:-.10,by:0,hx:.16,lLx:-.05,lLz:-.17,lRx:.05,lRz:.17,kL:.05,kR:.05}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,vane:12,kaelum:13,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:14,syth:11,vane:12,kaelum:13,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
