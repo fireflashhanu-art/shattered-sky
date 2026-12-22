@@ -5897,6 +5897,125 @@ ANIME_BODY.oru=function(def){
   add(b,sash,loftGeo([R(SEC.limb,.268,.030,.026),R(SEC.limb,.284,.050,.042),R(SEC.limb,.312,.050,.042),R(SEC.limb,.328,.028,.024)],16));
   return K.done();
 };
+
+/* ---- GRIB ----
+   All head, hands and boots. An imp who rides in on comets and smells things
+   that should not be there: a long blade of a nose, ears like sails, a grin
+   with too many teeth in it, horns swept back by sixteen years of re-entry,
+   and a chip of his last comet burning on a cord round his neck. */
+ANIME_BODY.grib=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const skin=toon(p.skin,'skin'),skinD=toon(shadeHex(p.skin,.66),'skin'),belly=toon(shadeHex(p.skin,1.28),'skin'),cloth=toon(lift(p.gi,.72),'cloth'),clothD=toon(lift(p.giD,.52),'cloth'),
+        trim=toon(shadeHex(p.trim,.96),'cloth'),trimD=toon(shadeHex(p.trim,.62),'cloth'),bone=toon(0xf0e4c4,'cloth'),boneD=toon(0xb09a70,'cloth'),leather=toon(0x8a5a34,'cloth'),leatherD=toon(0x54341e,'cloth'),spark=flat(def.blast||0x7af2ff);
+  parts.portraitLow=true;   // big head, big hands: keep them off his face on the select screen
+  parts.skinM=skin;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.5),'hair'),hairLo=toon(shadeHex(p.hair,.76),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+
+  // ---------------- TORSO: skinny, in a tunic torn to points ----------------
+  add(body,cloth,loftGeo([R(SEC.waist,.80,.204,.166),R(SEC.waist,.93,.196,.160),R(SEC.waist,1.06,.226,.172),R(SEC.chest,1.18,.262,.182,0,.004),R(SEC.chest,1.28,.274,.178,0,.004),R(SEC.chest,1.365,.244,.148,0,-.006),R(SEC.chest,1.420,.150,.116,0,-.008)],30));
+  add(body,skin,loftGeo([R(SEC.limb,1.36,.100,.094,0,.004),R(SEC.limb,1.46,.082,.080,0,.014),R(SEC.limb,1.60,.078,.078,0,.022)]));
+  // a collar of leaf-points standing off the shoulders
+  add(body,trim,Array.from({length:9},(_,i)=>{const a=(i+.5)/9*Math.PI*2,s=Math.sin(a),c=Math.cos(a);return bandGeo([[s*.120,1.440,c*.104],[s*.215,1.400,c*.170],[s*.330,1.300+(i%2)*.03,c*.245]],[.040,.058,.002],.020,[s,.7,c]);}));
+  // laced front
+  add(body,clothD,bandGeo([[0,1.300,.182],[0,1.180,.190],[0,1.000,.172]],[.020,.028,.002],.008));
+  add(body,trim,[1.255,1.185,1.115].flatMap(y=>[-1,1].map(s=>bandGeo([[-s*.032,y-.018,.190],[s*.032,y+.018,.194]],[.007,.007],.008))));
+  // belt, and a satchel that has clearly been through several atmospheres
+  add(body,leather,loftGeo([R(SEC.waist,.815,.210,.172),R(SEC.waist,.830,.226,.188),R(SEC.waist,.890,.222,.186),R(SEC.waist,.905,.204,.168)],20));
+  add(body,bone,loftGeo([R(SEC.blade,.920,.004,.006,0,.188),R(SEC.blade,.862,.042,.020,0,.194),R(SEC.blade,.804,.004,.006,0,.188)],14));
+  const bag=(y,w,z0,z1)=>[[.180,y,z0],[.180+w*.6,y,z0-.02],[.180+w,y,(z0+z1)/2],[.180+w*.6,y,z1+.02],[.180,y,z1]];
+  add(body,leather,loftGeo([bag(.850,.080,-.090,.090),bag(.800,.120,-.110,.110),bag(.690,.130,-.120,.120),bag(.640,.090,-.090,.090)],20));
+  add(body,leatherD,loftGeo([bag(.868,.094,-.100,.100),bag(.820,.134,-.120,.120),bag(.770,.142,-.112,.112),bag(.745,.138,-.040,.040)],20));
+  add(body,leatherD,bandGeo([[-.215,1.360,.060],[-.120,1.240,.182],[.060,1.050,.182],[.190,.880,.090]],[.016,.018,.018,.016],.024));
+  add(body,clothD,loftGeo([R(SEC.waist,.82,.200,.162),R(SEC.waist,.66,.214,.178),R(SEC.waist,.48,.206,.172),R(SEC.waist,.37,.138,.124),R(SEC.waist,.31,.040,.056)],34));
+  // the comet chip
+  const ch=joint(body,0,1.400,.130);ch.userData.swing=.9;parts.cloth=[ch];
+  add(ch,leatherD,[bandGeo([[-.070,.010,-.010],[0,-.140,.090]],[.005,.005],.006),bandGeo([[.070,.010,-.010],[0,-.140,.090]],[.005,.005],.006)]);
+  add(ch,spark,loftGeo([R(SEC.blade,-.115,.004,.004,0,.092),R(SEC.blade,-.160,.034,.024,.004,.096),R(SEC.blade,-.200,.026,.020,-.004,.096),R(SEC.blade,-.262,.003,.003,.002,.092)],10),FL);
+  // tunic hem: ragged points all the way round, front ones shorter
+  Array.from({length:8},(_,i)=>i/8*Math.PI*2+.2).forEach((a,i)=>{const j=joint(body,0,.83,0),s=Math.sin(a),c=Math.cos(a),l=.24+(i%3)*.05+(c<0?.08:0);j.userData.swing=.5+(c<0?.4:0);parts.cloth.push(j);
+    add(j,i%2?cloth:clothD,bandGeo([[s*.196,.010,c*.160],[s*.262,-l*.5,c*.214],[s*.300,-l,c*.250]],[.080,.082,.002],.016,[s,.15,c]));});
+  // a thin tail with a comet for a tip
+  const tj=joint(body,0,.80,-.150);tj.userData.swing=1.5;parts.cloth.push(tj);
+  add(tj,skin,bandGeo([[0,.02,.02],[.02,-.140,-.150],[.06,-.180,-.340],[.09,-.060,-.480],[.07,.090,-.540]],[.034,.028,.021,.016,.012],.026,[1,0,.1]));
+  add(tj,spark,[bandGeo([[.072,.060,-.530],[.050,.150,-.550],[-.010,.310,-.520]],[.008,.044,.001],.034,[0,.2,-1]),bandGeo([[.072,.060,-.530],[.110,.140,-.560],[.140,.240,-.560]],[.006,.028,.001],.024,[0,.2,-1])],FL);
+
+  // ---------------- ARMS: string and elbows, then enormous hands ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,skin,loftGeo([R(SEC.limb,.090,.030,.040,-side*.02),R(SEC.limb,.050,.076,.082),R(SEC.limb,-.030,.086,.092,side*.004),R(SEC.limb,-.180,.070,.080,0,.004),R(SEC.limb,-.330,.060,.070),R(SEC.limb,-.440,.058,.064),R(SEC.limb,-.500,.034,.040)],30));
+    add(grp,cloth,loftGeo([R(SEC.limb,.105,.040,.050,-side*.02),R(SEC.limb,.070,.100,.108),R(SEC.limb,-.020,.122,.130,side*.008),R(SEC.limb,-.110,.130,.138,side*.010),R(SEC.limb,-.105,.104,.112,side*.006),R(SEC.limb,-.060,.080,.088)],24));
+    add(grp,trim,loftGeo([R(SEC.limb,-.092,.128,.136,side*.010),R(SEC.limb,-.100,.136,.144,side*.010),R(SEC.limb,-.122,.132,.140,side*.010),R(SEC.limb,-.118,.108,.116,side*.006)],18));
+    const fore=new THREE.Group();fore.position.y=-.44;grp.add(fore);
+    add(fore,skin,loftGeo([R(SEC.limb,.045,.036,.044),R(SEC.limb,0,.062,.070,0,-.004),R(SEC.limb,-.120,.078,.088),R(SEC.limb,-.300,.066,.076),R(SEC.limb,-.440,.050,.060)],30));
+    add(fore,bone,loftGeo([R(SEC.limb,-.215,.078,.088),R(SEC.limb,-.235,.096,.108),R(SEC.limb,-.370,.090,.100),R(SEC.limb,-.395,.068,.078)],20));
+    add(fore,boneD,[-.265,-.320].map(y=>loftGeo([R(SEC.limb,y+.010,.092,.102),R(SEC.limb,y,.101,.112),R(SEC.limb,y-.012,.092,.102)],18)));
+    const k=1.42;add(fore,skin,animePalm(side,k));
+    // nails
+    add(fore,bone,[[.049,.135],[.016,.160],[-.016,.150],[-.048,.112]].map(([z,l])=>{const y=-.44+(-.120-l+.012)*k;return loftGeo([R(SEC.blade,y+.020,.011,.010,-side*.026*k,z*k),R(SEC.blade,y,.014,.013,-side*.028*k,z*k),R(SEC.blade,y-.055,.001,.002,-side*.052*k,z*k)],14);}));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.290,1.275,0),aR=joint(body,.290,1.275,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS: knees, then the Comet Boots ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,clothD,loftGeo([R(SEC.limb,.075,.070,.080,-side*.02),R(SEC.limb,.010,.122,.136),R(SEC.limb,-.140,.146,.160,side*.008),R(SEC.limb,-.300,.150,.164,side*.006),R(SEC.limb,-.290,.112,.126,side*.004),R(SEC.limb,-.250,.080,.090)],28));
+    add(grp,skin,loftGeo([R(SEC.limb,-.240,.082,.092),R(SEC.limb,-.360,.072,.084),R(SEC.limb,-.460,.066,.078,0,.006),R(SEC.limb,-.540,.036,.044)],30));
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,skin,loftGeo([R(SEC.limb,.050,.038,.046),R(SEC.limb,.005,.068,.082,0,.010),R(SEC.limb,-.100,.074,.090,0,-.010),R(SEC.limb,-.240,.064,.076)],30));
+    // flared, folded tops cut to points
+    add(shin,leather,loftGeo([R(SEC.limb,-.190,.090,.106,0,-.006),R(SEC.limb,-.170,.128,.146,0,-.004),R(SEC.limb,-.300,.112,.130,0,-.006),R(SEC.limb,-.440,.098,.116,0,-.004),R(SEC.limb,-.590,.092,.106)],28));
+    add(shin,trim,Array.from({length:7},(_,i)=>{const a=(i+.5)/7*Math.PI*2,s=Math.sin(a),c=Math.cos(a);return bandGeo([[s*.118,-.160,c*.136],[s*.158,-.215,c*.176],[s*.170,-.300,c*.190]],[.056,.062,.002],.018,[s,.2,c]);}));
+    add(shin,leatherD,loftGeo([R(SEC.limb,-.425,.100,.118,0,-.004),R(SEC.limb,-.440,.112,.130,0,-.004),R(SEC.limb,-.480,.110,.128,0,-.002),R(SEC.limb,-.495,.096,.112)],18));
+    // fins at the heel, still hot
+    add(shin,spark,[[-.500,.200,.040],[-.560,.150,.030]].map(([y,l,w])=>bandGeo([[side*.070,y,-.050],[side*.120,y+.040,-.130],[side*.150,y+.120,-.100-l]],[w*.5,w,.001],.018,[side,0,.2])),FL);
+    const foot=animeFoot(K,shin,leather,leatherD);foot.scale.set(1.46,1.12,1.22);
+    add(foot,bone,loftGeo([[[-0.0688,-0.012,0.165],[0,0.014,0.165],[0.0688,-0.012,0.165],[0.086,-.082,0.165],[-0.086,-.082,0.165]],[[-0.056,-0.032,0.232],[0,-0.006,0.232],[0.056,-0.032,0.232],[0.07,-.082,0.232],[-0.07,-.082,0.232]],[[-0.016,-0.062,0.3],[0,-0.036,0.3],[0.016,-0.062,0.3],[0.02,-.082,0.3],[-0.02,-.082,0.3]]],18));
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.128,.42,0);lR.position.set(.128,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD: a third too big, and wedge-shaped ----------------
+  const head=joint(body,0,1.500,.020);parts.head=head;head.scale.setScalar(1.30);
+  const face=animeFace(K,head,skin,hairLo,{
+    HR:[[-.070,.024,.034,.140],[-.030,.092,.098,.084],[.040,.158,.160,.034],[.120,.204,.194,.008],[.205,.212,.202,0],[.290,.196,.196,-.006],[.355,.140,.150,-.012],[.385,.058,.068,-.014]],
+    eye:q=>[.010+q[0]*1.10,.166+(q[1]-.156)*1.12+(q[0]-.09)*.10],
+    brow:q=>[.006+q[0]*1.06,.236+(q[1]-.20)*.9+(q[0]-.09)*.22]});
+  // the nose, which gets there before he does
+  add(head,skin,loftGeo([[[-.026,.170,.186],[0,.182,.206],[.026,.170,.186],[.034,.082,.180],[0,.070,.190],[-.034,.082,.180]],[[-.024,.138,.262],[0,.152,.276],[.024,.138,.262],[.030,.086,.262],[0,.072,.264],[-.030,.086,.262]],[[-.013,.098,.350],[0,.106,.358],[.013,.098,.350],[.014,.074,.348],[0,.066,.348],[-.014,.074,.348]],[[-.002,.066,.402],[0,.068,.404],[.002,.066,.402],[.002,.062,.402],[0,.060,.402],[-.002,.062,.402]]],20));
+  // freckles, and the grin
+  add(head,skinD,[-1,1].flatMap(s=>[[.112,.100],[.134,.112],[.128,.088]].map(([x,y])=>face.decal([[s*(x-.006),y],[s*x,y+.007],[s*(x+.006),y],[s*x,y-.007]],.004))),FL);
+  head.remove(parts.face.calm);
+  const grin=new THREE.Group();head.add(grin);parts.face.calm=grin;
+  const ink=flat(0x0c0b12),tooth=flat(0xfbf6e6);
+  add(grin,ink,face.decal([[-.118,.066],[-.060,.040],[0,.034],[.066,.044],[.134,.082],[.112,.034],[.060,-.004],[0,-.014],[-.056,-.006],[-.100,.024]],.005),FL);
+  const top=x=>.036+x*x*2.1+x*.05,T=[];for(let i=0;i<8;i++){const x=-.098+i*.0275,w=.0128;T.push(face.decal([[x-w,top(x-w)-.006],[x+w,top(x+w)-.006],[x+w*.1,top(x)-.034+Math.abs(x)*.06]],.008));}
+  add(grin,tooth,T,FL);
+  // horns: ridged, swept back and then up
+  [-1,1].forEach(s=>{
+    add(head,bone,bandGeo([[s*.110,.300,.050],[s*.190,.400,-.010],[s*.270,.450,-.130],[s*.310,.520,-.260],[s*.300,.640,-.340]],[.046,.044,.034,.022,.001],.050,[0,1,.5]));
+    add(head,boneD,[[[s*.128,.322,.040],[s*.146,.346,.026]],[[s*.178,.386,.002],[s*.196,.402,-.018]],[[s*.230,.426,-.070],[s*.246,.434,-.094]]].map((q,i)=>bandGeo(q,[.054-i*.004,.053-i*.004],.058-i*.006,[0,1,.5])));
+  });
+
+  // ---------------- HAIR: a comet's tail, burning off the back of his head ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.150,.206,.160,0,-.064,.10),R(SEC.head,.240,.218,.190,0,-.044,.05),R(SEC.head,.330,.186,.180,0,-.032,.02),R(SEC.head,.400,.110,.130,0,-.030),R(SEC.head,.422,.040,.050,0,-.030)],34));
+  const lock=animeLock(K);
+  // ears: long sails that flop when he lands
+  [-1,1].forEach(s=>{const e=lock(core,skin,[s*.196,.150,-.010],[s*1,.20,-.34],.46,.082,.030,.05);e.userData.floppy=.45;
+    add(e,skinD,bandGeo([[0,.050,.026],[0,.180,.024],[0,.360,-.004]],[.026,.040,.002],.008));
+    add(e,bone,bandGeo([[-.052*s,.200,-.004],[-.074*s,.170,-.004]],[.010,.010],.040));});
+  [ [[0,.385,.080],[0,1,.10],.24,.056,.044,.10],[[0,.405,.000],[0,1,-.55],.36,.070,.052,.10],[[-.060,.385,.020],[-.30,1,-.50],.28,.060,.046,.10],[[.060,.385,.020],[.30,1,-.50],.30,.060,.046,.10],
+    [[0,.380,-.100],[0,.62,-1],.46,.078,.054,.10],[[-.090,.330,-.110],[-.36,.46,-1],.38,.070,.050,.10],[[.090,.330,-.110],[.36,.46,-1],.38,.070,.050,.10],
+    [[0,.280,-.190],[0,.14,-1],.42,.080,.050,.08],[[-.090,.220,-.180],[-.30,-.10,-1],.30,.066,.044,.06],[[.090,.220,-.180],[.30,-.10,-1],.30,.066,.044,.06]
+  ].forEach((v,i)=>lock(hair,i%4===1?hairHi:i>6?hairLo:hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -12843,9 +12962,11 @@ const WIN_POSES=[
   // half turned away, one blade raised to eye level to check the edge, the other already lowered
   {aLx:.26,aLy:0,aLz:-.34,eL:-.30,aRx:-.42,aRy:.30,aRz:.62,eR:-2.05,bx:-.02,by:.42,hx:-.02,lLx:.10,lLz:-.16,lRx:-.16,lRz:.16,kL:.06,kR:.24},
   // one hand stroking the beard, the other behind the back, thoroughly pleased
-  {aLx:.70,aLy:1.75,aLz:.02,eL:-1.30,aRx:-.10,aRy:-.42,aRz:.10,eR:-2.10,bx:-.06,by:-.14,hx:-.12,lLx:-.05,lLz:-.13,lRx:.05,lRz:.13,kL:.10,kR:.06}
+  {aLx:.70,aLy:1.75,aLz:.02,eL:-1.30,aRx:-.10,aRy:-.42,aRz:.10,eR:-2.10,bx:-.06,by:-.14,hx:-.12,lLx:-.05,lLz:-.13,lRx:.05,lRz:.13,kL:.10,kR:.06},
+  // both arms thrown up, one knee kicked high: he cannot believe it either
+  {aLx:-2.70,aLz:-.42,eL:-.42,aRx:-2.70,aRz:.42,eR:-.42,bx:-.14,by:.12,hx:-.14,lLx:-1.10,lLz:-.14,lRx:.10,lRz:.12,kL:1.35,kR:.08,pump:1}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
@@ -13473,6 +13594,7 @@ function poseForPortrait(parts,kind){
   const eL=P.aL&&P.aL.children[0]&&P.aL.children[0].userData.fore;
   const eR=P.aR&&P.aR.children[0]&&P.aR.children[0].userData.fore;
   bend(eL,-1.55);bend(eR,-1.85);
+  if(P.portraitLow){P.aL.rotation.set(-.30,0,-.62);P.aR.rotation.set(-.30,0,.62);bend(eL,-1.25);bend(eR,-1.60);}
   if(P.lL){P.lL.rotation.x=-0.22*big;P.lL.rotation.z=0.12;}
   if(P.lR){P.lR.rotation.x=0.20*big;P.lR.rotation.z=0.17;}if(P.lL)P.lL.rotation.z=-0.17; // planted stance
   [P.lL,P.lR].forEach(l=>{if(l&&l.userData.foot)l.userData.foot.rotation.x=-(l.rotation.x+0.06);});
