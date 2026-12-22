@@ -6267,6 +6267,122 @@ ANIME_BODY.kairosyth=function(def){
   [-1,1].forEach(s=>lock(core,hairM,[s*.182,.265,.060],[s*.10,-1,.10],s>0?.290:.230,.046,.026,0));
   return K.done();
 };
+
+/* ---- SYTH ----
+   A god who sat down under a tree nine thousand years ago and was, slowly,
+   agreed with by it. Long and straight and very still: white cloth gone to
+   root at every edge, antlers where the branches found him, long pale hair
+   that has not been cut because it has never been in the way, and a seed
+   burning in the knot of his chest. */
+ANIME_BODY.syth=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const skin=toon(p.skin,'skin'),robe=toon(lift(p.gi,.40),'cloth'),robeD=toon(lift(p.giD,.32),'cloth'),trim=toon(lift(p.trim,.62),'cloth'),sash=toon(lift(p.sash,.46),'cloth'),
+        bark=toon(0xa88460,'cloth'),barkD=toon(0x705540,'cloth'),leaf=toon(lift(p.trim,.72),'cloth'),leafP=toon(0x9fe8c8,'cloth'),light=flat(def.blast||0x4fe0a8);
+  parts.portraitLow=true;
+  parts.skinM=skin;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.22),'hair'),hairLo=toon(shadeHex(p.hair,.68),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+  const root=(pts,w)=>bandGeo(pts,pts.map((_,i)=>w*(1-.93*Math.pow(i/(pts.length-1),1.4))),w*1.05,[.35,.25,1]);
+
+  // ---------------- TORSO: long, spare, square across the top ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.38,.210,.130,0,-.02),R(SEC.limb,1.48,.128,.114,0,-.010),R(SEC.limb,1.70,.110,.106,0,.004)]));
+  add(body,robe,loftGeo([R(SEC.waist,.82,.214,.168),R(SEC.waist,.96,.222,.172),R(SEC.waist,1.09,.286,.196),R(SEC.chest,1.21,.366,.224,0,.004),R(SEC.chest,1.33,.412,.230,0,.002),R(SEC.chest,1.42,.392,.186,0,-.014),R(SEC.chest,1.480,.276,.146,0,-.020),R(SEC.chest,1.520,.146,.114,0,-.018)],30));
+  // the robe is open to the breastbone, and the wood has closed over what is under it
+  add(body,skin,loftGeo([[[-.112,1.480,.096],[.112,1.480,.096],[.112,1.480,.076],[-.112,1.480,.076]],[[-.104,1.40,.196],[.104,1.40,.196],[.104,1.40,.10],[-.104,1.40,.10]],[[-.070,1.29,.246],[.070,1.29,.246],[.070,1.29,.15],[-.070,1.29,.15]],[[-.004,1.120,.226],[.004,1.120,.226],[.004,1.120,.15],[-.004,1.120,.15]]],20));
+  add(body,trim,[-1,1].map(s=>bandGeo([[s*.140,1.482,.082],[s*.122,1.40,.200],[s*.084,1.29,.246],[s*.004,1.105,.232],[-s*.070,.985,.186]],[.018,.022,.022,.020,.012],.020)));
+  const seed=[0,1,2,3,4,5].map(i=>i/6*Math.PI*2);
+  add(body,light,loftGeo([[.002,.234],[.040,.256],[.036,.272],[.006,.284]].map(([r,z])=>seed.map(a=>[Math.sin(a)*r,1.300+Math.cos(a)*r*1.7,z])),12),FL);
+  add(body,bark,[root([[-.052,1.200,.246],[-.066,1.270,.264],[-.046,1.350,.254],[-.004,1.384,.226]],.017),root([[.054,1.390,.206],[.064,1.320,.250],[.046,1.240,.262],[.004,1.200,.254]],.017),
+    root([[-.066,1.290,.258],[-.130,1.340,.232],[-.170,1.420,.166],[-.160,1.490,.080]],.013),root([[.064,1.310,.250],[.120,1.280,.248],[.180,1.310,.226],[.236,1.390,.176]],.012)]);
+  // one root has worked its way up him from hip to shoulder over the years
+  add(body,barkD,root([[-.250,.780,.060],[-.170,.930,.186],[.020,1.010,.206],[.200,1.120,.206],[.330,1.280,.196],[.380,1.420,.110],[.330,1.500,-.010]],.036));
+  add(body,leaf,[[.205,1.128,.232,.6],[.325,1.262,.222,1.1],[-.140,.948,.214,-.5]].map(([x,y,z,a])=>bandGeo([[x,y,z],[x+Math.sin(a)*.045,y+Math.cos(a)*.045,z+.022],[x+Math.sin(a)*.105,y+Math.cos(a)*.105,z+.014]],[.006,.028,.001],.010)));
+
+  // mantle: long leaves of cloth lying over one another off the shoulders
+  [[-1.15,.34],[1.15,.34],[-1.72,.46],[1.72,.46],[-2.25,.60],[2.25,.60],[-2.80,.72],[2.80,.72],[3.14,.80]].forEach(([a,l],i)=>{const s=Math.sin(a),c=Math.cos(a),j=joint(body,s*.150,1.500,c*.110-.010);j.userData.swing=c<-.4?.65:.18;(parts.cloth||(parts.cloth=[])).push(j);
+    add(j,i%4<2?robe:robeD,bandGeo([[0,0,0],[s*.250,-.050,c*.130],[s*.360,-l*.55,c*.220-.02],[s*.370,-l,c*.260-.03]],[.060,.118,.110,.002],.018,[s*.8,.55,c]));
+    add(j,trim,bandGeo([[s*.262,-.060,c*.146],[s*.374,-l*.55,c*.236-.02],[s*.384,-l*.99,c*.274-.03]],[.003,.010,.001],.010,[s*.8,.4,c]));});
+  add(body,trim,loftGeo([R(SEC.head,1.460,.190,.150,0,-.016),R(SEC.head,1.490,.208,.168,0,-.016),R(SEC.head,1.520,.180,.146,0,-.018),R(SEC.head,1.500,.140,.120,0,-.018)],22));
+
+  // sash and long skirts, whose hems have rooted
+  add(body,sash,loftGeo([R(SEC.waist,.800,.218,.172),R(SEC.waist,.820,.240,.194),R(SEC.waist,.920,.238,.192),R(SEC.waist,.940,.218,.170)],22));
+  add(body,bark,[loftGeo([R(SEC.limb,.835,.240,.194,0,0,.03),R(SEC.limb,.850,.252,.206,0,0,.03),R(SEC.limb,.868,.240,.194,0,0,.03)],18),root([[.060,.880,.206],[.110,.820,.226],[.090,.720,.246],[.120,.640,.240]],.020)]);
+  add(body,robeD,loftGeo([R(SEC.waist,.82,.208,.164),R(SEC.waist,.66,.214,.174),R(SEC.waist,.48,.204,.168),R(SEC.waist,.37,.138,.124),R(SEC.waist,.31,.040,.056)],34));
+  [[.08,1.36,.98,.34,.65],[-1.36,-.08,1.04,.34,.65],[1.62,3.02,1.10,.42,1.0],[-3.02,-1.62,1.10,.42,1.0]].forEach((v,i)=>{const j=joint(body,0,.815,0);j.userData.swing=v[4];parts.cloth.push(j);
+    const a=animePanel(v[0],v[1],0,v[2],v[3],.228,.182),k=1.02+v[3];add(j,i%2?robe:robe,a.g);add(j,trim,a.e);
+    add(j,barkD,[.18,.40,.62,.84].map((u,n)=>{const t=v[0]+(v[1]-v[0])*u,s=Math.sin(t),c=Math.cos(t),y=-v[2]*(.80+.17*(1-Math.abs(u-.5)*2));return root([[s*.228*k,y+.30-(n%2)*.08,c*.182*k],[s*.236*k+.012,y+.14,c*.190*k],[s*.232*k-.010,y,c*.186*k],[s*.262*k,y-.10-(n%2)*.05,c*.214*k]],.017);}));});
+
+  // four roots that never let go of his back
+  [[-1,1],[1,1],[-1,0],[1,0]].forEach(([s,u],i)=>{const j=joint(body,s*(u?.120:.090),u?1.360:1.130,-.200);j.userData.swing=.35+i*.08;parts.cloth.push(j);
+    const P=u?[[0,0,0],[s*.160,.170,-.200],[s*.400,.230,-.260],[s*.600,.080,-.200],[s*.660,-.180,-.120],[s*.600,-.400,-.080]]:[[0,0,0],[s*.180,.030,-.220],[s*.400,-.080,-.260],[s*.500,-.330,-.200],[s*.440,-.580,-.170],[s*.500,-.780,-.120]];
+    add(j,u?bark:barkD,root(P,u?.044:.038));
+    add(j,bark,[root([P[2],[P[2][0]+s*.100,P[2][1]+.110,P[2][2]-.020],[P[2][0]+s*.120,P[2][1]+.220,P[2][2]+.020]],.018),root([P[3],[P[3][0]+s*.110,P[3][1]+.010,P[3][2]+.040],[P[3][0]+s*.190,P[3][1]-.090,P[3][2]+.060]],.015)]);
+    if(u)add(j,leafP,[bandGeo([[P[2][0]+s*.120,P[2][1]+.200,P[2][2]+.020],[P[2][0]+s*.150,P[2][1]+.260,P[2][2]+.030],[P[2][0]+s*.170,P[2][1]+.340,P[2][2]+.020]],[.006,.030,.001],.010),bandGeo([[P[3][0]+s*.180,P[3][1]-.080,P[3][2]+.060],[P[3][0]+s*.240,P[3][1]-.110,P[3][2]+.080],[P[3][0]+s*.290,P[3][1]-.180,P[3][2]+.080]],[.006,.028,.001],.010)]);});
+
+  // ---------------- ARMS ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,robe,loftGeo([R(SEC.limb,.105,.036,.050,-side*.02),R(SEC.limb,.070,.112,.120),R(SEC.limb,-.020,.148,.152,side*.006),R(SEC.limb,-.180,.134,.144,0,.002),R(SEC.limb,-.340,.142,.156,0,-.008),R(SEC.limb,-.470,.160,.180,0,-.020,.05),R(SEC.limb,-.455,.132,.150,0,-.018,.05),R(SEC.limb,-.400,.084,.094)],28));
+    add(grp,trim,loftGeo([R(SEC.limb,-.440,.158,.178,0,-.018,.05),R(SEC.limb,-.450,.168,.190,0,-.020,.05),R(SEC.limb,-.478,.168,.190,0,-.020,.05),R(SEC.limb,-.470,.138,.158,0,-.018,.05)],20));
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,skin,loftGeo([R(SEC.limb,.050,.060,.068),R(SEC.limb,0,.088,.098,0,-.004),R(SEC.limb,-.100,.104,.114,side*.004),R(SEC.limb,-.240,.088,.098),R(SEC.limb,-.380,.066,.076),R(SEC.limb,-.460,.052,.062)],30));
+    // bark has closed over him from the fingers up; it stops, raggedly, below the elbow
+    add(fore,bark,loftGeo([R(SEC.limb,-.215,.088,.098),R(SEC.limb,-.250,.102,.112),R(SEC.limb,-.380,.080,.090),R(SEC.limb,-.460,.062,.072)],24));
+    add(fore,barkD,[[.3,.120],[1.6,.070],[2.8,.150],[4.1,.060],[5.2,.110]].map(([a,l])=>{const s=Math.sin(a),c=Math.cos(a);return root([[s*.072,-.440,c*.082],[s*.096,-.320,c*.106],[s*.106,-.230,c*.116],[s*.112,-.230+l,c*.122]],.019);}));
+    add(fore,light,bandGeo([[side*.030,-.260,.106],[side*.056,-.310,.092],[side*.026,-.360,.090],[side*.040,-.430,.072]],[.001,.007,.006,.001],.007),FL);
+    add(fore,bark,animePalm(side,1.24));
+    add(fore,barkD,[.062,.021,-.021,-.061].map((z,i)=>root([[side*.030,-.520,z],[side*.028,-.600,z*1.05],[side*.016,-.690,z*1.05]],.011)));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.418,1.365,0),aR=joint(body,.418,1.365,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,robeD,loftGeo([R(SEC.limb,.075,.072,.082,-side*.02),R(SEC.limb,.010,.124,.142),R(SEC.limb,-.150,.134,.156,side*.006,.006),R(SEC.limb,-.320,.120,.138,0,.010),R(SEC.limb,-.440,.100,.116,0,.010),R(SEC.limb,-.540,.056,.066)],28));
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,robeD,loftGeo([R(SEC.limb,.050,.060,.070),R(SEC.limb,.005,.096,.110,0,.012),R(SEC.limb,-.110,.108,.128,side*.004,-.012),R(SEC.limb,-.210,.098,.116,0,-.012),R(SEC.limb,-.240,.064,.080)],28));
+    add(shin,bark,loftGeo([R(SEC.limb,-.180,.078,.096,0,-.012),R(SEC.limb,-.230,.092,.110,0,-.012),R(SEC.limb,-.360,.078,.094,0,-.008),R(SEC.limb,-.500,.062,.076),R(SEC.limb,-.600,.066,.080)],24));
+    add(shin,barkD,[.2,1.5,2.7,3.9,5.1].map((a,i)=>{const s=Math.sin(a),c=Math.cos(a);return root([[s*.080,-.590,c*.094],[s*.078,-.440,c*.092],[s*.096,-.280,c*.112],[s*.112,-.120+(i%2)*.05,c*.132]],.020);}));
+    const foot=animeFoot(K,shin,bark,barkD);foot.scale.set(1.0,1,1.0);
+    add(foot,barkD,[-.055,-.018,.020,.058].map((x,i)=>root([[x*.6,.020,.080],[x,-.020,.170],[x*1.35,-.050,.250],[x*1.8,-.074,.330+(i%2)*.04]],.022)));
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.136,.42,0);lR.position.set(.136,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD ----------------
+  const head=joint(body,0,1.635,.004);parts.head=head;head.scale.setScalar(.94);
+  const eyeF=q=>[.002+q[0]*1.02,.154+(q[1]-.156)*.60];
+  // long, still face: high cheekbones, square chin, almost no brow
+  const face=animeFace(K,head,skin,hairLo,{
+    HR:[[-.092,.052,.046,.124],[-.052,.112,.104,.074],[.030,.160,.162,.028],[.120,.186,.192,.008],[.200,.192,.200,0],[.295,.186,.196,-.006],[.368,.140,.150,-.012],[.402,.058,.068,-.014]],
+    eye:eyeF,brow:q=>[q[0]*.98,.204+(q[1]-.214)*.30-(q[0]-.09)*.10]});
+  const ink=flat(0x0b1410);
+  // no whites: black, with the light standing in it
+  add(parts.face.open,ink,[-1,1].map(s=>face.decal([[.036,.146],[.070,.176],[.136,.190],[.132,.156],[.110,.134],[.066,.130]].map(eyeF).map(q=>[q[0]*s,q[1]]),.0052)),FL);
+  add(head,barkD,[-1,1].flatMap(s=>[bandGeo([[s*.176,.070,.080],[s*.150,.050,.120],[s*.118,.058,.158],[s*.096,.044,.176]],[.010,.008,.005,.001],.008,[s,0,1]),bandGeo([[s*.184,.250,.070],[s*.158,.268,.116],[s*.120,.262,.152]],[.010,.006,.001],.008,[s,0,1])]));
+  add(head,light,face.decal([[0,.330],[.013,.292],[0,.244],[-.013,.292]],.006),FL);
+  // antlers, uneven, still in leaf
+  const hornL=[[[.110,.330,.030],[.190,.430,-.010],[.250,.560,-.060],[.360,.670,-.090],[.370,.830,-.110]],[[.205,.455,-.020],[.330,.480,.010],[.420,.570,.030]],[[.255,.570,-.062],[.220,.690,-.040],[.250,.800,-.020]],[[.362,.690,-.092],[.460,.730,-.110],[.510,.820,-.110]]];
+  [-1,1].forEach(s=>{const k=s>0?.90:1;hornL.forEach((P,i)=>{if(s>0&&i===3)return;add(head,i%2?barkD:bark,root(P.map(q=>[q[0]*s,.330+(q[1]-.330)*k,q[2]]),i?.021:.038));});
+    const T=s>0?[[.420,.546,.030,1.2],[.250,.753,-.020,.1],[.370,.780,-.110,.5]]:[[.420,.570,.030,1.2],[.250,.800,-.020,-.1],[.510,.820,-.110,.7],[.370,.830,-.110,.1],[.330,.480,.010,2.2]];
+    add(head,leafP,T.map(([x,y,z,a])=>bandGeo([[x*s,y-.02,z],[(x+Math.sin(a)*.040)*s,y+Math.cos(a)*.040,z+.010],[(x+Math.sin(a)*.110)*s,y+Math.cos(a)*.110,z]],[.005,.028,.001],.010)));});
+
+  // ---------------- HAIR: parted in the middle, straight down, past the shoulder blades ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.080,.196,.190,0,-.040,.11),R(SEC.head,.205,.212,.216,0,-.026,.080),R(SEC.head,.310,.206,.212,0,-.020,.034),R(SEC.head,.390,.150,.158,0,-.018),R(SEC.head,.425,.050,.056,0,-.018)],34));
+  const lock=animeLock(K);
+  // sheets off the parting, sweeping over the temples
+  [-1,1].forEach(s=>{lock(core,hairHi,[s*.030,.392,.105],[s*1,-.78,.40],.250,.064,.024,.34);lock(core,hairM,[s*.024,.418,.030],[s*1,-.52,.14],.270,.088,.024,.42);lock(core,hairM,[s*.030,.415,-.060],[s*1,-.55,-.24],.280,.090,.026,.42);
+    // long front lengths, down over the collarbones
+    lock(core,hairM,[s*.188,.270,.074],[s*.16,-1,.12],.560,.056,.028,.02);lock(core,hairHi,[s*.206,.250,.020],[s*.24,-1,.02],.640,.064,.030,.02);});
+  [[-.170,-.060,.66,0],[.170,-.060,.62,0],[-.130,-.150,.78,1],[.130,-.150,.82,1],[-.046,-.200,.92,2],[.050,-.200,.88,2],[0,-.215,.96,1]].forEach(([x,z,l,m])=>lock(hair,[hairM,hairLo,hairM][m],[x,.230,z],[x*.9,-1,-.26],l,.090,.036,.03));
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -13219,9 +13335,11 @@ const WIN_POSES=[
   // forearm up, reading the result off it; the other hand already back at its side
   {aLx:.04,aLz:-.16,eL:-.12,aRx:-.38,aRy:-.60,aRz:.16,eR:-1.62,bx:.02,by:-.10,hx:.20,lLx:-.02,lLz:-.14,lRx:.02,lRz:.14,kL:.03,kR:.03},
   // turning over a hand that is not his, mildly interested
-  {aLx:-.52,aLy:.16,aLz:-.24,eL:-1.36,aRx:.06,aRz:.16,eR:-.16,bx:-.02,by:-.22,hx:.16,lLx:-.03,lLz:-.13,lRx:.03,lRz:.13,kL:.03,kR:.05}
+  {aLx:-.52,aLy:.16,aLz:-.24,eL:-1.36,aRx:.06,aRz:.16,eR:-.16,bx:-.02,by:-.22,hx:.16,lLx:-.03,lLz:-.13,lRx:.03,lRz:.13,kL:.03,kR:.05},
+  // fingertips together, waiting for it to be quiet again
+  {aLx:-.34,aLy:.66,aLz:-.10,eL:-1.52,aRx:-.34,aRy:-.66,aRz:.10,eR:-1.52,bx:-.03,by:.10,hx:.08,lLx:0,lLz:-.09,lRx:0,lRz:.09,kL:.03,kR:.03}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
