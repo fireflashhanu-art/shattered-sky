@@ -2340,9 +2340,9 @@ const ROSTER=[
     thing it kept from the body it wore is the shape of his head. */
  {id:'sythabsolute',nm:'SYTH ABSOLUTE',role:'THE PERFECT WORLD',robed:true,storyOnly:true,
   /* The crest keeps its shape and its scale, but it is WHITE — in base as in
-     every form above it. The green belongs to the body: Syth's skin stays
-     the same pale green whatever he transforms into, which is the one thing
-     that says the god is still wearing someone else's shape. A faint green
+     every form above it. The green belongs to Syth's half of the body and
+     stays the same pale green whatever he transforms into; the other half
+     keeps the vessel's own skin. A faint green
      is left in the hair's shadow so the white reads as his and not as a
      borrowed colour. */
   pal:{skin:SYTH_SKIN,gi:0x0e0f16,giD:0x05060b,trim:0xa81038,hair:0xfaf6f8,
@@ -6644,18 +6644,41 @@ ANIME_BODY.kaelum=function(def){
   return K.done();
 };
 
+/* Cut a mesh in two along a crooked upright line ([y,x] knots) and give the
+   half on his left another skin. Both halves keep their own edges and ink. */
+function splitMesh(m,mat,line){
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,names=Object.keys(g.attributes),size=names.map(n=>g.attributes[n].itemSize),L=[[-99,line[0][1]],...line,[99,line[line.length-1][1]]];
+  const n=g.attributes.position.count,off=[];let o=0,po=0;names.forEach((nm,i)=>{off.push(o);if(nm==='position')po=o;o+=size[i];});
+  const V=k=>{const v=[];names.forEach((nm,i)=>{for(let c=0;c<size[i];c++)v.push(g.attributes[nm].array[k*size[i]+c]);});return v;};
+  const clip=(P,f)=>{const O=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],fa=f(a),fb=f(b);if(fa>=0)O.push(a);if((fa>0&&fb<0)||(fa<0&&fb>0)){const t=fa/(fa-fb);O.push(a.map((v,c)=>v+(b[c]-v)*t));}});return O;};
+  const out=[[],[]];
+  for(let k=0;k<n;k+=3){const T=[V(k),V(k+1),V(k+2)];
+    for(let i=0;i<L.length-1;i++){const [y0,x0]=L[i],[y1,x1]=L[i+1];
+      let P=clip(T,v=>v[po+1]-y0);if(P.length>2)P=clip(P,v=>y1-v[po+1]);if(P.length<3)continue;
+      const side=v=>v[po]-(x0+(x1-x0)*(v[po+1]-y0)/(y1-y0));
+      [1,-1].forEach((s,h)=>{const Q=clip(P,v=>s*side(v));for(let q=1;q<Q.length-1;q++)out[h].push(Q[0],Q[q],Q[q+1]);});}}
+  const mk=A=>{const G=new THREE.BufferGeometry();names.forEach((nm,i)=>{const a=new Float32Array(A.length*size[i]);A.forEach((v,k)=>{for(let c=0;c<size[i];c++)a[k*size[i]+c]=v[off[i]+c];});G.setAttribute(nm,new THREE.BufferAttribute(a,size[i]));});return G;};
+  if(out[1].length){const w=new THREE.Mesh(mk(out[1]),mat);w.castShadow=m.castShadow;w.receiveShadow=m.receiveShadow;m.parent.add(w);}
+  m.geometry=mk(out[0]);
+}
 /* ---- SYTH ABSOLUTE ----
-   One god put back together out of two, and you can see the join. Syth's
-   frame and Syth's beard, but the wood has burned black and gone hard, the
-   roots on his back have come to an edge, and a bright crack runs from his
-   brow to his belt where the halves were closed. One antler is dead white
-   bone; the other did not survive, and has been regrown in crimson. */
+   Two of them in one body, and they did not mix. His right half is Syth:
+   green skin, burned wood, a coat of black leaves, roots come to an edge.
+   His left half is Kairo Syth: the vessel's skin, his bare splitting arm,
+   the splinters where a pauldron used to be, the torn vest and the loose
+   red sash. The hair is the vessel's too, gone white with one dark lock
+   left in it. Between them runs a crooked crack that has never cooled. */
 ANIME_BODY.sythabsolute=function(def){
   const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
   const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
   const mix=(a,b,t)=>{const m=s=>Math.round((a>>s&255)*(1-t)+(b>>s&255)*t);return m(16)<<16|m(8)<<8|m(0);};
   const skin=toon(p.skin,'skin'),skinD=flat(shadeHex(p.skin,.50)),coat=toon(mix(lift(p.gi,.36),0x6a6478,.22),'cloth'),coatD=toon(mix(lift(p.giD,.26),0x4a4458,.24),'cloth'),plate=toon(mix(lift(p.gi,.52),0x9a92a8,.30),'metal'),plateD=toon(mix(lift(p.giD,.36),0x5c566a,.30),'metal'),
-        trim=toon(lift(p.trim,.80),'cloth'),trimD=toon(lift(shadeHex(p.trim,.6),.46),'cloth'),wood=toon(0x5a4c58,'cloth'),woodD=toon(0x3a303c,'cloth'),trou=toon(mix(0x8c8298,p.gi,.16),'cloth'),bone=toon(0xf0e8e4,'cloth'),boneD=toon(0xb8aab0,'cloth'),steel=toon(0xd8d2dc,'metal'),ruby=toon(0xd8204e,'metal'),light=flat(0xff4a7e),hot=flat(0xffe0ea);
+        trim=toon(lift(p.trim,.80),'cloth'),trimD=toon(lift(shadeHex(p.trim,.6),.46),'cloth'),wood=toon(0x5a4c58,'cloth'),woodD=toon(0x3a303c,'cloth'),trou=toon(lift(shadeHex(p.sash,.9),.42),'cloth'),bone=toon(0xf0e8e4,'cloth'),boneD=toon(0xb8aab0,'cloth'),steel=toon(0xd8d2dc,'metal'),ruby=toon(0xd8204e,'metal'),light=flat(0xff4a7e),hot=flat(0xffe0ea);
+  const ash=c=>{const g=(c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11,m=s=>Math.round((c>>s&255)*.62+g*.38+4);return m(16)<<16|m(8)<<8|m(0);};
+  const vSkin=toon(ash(0xdcae8a),'skin'),wine=toon(lift(shadeHex(p.sash,.9),.42),'cloth'),sash=toon(lift(p.sash,.56),'cloth'),sashD=toon(lift(shadeHex(p.sash,.66),.36),'cloth'),boot=toon(lift(p.boot,.30),'cloth'),bootD=toon(lift(shadeHex(p.boot,.6),.20),'cloth'),glass=toon(0x4a3e5c,'metal'),glassD=toon(0x2e2540,'metal');
+  const B=(pts,w)=>bandGeo(pts,pts.map((_,i)=>i===0||i===pts.length-1?.001:w*(i%2?1:.65)),.008);
+  const shard=(par,at,dir,len,w,m)=>{const D=new THREE.Vector3(...dir).normalize(),g=loftGeo([[-.05,.6],[.12,1],[.60,.62],[1,.01]].map(([u,k])=>[[0,1.1],[.9,.1],[.35,-.9],[-.6,-.7],[-.9,.3]].map(q=>[q[0]*w*k,u*len,q[1]*w*k])),8);
+    const M=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),D));M.setPosition(...at);g.applyMatrix4(M);add(par,m,g);};
   parts.skinM=skin;parts.portraitLow=true;const FL={flat:true};
   const hairM=toon(p.hair,'hair'),hairHi=toon(0xffffff,'hair'),hairLo=toon(shadeHex(p.hair,.74),'hair');
   parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
@@ -6668,34 +6691,44 @@ ANIME_BODY.sythabsolute=function(def){
   add(body,skin,[-1,1].map(s=>loftGeo([[[s*.018,1.416,.200],[s*.250,1.404,.176],[s*.250,1.404,.12],[s*.018,1.416,.12]],[[s*.012,1.334,.284],[s*.268,1.330,.236],[s*.268,1.330,.16],[s*.012,1.334,.16]],[[s*.018,1.258,.292],[s*.196,1.262,.262],[s*.196,1.262,.16],[s*.018,1.258,.16]],[[s*.034,1.236,.262],[s*.150,1.240,.244],[s*.150,1.240,.16],[s*.034,1.236,.16]]],16)));
   add(body,skin,[-1,1].flatMap(s=>[[1.190,.090,.236],[1.105,.082,.214],[1.020,.074,.194]].map(([y,w,z])=>loftGeo([[[s*.012,y+.034,z-.02],[s*w,y+.030,z-.036],[s*w,y+.030,z-.10],[s*.012,y+.034,z-.10]],[[s*.010,y,z+.016],[s*(w+.008),y,z-.008],[s*(w+.008),y,z-.10],[s*.010,y,z-.10]],[[s*.012,y-.034,z-.020],[s*w,y-.032,z-.036],[s*w,y-.032,z-.10],[s*.012,y-.034,z-.10]]],16))));
   add(body,skinD,[-1,1].flatMap(s=>[bandGeo([[s*.200,1.250,.262],[s*.110,1.226,.274],[s*.020,1.242,.282]],[.001,.008,.001],.004),...[1.148,1.062].map((y,i)=>bandGeo([[s*.090,y+.006,.206-i*.020],[s*.050,y,.220-i*.020],[s*.012,y,.224-i*.020]],[.001,.005,.001],.004))]),FL);
+  body.children.filter(m=>m.material===skin).forEach(m=>splitMesh(m,vSkin,[[.930,-.004],[1.020,.022],[1.110,-.018],[1.200,.026],[1.280,-.030],[1.360,.034],[1.430,-.022],[1.500,.028],[1.700,0]]));
   // the join: brow to belt, never straight, still hot
   const seam=[[.028,1.500,.166],[-.022,1.430,.214],[.034,1.360,.292],[-.030,1.280,.304],[.026,1.200,.268],[-.018,1.110,.246],[.022,1.020,.224],[-.004,.930,.196]];
   add(body,light,[bandGeo(seam,[.004,.010,.015,.017,.013,.011,.009,.003],.010),...[[2,[.110,1.392,.268],[.180,1.372,.258]],[3,[-.110,1.300,.284],[-.200,1.350,.262]],[4,[.080,1.176,.246],[.130,1.200,.234]],[5,[-.074,1.084,.226],[-.110,1.040,.206]]].map(([i,a,b])=>bandGeo([seam[i],a,b],[.009,.006,.001],.008))],FL);
   add(body,hot,bandGeo(seam.map(q=>[q[0],q[1],q[2]+.007]),[.001,.003,.006,.007,.005,.004,.003,.001],.008),FL);
+  const star=[[0,.052],[.012,.012],[.040,.018],[.014,-.012],[.022,-.060],[-.006,-.020],[-.040,-.034],[-.018,.002],[-.036,.036],[-.008,.016]];
+  add(body,light,[loftGeo([.27,.312].map(z=>star.map(q=>[-.070+q[0]*1.25,1.345+q[1]*1.25,z-.02])),12),B([[-.110,1.350,.268],[-.170,1.376,.250],[-.220,1.350,.240]],.008),B([[-.070,1.390,.262],[-.096,1.430,.200],[-.070,1.480,.150]],.008)],FL);
   // black stitches of root, holding it shut
-  add(body,flat(0x241a26),[[-.004,1.396,.262,.5],[.002,1.318,.306,-.4],[-.004,1.238,.292,.45],[.004,1.066,.240,-.4]].map(([x,y,z,a])=>{const c=Math.cos(a)*.060,s=Math.sin(a)*.040;return bandGeo([[x-c,y-s,z-.004],[x,y,z+.016],[x+c,y+s,z-.004]],[.003,.0075,.003],.008);}),FL);
+  add(body,flat(0x241a26),[[.002,1.300,.306,-.4],[-.004,1.238,.292,.45],[.004,1.066,.240,-.4]].map(([x,y,z,a])=>{const c=Math.cos(a)*.060,s=Math.sin(a)*.040;return bandGeo([[x-c,y-s,z-.004],[x,y,z+.016],[x+c,y+s,z-.004]],[.003,.0075,.003],.008);}),FL);
 
   // ---------------- COAT: open, high-shouldered, plated ----------------
   add(body,coat,[-1,1].map(s=>loftGeo([[.880,.246,.196,.150],[1.000,.262,.204,.170],[1.100,.338,.228,.190],[1.220,.434,.258,.250],[1.340,.488,.262,.296],[1.430,.462,.214,.260],[1.492,.320,.166,.180]].map(([y,w,d,x])=>[[s*x,y,d*(1-Math.pow(x/w,2)*.55)+.022],[s*w*.94,y,d*.42],[s*w,y,0],[s*w*.90,y,-d*.62],[s*w*.40,y,-d*1.04],[0,y,-d*1.08],[0,y,-d*.70],[s*w*.60,y,-d*.30]]),26)));
   add(body,trim,[-1,1].map(s=>bandGeo([[s*.176,1.500,.120],[s*.258,1.430,.176],[s*.292,1.340,.212],[s*.246,1.220,.222],[s*.186,1.100,.196],[s*.164,1.000,.170],[s*.148,.880,.160]],[.012,.020,.022,.020,.018,.016,.010],.026,[s*.2,0,1])));
-  add(body,plate,[-1,1].flatMap(s=>[[1.300,.360,.158],[1.200,.330,.150],[1.110,.270,.140]].map(([y,x,z])=>bandGeo([[s*(x-.050),y-.030,z+.040],[s*(x+.040),y+.020,z-.010],[s*(x+.100),y+.080,z-.120]],[.006,.034,.001],.022,[s*.8,0,1]))));
+  add(body,plate,[1].flatMap(s=>[[1.300,.360,.158],[1.200,.330,.150],[1.110,.270,.140]].map(([y,x,z])=>bandGeo([[s*(x-.050),y-.030,z+.040],[s*(x+.040),y+.020,z-.010],[s*(x+.100),y+.080,z-.120]],[.006,.034,.001],.022,[s*.8,0,1]))));
   // collar: a broken ring of dead wood standing off his neck
   add(body,coatD,loftGeo([R(SEC.head,1.440,.236,.186,0,-.020,-.040),R(SEC.head,1.500,.250,.208,0,-.022,-.060),R(SEC.head,1.548,.232,.196,0,-.030,-.110),R(SEC.head,1.510,.178,.146,0,-.022,-.080)],22));
   add(body,wood,[[2.05,.17],[2.45,.25],[2.86,.31],[-2.05,.20],[-2.45,.28],[-2.86,.24]].map(([a,l])=>{const s=Math.sin(a),c=Math.cos(a);return root([[s*.220,1.480,c*.180-.02],[s*.262,1.480+l*.5,c*.220-.03],[s*.250,1.480+l,c*.200-.02]],.040);}));
 
+  add(body,toon(lift(p.collar,.46),'cloth'),[bandGeo([[-.060,1.560,-.215],[-.190,1.565,-.130],[-.248,1.545,.010],[-.206,1.500,.130],[-.120,1.440,.200]],[.030,.060,.070,.066,.004],.034,[-1,.25,.2]),bandGeo([[-.090,1.500,-.225],[-.240,1.490,-.120],[-.300,1.470,.020],[-.250,1.430,.150]],[.020,.050,.056,.004],.030,[-1,.4,.2])]);
   // ---------------- BELT AND SKIRTS ----------------
   add(body,trimD,loftGeo([R(SEC.waist,.796,.246,.192),R(SEC.waist,.816,.268,.212),R(SEC.waist,.916,.270,.214),R(SEC.waist,.936,.248,.194)],22));
   add(body,wood,[loftGeo([R(SEC.limb,.838,.270,.214,0,0,.04),R(SEC.limb,.852,.286,.228,0,0,.04),R(SEC.limb,.872,.270,.214,0,0,.04)],18)]);
   add(body,bone,[-1,1].map(s=>bandGeo([[s*.010,.930,.222],[s*.070,.880,.232],[s*.052,.806,.232],[s*.004,.770,.226]],[.004,.022,.020,.002],.024)));add(body,light,loftGeo([[.002,.214],[.030,.232],[.026,.246],[.004,.256]].map(([r,z])=>[0,1,2,3,4,5].map(i=>[Math.sin(i*1.047)*r,.856+Math.cos(i*1.047)*r*1.5,z])),12),FL);
   add(body,trou,loftGeo([R(SEC.waist,.84,.238,.184),R(SEC.waist,.66,.244,.192),R(SEC.waist,.48,.232,.184),R(SEC.waist,.37,.142,.128),R(SEC.waist,.31,.040,.056)],34));
   parts.cloth=[];
-  [[.94,1.70,.84,.36,.65,0],[-1.70,-.94,.84,.36,.65,0],[1.72,2.44,1.02,.42,.9,1],[-2.44,-1.72,1.02,.42,.9,1],[2.46,3.82,1.10,.44,1.05,0]].forEach(v=>{const j=joint(body,0,.830,0);j.userData.swing=v[4];parts.cloth.push(j);
+  [[.94,1.70,.84,.36,.65,0],[1.72,2.44,1.02,.42,.9,1],[2.46,3.40,1.10,.44,1.05,0]].forEach(v=>{const j=joint(body,0,.830,0);j.userData.swing=v[4];parts.cloth.push(j);
     const a=animePanel(v[0],v[1],0,v[2],v[3],.262,.206),k=1.03+v[3];add(j,v[5]?coatD:coat,a.g);add(j,trim,a.e);
     // the cold cracks climb out of the hem
     add(j,light,[.32,.68].map((u,n)=>{const t=v[0]+(v[1]-v[0])*u,s=Math.sin(t),c=Math.cos(t),q=(f,d)=>{const r=1+(k-1)*f;return [s*.262*r+c*d+s*.012,-v[2]*f,c*.206*r-s*d+c*.012];};return bandGeo([q(.92,0),q(.78,.022),q(.66,-.016),q(.50-n*.10,.010)],[.007,.008,.006,.001],.006,[s,0,c]);}),FL);});
 
-  // ---------------- BACK: his four roots, come to an edge ----------------
-  [[-1,1],[1,1],[-1,0],[1,0]].forEach(([s,u],i)=>{const j=joint(body,s*(u?.130:.100),u?1.380:1.140,-.210);j.userData.swing=.25+i*.06;parts.cloth.push(j);
+  const strip=(x,z,y,m,len,w,sw,lean)=>{const j=joint(body,x,y,z);j.userData.swing=sw;parts.cloth.push(j);const o=z<0?-1:1;
+    add(j,m,bandGeo([[0,.010,0],[lean*.4,-len*.40,o*.050],[lean*.8,-len*.72,o*.066],[lean,-len,o*.080]],[w*.8,w,w*.86,.002],.014,[x*.8,0,o]));};
+  [[-.170,.156,.40,.070],[-.236,.060,.54,.070],[-.244,-.030,.66,.070],[-.215,-.105,.78,.076],[-.130,-.165,.94,.080],[-.040,-.186,.82,.076]].forEach(([x,z,l,w],i)=>strip(x,z,.825,i%2?plateD:coat,l,w,.6+(z<0?.7:0)+(i%2)*.15,x*.35));
+  strip(-.105,.206,.860,sash,.70,.058,.9,-.05);strip(-.150,.190,.860,sashD,.50,.048,1.1,-.12);
+  // where the vessel's pauldron was: a fan of black splinters
+  [[[-.270,1.410,-.150],[-.62,1,-.60],.66,.070],[[-.170,1.420,-.180],[-.24,1,-.70],.50,.060],[[-.340,1.330,-.170],[-1,.62,-.60],.60,.066],[[-.300,1.230,-.200],[-1,.18,-.75],.48,.056],[[-.220,1.130,-.200],[-.80,-.25,-.9],.34,.046]].forEach((v,i)=>{shard(body,v[0],v[1],v[2],v[3],i%2?glassD:glass);const d=new THREE.Vector3(...v[1]).normalize(),q=(t,o)=>[v[0][0]+d.x*v[2]*t+o,v[0][1]+d.y*v[2]*t+Math.abs(o)*.3,v[0][2]+d.z*v[2]*t+v[3]*(1.12-t*.75)];add(body,light,B([q(.10,0),q(.28,.010),q(.44,-.008),q(.66,0)],.008),FL);});
+  // ---------------- BACK: his roots, come to an edge ----------------
+  [[1,1],[1,0]].forEach(([s,u],i)=>{const j=joint(body,s*(u?.130:.100),u?1.380:1.140,-.210);j.userData.swing=.25+i*.06;parts.cloth.push(j);
     const S=u?[[0,0,0],[s*.200,.180,-.170],[s*.460,.300,-.230]]:[[0,0,0],[s*.200,.000,-.190],[s*.430,-.060,-.240]];
     add(j,wood,root([...S,[S[2][0]+s*.10,S[2][1]+(u?.06:-.05),S[2][2]]],u?.052:.044));
     const h=S[2],B=u?[[-.10,.02],[.10,.12],[.30,.08],[.44,-.12],[.48,-.38],[.42,-.62]]:[[-.08,.03],[.10,.03],[.24,-.10],[.30,-.32],[.26,-.54],[.16,-.70]],P=B.map(([x,y],n)=>[h[0]+s*x,h[1]+y,h[2]+.010+n*.026]);
@@ -6723,8 +6756,22 @@ ANIME_BODY.sythabsolute=function(def){
     add(fore,MD,[.062,.021,-.021,-.061].map(z=>root([[side*.044,-.545,z*1.15],[side*.040,-.640,z*1.2],[side*.024,-.750,z*1.2]],.011)));
     grp.userData.fore=fore;return grp;
   }
+  // the vessel's arm, bare, coming apart along the lines of somebody else's
+  function vesselArm(){
+    const grp=new THREE.Group();grp.scale.setScalar(1.10);
+    add(grp,vSkin,loftGeo([R(SEC.limb,.090,.050,.060,.02),R(SEC.limb,.050,.128,.136),R(SEC.limb,-.030,.162,.166,-.010),R(SEC.limb,-.140,.132,.142,-.004),R(SEC.limb,-.240,.132,.154,0,.012),R(SEC.limb,-.350,.114,.132,0,.008),R(SEC.limb,-.440,.092,.100),R(SEC.limb,-.495,.054,.060)],30));
+    add(grp,coat,Array.from({length:7},(_,i)=>{const a=i/7*Math.PI*2+.3,s=Math.sin(a),c=Math.cos(a),l=.07+(i*5%7)*.018;return bandGeo([[s*.080,.095,c*.088],[s*.150,.050,c*.156],[s*.178,-l,c*.182]],[.050,.076,.002],.014,[s,.4,c]);}));
+    shard(grp,[-.070,.060,-.030],[-.80,1,-.30],.36,.054,glass);shard(grp,[-.110,.020,-.060],[-1,.45,-.50],.28,.046,glassD);shard(grp,[-.020,.080,-.050],[-.30,1,-.45],.24,.040,glassD);
+    add(grp,light,[B([[-.040,-.060,.168],[-.074,-.110,.142],[-.036,-.170,.150],[-.070,-.240,.146],[-.040,-.310,.142],[-.056,-.380,.120]],.011),B([[-.074,-.110,.142],[-.118,-.140,.090],[-.128,-.200,.050]],.008),B([[.030,-.200,.156],[.056,-.260,.136],[.034,-.330,.134]],.007)],FL);
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,vSkin,loftGeo([R(SEC.limb,.040,.056,.064),R(SEC.limb,0,.094,.102,0,-.004),R(SEC.limb,-.090,.118,.126,-.004),R(SEC.limb,-.220,.104,.112),R(SEC.limb,-.360,.076,.086),R(SEC.limb,-.450,.058,.068)],30));
+    add(fore,sash,[-.300,-.350,-.400].map((y,i)=>loftGeo([R(SEC.limb,y+.024,.088-i*.008,.098-i*.008,0,0,.02),R(SEC.limb,y+.010,.098-i*.008,.108-i*.008,0,0,.02),R(SEC.limb,y-.022,.092-i*.008,.102-i*.008,0,0,.02)],22)));
+    add(fore,light,[B([[-.030,.000,.106],[.020,-.060,.122],[-.024,-.120,.124],[.016,-.180,.118],[-.010,-.250,.110]],.011),B([[-.024,-.120,.124],[-.074,-.150,.094],[-.090,-.220,.058]],.008),B([[-.062,-.020,-.080],[-.040,-.100,-.112],[-.070,-.190,-.092],[-.040,-.260,-.094]],.008),B([[-.052,-.455,.010],[-.058,-.510,.030],[-.050,-.560,.010],[-.052,-.640,.020]],.007)],FL);
+    add(fore,vSkin,animePalm(-1,1.26));
+    grp.userData.fore=fore;return grp;
+  }
   const aL=joint(body,-.498,1.365,0),aR=joint(body,.498,1.365,0);
-  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+  aL.add(vesselArm());aR.add(arm(1));parts.aL=aL;parts.aR=aR;
 
   // ---------------- LEGS ----------------
   function leg(side){
@@ -6741,7 +6788,7 @@ ANIME_BODY.sythabsolute=function(def){
     add(foot,woodD,[-.050,.000,.050].map((x,i)=>root([[x*.6,.020,.090],[x,-.020,.180],[x*1.3,-.050,.260],[x*1.6,-.074,.330+(i%2)*.04]],.028)));
     grp.userData.shin=shin;grp.userData.foot=foot;return grp;
   }
-  const lL=leg(-1),lR=leg(1);lL.position.set(-.158,.42,0);lR.position.set(.158,.42,0);body.add(lL);body.add(lR);
+  const lL=kairoLeg(K,{trou,boot,bootD,gold:trim},-1),lR=leg(1);lL.position.set(-.158,.42,0);lR.position.set(.158,.42,0);body.add(lL);body.add(lR);
   parts.lL=lL;parts.lR=lR;
 
   // ---------------- HEAD ----------------
@@ -6754,25 +6801,39 @@ ANIME_BODY.sythabsolute=function(def){
   add(parts.face.open,flat(0x12060c),[-1,1].map(s=>face.decal([[.032,.144],[.070,.178],[.140,.194],[.136,.154],[.110,.130],[.066,.126]].map(eyeF).map(q=>[q[0]*s,q[1]]),.0052)),FL);
   // the join goes on up past his left eye
   const fz=(x,y)=>face.faceZ(x,y);
-  add(head,light,bandGeo([[.030,-.020],[-.040,.040],[-.066,.100],[-.050,.146],[-.074,.200],[-.040,.262],[-.060,.330]].map(([x,y])=>[x,y,fz(x,y)+.005]),[.001,.004,.0055,.004,.006,.005,.001],.005),FL);
+  const FS=[[-.100,.004],[-.020,.020],[.040,-.026],[.080,-.034],[.150,-.030],[.205,.014],[.262,-.022],[.330,.012],[.420,0]],sk=skin.color.getHex(),lids=[];
+  head.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHex()===sk)lids.push(m);});
+  const lidV=toon(ash(0xdcae8a),'skin');lidV.userData.isCel=false;lidV.side=THREE.DoubleSide;lids.forEach(m=>splitMesh(m,m.material===skin?vSkin:lidV,FS));
+  const crack=(pts,w)=>{const V=pts.map(q=>[q[0],q[1],fz(q[0],q[1])+.004]);return bandGeo(V,V.map((_,i)=>i===0||i===V.length-1?.0008:w*(i%2?1:.62)),.004);};
+  add(head,light,[crack([[-.092,.122],[-.082,.090],[-.104,.060],[-.090,.022],[-.108,-.010]],.0062),crack([[-.104,.060],[-.134,.050],[-.150,.022]],.0045),crack([[-.110,.200],[-.096,.236],[-.122,.266],[-.108,.300]],.0055)],FL);
+  add(head,light,bandGeo([[.012,-.060],[.020,-.020],[-.026,.040],[-.034,.080],[-.030,.150],[.014,.205],[-.022,.262],[.012,.330]].map(([x,y])=>[x,y,fz(x,y)+.005]),[.001,.005,.006,.0055,.005,.0065,.0055,.001],.005),FL);
   // Syth's beard, gone white, over the burned jaw
-  add(head,woodD,[-1,1].map(s=>bandGeo([[s*.202,.110,.020],[s*.200,.040,.070],[s*.166,-.028,.120],[s*.104,-.066,.158],[s*.030,-.082,.184]],[.010,.022,.026,.024,.016],.016,[s*.6,-.2,1])));
-  add(head,bone,[[0,.250],[-.048,.200],[.048,.200],[-.096,.140],[.096,.140],[-.140,.085],[.140,.085]].map(([x,l])=>root([[x,-.040+Math.abs(x)*.30,.188-Math.abs(x)*.42],[x*1.02,-.040-l*.5,.210-Math.abs(x)*.42],[x*.84,-.046-l,.206-Math.abs(x)*.36]],.029)));
+  add(head,woodD,[1].map(s=>bandGeo([[s*.202,.110,.020],[s*.200,.040,.070],[s*.166,-.028,.120],[s*.104,-.066,.158],[s*.030,-.082,.184]],[.010,.022,.026,.024,.016],.016,[s*.6,-.2,1])));
+  add(head,bone,[[.022,.260],[.062,.215],[.104,.150],[.146,.090]].map(([x,l])=>root([[x,-.040+Math.abs(x)*.30,.188-Math.abs(x)*.42],[x*1.02,-.040-l*.5,.210-Math.abs(x)*.42],[x*.84,-.046-l,.206-Math.abs(x)*.36]],.029)));
   // antlers: bone on his left, crimson regrowth on his right
   const hornL=[[[.110,.330,.020],[.200,.430,-.020],[.290,.560,-.070],[.400,.680,-.100],[.400,.880,-.120]],[[.225,.460,-.030],[.360,.480,.010],[.460,.600,.030]],[[.295,.570,-.072],[.250,.710,-.050],[.290,.850,-.030]],[[.402,.690,-.102],[.510,.740,-.120],[.570,.860,-.120]]];
-  hornL.forEach((P,i)=>add(head,i%2?boneD:bone,root(P.map(q=>[-q[0],q[1],q[2]]),i?.026:.042)));
-  add(head,bone,root([[.110,.330,.020],[.180,.410,-.010],[.230,.480,-.040]],.050));
-  const shard=(a,b,w)=>bandGeo([a,[(a[0]*.6+b[0]*.4),(a[1]*.6+b[1]*.4),(a[2]*.6+b[2]*.4)],b],[w*.55,w,.001],w*1.2,[.3,.2,1]);
-  add(head,ruby,[shard([.200,.440,-.020],[.350,.640,-.080],.044),shard([.300,.570,-.060],[.330,.850,-.090],.036),shard([.320,.600,-.070],[.520,.760,-.110],.034),shard([.230,.470,-.020],[.430,.540,.020],.030)]);
-  add(head,light,[bandGeo([[.205,.455,.022],[.270,.540,-.012],[.330,.640,-.040]],[.002,.009,.001],.010)],FL);
+  hornL.forEach((P,i)=>add(head,i%2?boneD:bone,root(P,i?.026:.042)));
+  add(head,bone,root([[-.110,.330,.020],[-.180,.410,-.010],[-.230,.480,-.040]],.050));
+  const spike=(a,b,w)=>bandGeo([a,[(a[0]*.6+b[0]*.4),(a[1]*.6+b[1]*.4),(a[2]*.6+b[2]*.4)],b],[w*.55,w,.001],w*1.2,[.3,.2,1]);
+  add(head,ruby,[spike([-.200,.440,-.020],[-.350,.640,-.080],.044),spike([-.300,.570,-.060],[-.330,.850,-.090],.036),spike([-.320,.600,-.070],[-.520,.760,-.110],.034),spike([-.230,.470,-.020],[-.430,.540,.020],.030)]);
+  add(head,light,[bandGeo([[-.205,.455,.022],[-.270,.540,-.012],[-.330,.640,-.040]],[.002,.009,.001],.010)],FL);
 
   // ---------------- HAIR: white, thrown straight back ----------------
   const hair=new THREE.Group();head.add(hair);parts.hair=hair;
   const core=new THREE.Group();head.add(core);parts.hairCore=core;
   add(core,hairLo,loftGeo([R(SEC.head,.080,.196,.190,0,-.040,.11),R(SEC.head,.205,.212,.216,0,-.026,.080),R(SEC.head,.310,.206,.212,0,-.020,.034),R(SEC.head,.390,.150,.158,0,-.018),R(SEC.head,.425,.050,.056,0,-.018)],34));
   const lock=animeLock(K);
-  [[0,.372,.110],[-.072,.366,.100],[.072,.366,.100],[-.136,.334,.070],[.136,.334,.070],[-.178,.276,.040],[.178,.276,.040]].forEach(([x,y,z],i)=>lock(hair,i%3===1?hairHi:hairM,[x,y,z],[x*1.7,i<3?.80:.40,-1],i<3?.50:.42,.066,.040,.14));
-  [[-.176,-.110,.54,0],[.176,-.110,.50,0],[-.130,-.170,.68,1],[.130,-.170,.72,1],[-.056,-.205,.80,0],[.060,-.205,.76,0],[0,-.215,.88,1]].forEach(([x,z,l,m])=>lock(hair,m?hairLo:hairM,[x,.230,z],[x*1.9,-1,-.60],l,.100,.044,.10));
+  const mir=v=>[[-v[0][0],v[0][1],v[0][2]],[-v[1][0],v[1][1]*.80,v[1][2]],...v.slice(2)],dark=toon(0x2a2436,'hair');
+  KAIRO_GUST.forEach((v,i)=>{const m=mir(v);lock(hair,i%5===2?hairHi:hairM,m[0],m[1],m[2]*1.10,m[3]*.94,m[4],m[5]);});
+  KAIRO_UNDER.forEach(v=>{const m=mir(v);if(v[1][1]>0)lock(hair,hairLo,m[0],m[1],m[2],m[3],m[4],m[5]);});
+  // Syth's length, still there underneath
+  [[-.150,-.140,.52,0],[.150,-.140,.56,1],[-.060,-.200,.70,1],[.070,-.200,.76,0],[0,-.215,.84,1]].forEach(([x,z,l,m])=>lock(hair,m?hairLo:hairM,[x,.200,z],[x*1.6,-1,-.55],l,.092,.042,.10));
+  // the last of the vessel's own colour; it never changes
+  [[[-.120,.335,.030],[.50,.62,-1],.66,.054,.052,.14],[[-.150,.270,-.020],[.10,.34,-1],.48,.046,.046,.10]].forEach(v=>lock(hair,dark,...v));
+  // his fringe, on his side only; the other half is raked back
+  [[[-.050,.336,.142],[-.34,-1,.36],.170,.046,.026,-.10],[[-.112,.320,.118],[-.36,-1,.28],.215,.050,.026,-.08]].forEach(v=>lock(core,hairM,...v));
+  lock(core,dark,[-.150,.310,.090],[-.24,-1,.20],.200,.034,.026,-.08);lock(core,hairM,[-.184,.265,.050],[-.06,-1,.10],.260,.046,.026,0);
+  [[.060,.366,.104],[.128,.338,.074],[.176,.280,.040]].forEach(([x,y,z])=>lock(core,hairM,[x,y,z],[x*1.7,.50,-1],.36,.058,.036,.14));
   return K.done();
 };
 // ============ FIGHTER ============
