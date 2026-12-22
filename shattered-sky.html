@@ -2411,7 +2411,7 @@ const ROSTER=[
   timeSkip:true,
   beamName:'MINUTE HAND',volleyName:'TICK STORM',burstName:'STOLEN SECOND',
   ultName:'THE APPOINTED HOUR',ultStyle:'spikes',
-  forms:[BASE(0xdfe4f2,0xffc23a,0xffc23a),
+  forms:[Object.assign(BASE(0xdfe4f2,0xffc23a,0xffc23a),{hair2:0xf7c86a}),
     Object.assign(Fm("GILDED DRIVE",0xf7d94c,0xffb020,0xffd24a,1.85,3,1.10,false),
       {dualAura:[0xffd24a,0xd41a1a]}),
     Fm("SPLIT SECOND",0xfff2cc,0xffffff,0xffd98a,2.52,4.4,1.14,true),
@@ -6383,6 +6383,148 @@ ANIME_BODY.syth=function(def){
   // raked straight back off a square hairline; nothing hangs in his face
   [[0,.372,.110,0],[-.072,.366,.100,0],[.072,.366,.100,0],[-.136,.334,.070,1],[.136,.334,.070,1],[-.178,.276,.040,1],[.178,.276,.040,1]].forEach(([x,y,z,m],i)=>lock(core,i%3===1?hairHi:hairM,[x,y,z],[x*(m?2.0:1.5),m?.42:.86,-1],m?.34:.38,.060,.036,.16));
   [[-.176,-.110,.50,0],[.176,-.110,.46,0],[-.130,-.170,.62,1],[.130,-.170,.66,1],[-.056,-.205,.74,2],[.060,-.205,.70,2],[0,-.215,.80,1]].forEach(([x,z,l,m])=>lock(hair,[hairM,hairLo,hairM][m],[x,.230,z],[x*1.5,-1,-.52],l,.096,.042,.06));
+  return K.done();
+};
+
+// a toothed wheel standing in the x/y plane at z, `t` thick
+function gearGeo(cx,cy,z,r,n,t,tooth){
+  const P=[],k=1-(tooth||.20);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=Math.PI*2/n;[[a-s*.30,k],[a-s*.17,1],[a+s*.17,1],[a+s*.30,k]].forEach(([b,q])=>P.push([Math.sin(b)*r*q,Math.cos(b)*r*q]));}
+  return loftGeo([P.map(q=>[cx+q[0]*.96,cy+q[1]*.96,z]),P.map(q=>[cx+q[0],cy+q[1],z+t*.3]),P.map(q=>[cx+q[0]*.94,cy+q[1]*.94,z+t])],14);
+}
+/* ---- VANE ----
+   A courier built like a sprinter, dressed by a clockmaker. Slate riding
+   jacket, a half-cape over one shoulder, a train of brass wheels over the
+   other. The clock on his chest stopped one second before the hour, which is
+   the one he keeps. Everything on him leans forward, the hair first. */
+ANIME_BODY.vane=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const pale=c=>{const m=s=>Math.round((c>>s&255)*.74+[0xc8,0xe8,0xff][s/8]*.26);return m(16)<<16|m(8)<<8|m(0);};
+  const skin=toon(p.skin,'skin'),coat=toon(lift(p.gi,.56),'cloth'),coatD=toon(lift(p.giD,.34),'cloth'),trou=toon(shadeHex(p.collar,.66),'cloth'),brass=toon(pale(lift(p.trim,.84)),'metal'),brassD=toon(lift(shadeHex(p.trim,.70),.54),'metal'),
+        sash=toon(lift(p.sash,.72),'cloth'),cream=toon(p.collar,'cloth'),creamD=toon(shadeHex(p.collar,.72),'cloth'),boot=toon(lift(p.boot,.30),'cloth'),bootD=toon(lift(shadeHex(p.boot,.6),.18),'cloth'),leather=toon(0x9a6236,'cloth'),leatherD=toon(0x5e3a20,'cloth'),face_=flat(0xf6efdc),ink=flat(0x14121c),wax=toon(0xb02238,'cloth');
+  parts.skinM=skin;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(p.hair2,'hair'),hairLo=toon(shadeHex(p.hair,.72),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair2,'hair');parts.hairOver=null;parts.portraitLow=true;
+
+  // ---------------- HEAD first: the clock hands take their light from his eyes ----------------
+  const head=joint(body,0,1.60,0);parts.head=head;head.scale.setScalar(.95);
+  const face=animeFace(K,head,skin,hairLo,{
+    HR:[[-.068,.066,.050,.122],[-.034,.130,.110,.072],[.038,.174,.168,.026],[.125,.189,.194,.008],[.200,.195,.202,0],[.290,.190,.198,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]],
+    eye:q=>[q[0]*1.03,.156+(q[1]-.156)*.70+(q[0]-.09)*.08],brow:q=>[q[0]*1.04,.192+(q[1]-.202)*.98+(q[1]>.21?.007:0)+(q[0]-.09)*.06]});
+  const glow=parts.eyeM;
+  // one corner of his mouth already knows how this goes; a nick across the bridge of the nose
+  add(parts.face.calm.parent,ink,face.decal([[.030,.038],[.066,.056],[.074,.053],[.036,.031]],.005),FL);
+  add(head,flat(shadeHex(p.skin,.66)),bandGeo([[-.052,.112,.196],[-.014,.122,.228],[.016,.116,.228],[.046,.128,.200]],[.001,.0045,.0045,.001],.004),FL);
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.40,.200,.130,0,-.02),R(SEC.limb,1.48,.136,.120,0,-.012),R(SEC.limb,1.67,.120,.114,0,.002)]));
+  add(body,coat,loftGeo([R(SEC.waist,.82,.232,.178),R(SEC.waist,.95,.240,.182),R(SEC.waist,1.08,.314,.206),R(SEC.chest,1.20,.392,.236,0,.004),R(SEC.chest,1.32,.434,.242,0,.002),R(SEC.chest,1.41,.414,.198,0,-.014),R(SEC.chest,1.478,.292,.154,0,-.022),R(SEC.chest,1.52,.150,.120,0,-.02)],30));
+  // the jacket closes off centre, piped in cream, with a stepped brass edge below the clock
+  add(body,cream,[bandGeo([[.118,1.480,.108],[.146,1.40,.204],[.150,1.29,.236],[.096,1.14,.224],[.066,.980,.188],[.060,.850,.180]],[.010,.012,.012,.012,.011,.009],.016),
+    ...[-1,1].map(s=>bandGeo([[s*.392,1.30,.110],[s*.290,1.205,.188],[s*.200,1.08,.196],[s*.180,.940,.146]],[.002,.009,.009,.002],.010))]);
+  add(body,brass,[1.225,1.130,1.035,.950].map((y,i)=>loftGeo([R(SEC.blade,y+.018,.004,.006,.168-i*.022,.218-i*.012),R(SEC.blade,y,.020,.016,.168-i*.022,.224-i*.012),R(SEC.blade,y-.018,.004,.006,.168-i*.022,.218-i*.012)],14)));
+  // the clock, on his left breast
+  const cx=-.122,cy=1.312,ring=(r,z,n)=>Array.from({length:n||12},(_,i)=>{const a=i/(n||12)*Math.PI*2;return [cx+Math.sin(a)*r,cy+Math.cos(a)*r,z];});
+  add(body,brassD,gearGeo(cx,cy,.190,.138,14,.070,.13));add(body,brass,loftGeo([ring(.112,.250),ring(.116,.272),ring(.098,.282)],14));
+  add(body,face_,loftGeo([ring(.094,.274),ring(.094,.2835)],14),FL);
+  add(body,ink,Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,q=r=>[cx+Math.sin(a)*r,cy+Math.cos(a)*r,.285];return bandGeo([q(i%3?.078:.068),q(.088)],[.0035,.0035],.003);}),FL);
+  const hand=(a,r,w,z)=>bandGeo([[cx-Math.sin(a)*.014,cy-Math.cos(a)*.014,z],[cx+Math.sin(a)*r*.45,cy+Math.cos(a)*r*.45,z],[cx+Math.sin(a)*r,cy+Math.cos(a)*r,z]],[w*.5,w,.001],.004);
+  add(body,ink,[hand(-.05,.052,.0085,.287),hand(-.02,.076,.0065,.289)],FL);add(body,glow,hand(-.105,.084,.0045,.292),FL);
+  // high collar, turned out, and a neckcloth
+  add(body,cream,[loftGeo([R(SEC.head,1.428,.190,.168,0,-.012,-.020),R(SEC.head,1.480,.204,.186,0,-.010,-.034),R(SEC.head,1.540,.184,.172,0,-.014,-.056),R(SEC.head,1.520,.150,.138,0,-.014,-.056)],24),
+    bandGeo([[.010,1.460,.176],[-.010,1.400,.236],[.024,1.330,.258]],[.026,.044,.003],.020),bandGeo([[.030,1.460,.172],[.064,1.410,.224],[.084,1.350,.244]],[.022,.036,.003],.018)]);
+  add(body,coat,[-1,1].map(s=>loftGeo([[[s*.040,1.452,.186],[s*.150,1.500,.110],[s*.196,1.520,-.030],[s*.180,1.450,-.040],[s*.150,1.430,.120]],[[s*.052,1.444,.206],[s*.196,1.550,.136],[s*.246,1.590,-.050],[s*.220,1.470,-.050],[s*.184,1.436,.146]]],18)));
+  // satchel strap, belt, watch chain
+  add(body,leather,bandGeo([[-.320,1.440,-.020],[-.270,1.390,.150],[-.020,1.130,.236],[.190,.920,.190],[.270,.830,.040]],[.024,.026,.026,.026,.022],.026));
+  add(body,leatherD,bandGeo([[-.320,1.440,-.040],[-.240,1.300,-.210],[.030,1.060,-.212],[.230,.880,-.150],[.276,.830,.000]],[.024,.026,.026,.026,.022],.026,[0,0,-1]));
+  add(body,sash,loftGeo([R(SEC.waist,.795,.238,.184),R(SEC.waist,.812,.256,.202),R(SEC.waist,.890,.254,.200),R(SEC.waist,.905,.236,.182)],22));
+  add(body,brass,[gearGeo(0,.852,.186,.056,8,.034,.18),bandGeo([[-.050,.840,.204],[-.110,.780,.206],[-.180,.790,.176],[-.216,.846,.120]],[.006,.008,.008,.006],.010)]);
+  add(body,ink,loftGeo([[0,1,2,3,4,5].map(i=>[Math.sin(i*1.047)*.022,.852+Math.cos(i*1.047)*.022,.214]),[0,1,2,3,4,5].map(i=>[Math.sin(i*1.047)*.022,.852+Math.cos(i*1.047)*.022,.2235])],12),FL);
+  add(body,trou,loftGeo([R(SEC.waist,.82,.228,.174),R(SEC.waist,.66,.232,.182),R(SEC.waist,.48,.220,.176),R(SEC.waist,.37,.146,.132),R(SEC.waist,.31,.040,.060)],34));
+  // satchel, overfull, on his right hip
+  const sj=joint(body,.262,.800,-.010);sj.userData.swing=.45;parts.cloth=[sj];
+  const bg=(y,w,z0,z1)=>[[0,y,z0],[w*.75,y,z0],[w,y,z0+.03],[w,y,z1-.03],[w*.75,y,z1],[0,y,z1]];
+  add(sj,leather,loftGeo([bg(.030,.070,-.110,.120),bg(-.030,.104,-.126,.136),bg(-.200,.110,-.130,.140),bg(-.236,.080,-.110,.120)],18));
+  add(sj,leatherD,loftGeo([bg(.052,.080,-.116,.126),bg(.010,.112,-.134,.144),bg(-.110,.122,-.132,.142),bg(-.140,.112,-.070,.080)],18));
+  add(sj,brass,loftGeo([[-.080,.012],[-.100,.030],[-.126,.012]].map(([y,w])=>[[.116,y,-w],[.130,y,-w*.6],[.130,y,w*.6],[.116,y,w]].map(q=>[q[0],q[1],q[2]+.004])),14));
+  const letter=(x,z,a,h)=>{const c=Math.cos(a),s=Math.sin(a),q=(u,v,d)=>[x+d,v,z+u];return loftGeo([[q(-.048,.020,0),q(.048,.020,0),q(.048+s*h,.020+h*c,0),q(-.048+s*h,.020+h*c,0)],[q(-.048,.020,.009),q(.048,.020,.009),q(.048+s*h,.020+h*c,.009),q(-.048+s*h,.020+h*c,.009)]],10);};
+  add(sj,cream,[letter(.060,-.040,-.22,.105),letter(.034,.050,.16,.120)]);add(sj,creamD,letter(.046,.006,-.04,.088));
+  add(sj,wax,loftGeo([[0,1,2,3,4].map(i=>[.069,.082+Math.cos(i*1.257)*.014,-.056+Math.sin(i*1.257)*.014]),[0,1,2,3,4].map(i=>[.076,.082+Math.cos(i*1.257)*.011,-.056+Math.sin(i*1.257)*.011])],12));
+  // jacket tails: short, notched, kicked back
+  [[1.90,3.02,.40,.40],[-3.02,-1.90,.40,.40]].forEach(v=>{const j=joint(body,0,.815,0);j.userData.swing=1.2;parts.cloth.push(j);const a=animePanel(v[0],v[1],0,v[2],v[3],.246,.194);add(j,coat,a.g);add(j,cream,a.e);});
+
+  // half-cape: off the left shoulder only, always a little behind him
+  [[-.62,.42,.10],[-1.10,.60,.30],[-1.62,.74,.60],[-2.16,.86,.90],[-2.70,.92,1.10]].forEach(([a,l,sw],i)=>{const s=Math.sin(a),c=Math.cos(a),j=joint(body,s*.190-.030,1.492,c*.130-.010);j.userData.swing=sw;parts.cloth.push(j);
+    const N=[s*.7,.5,c],W=[.080,.150,.160,.150,.110],P=[[0,0,0],[s*.300,-.030,c*.150],[s*.440,-l*.45,c*.260-.03],[s*.440,-l*.80,c*.300-.06],[s*.450,-l*(i%2?1:.93),c*.330-.08]];
+    add(j,coat,bandGeo(P,W,.020,N));
+    add(j,sash,bandGeo(P.map((q,n)=>[q[0]-s*.024*(n>0),q[1]+.012*(n===4),q[2]-c*.024*(n>0)]),W.map(w=>w*.97),.006,N.map(v=>-v)));   // amber lining
+    add(j,brass,bandGeo([[P[4][0]-c*.105,P[4][1]+.012,P[4][2]+s*.105],[P[4][0],P[4][1]+.004,P[4][2]],[P[4][0]+c*.105,P[4][1]+.012,P[4][2]-s*.105]],[.012,.014,.012],.026,N));});
+  add(body,brass,[gearGeo(-.206,1.462,.128,.052,8,.030,.20),bandGeo([[-.206,1.470,.146],[-.100,1.452,.196],[.030,1.462,.186]],[.007,.009,.007],.012)]);
+
+  // ---------------- ARMS ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,coat,loftGeo([R(SEC.limb,.105,.036,.052,-side*.02),R(SEC.limb,.070,.114,.122),R(SEC.limb,-.012,.152,.154,side*.006),R(SEC.limb,-.130,.136,.146),R(SEC.limb,-.260,.122,.136,0,.008),R(SEC.limb,-.380,.112,.124,0,.004),R(SEC.limb,-.450,.098,.106),R(SEC.limb,-.500,.058,.066)],28));
+    add(grp,cream,bandGeo([[side*.158,.020,.040],[side*.142,-.130,.046],[side*.128,-.270,.052],[side*.112,-.400,.044]],[.002,.009,.009,.002],.010,[side,0,.2]));
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,coat,loftGeo([R(SEC.limb,.045,.060,.068),R(SEC.limb,0,.102,.110,0,-.004),R(SEC.limb,-.090,.118,.126,side*.004),R(SEC.limb,-.170,.108,.118),R(SEC.limb,-.190,.076,.086)],28));
+    // long glove, cuffed in brass
+    add(fore,boot,loftGeo([R(SEC.limb,-.150,.106,.116,0,0,.03),R(SEC.limb,-.175,.122,.132,0,0,.03),R(SEC.limb,-.280,.100,.110),R(SEC.limb,-.400,.072,.082),R(SEC.limb,-.460,.064,.074)],26));
+    add(fore,brass,[loftGeo([R(SEC.limb,-.146,.112,.122,0,0,.03),R(SEC.limb,-.160,.128,.138,0,0,.03),R(SEC.limb,-.182,.126,.136,0,0,.03),R(SEC.limb,-.192,.110,.120,0,0,.03)],18),loftGeo([R(SEC.limb,-.400,.076,.086),R(SEC.limb,-.412,.084,.094),R(SEC.limb,-.430,.080,.090),R(SEC.limb,-.440,.068,.078)],18)]);
+    if(side>0){
+      // three wheels stepping down over the shoulder: they are what is actually turning
+      add(grp,coatD,loftGeo([R(SEC.limb,.120,.060,.074,-.02),R(SEC.limb,.085,.140,.146),R(SEC.limb,.000,.176,.176,.010),R(SEC.limb,-.060,.172,.172,.012),R(SEC.limb,-.050,.130,.136)],22));
+      const wheel=(r,n,t,x,y,z,ry,rz)=>{const g=gearGeo(0,0,0,r,n,t,.18);g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0,ry,rz,'ZYX')));g.translate(x,y,z);return g;};
+      add(grp,brass,[wheel(.170,12,.040,.060,.076,0,Math.PI/2,.62),wheel(.092,9,.044,.160,-.060,.095,1.20,-.05)]);
+      add(grp,brassD,[wheel(.118,8,.070,.066,.080,0,Math.PI/2,.62),wheel(.080,8,.040,.158,-.070,-.090,1.95,-.05)]);
+      add(grp,glow,wheel(.036,6,.082,.070,.084,0,Math.PI/2,.62),FL);
+      // and the watch he never looks at until it is over
+      const wz=(r,z)=>[0,1,2,3,4,5,6,7].map(i=>[Math.sin(i*.785)*r,-.300+Math.cos(i*.785)*r,z]);
+      add(fore,brass,loftGeo([wz(.056,.090),wz(.060,.122),wz(.048,.130)],14));add(fore,face_,loftGeo([wz(.045,.126),wz(.045,.1315)],14),FL);add(fore,ink,[bandGeo([[0,-.306,.134],[0,-.264,.134]],[.004,.001],.003),bandGeo([[.003,-.300,.134],[-.022,-.284,.134]],[.005,.001],.003)],FL);
+    }
+    add(fore,boot,animeFist(side,1.18));
+    add(fore,brassD,[0,1,2,3].map(i=>loftGeo([R(SEC.blade,-.628,.004,.004,side*.022,(.060-i*.040)*1.18),R(SEC.blade,-.640,.020,.016,side*.018,(.060-i*.040)*1.18),R(SEC.blade,-.654,.004,.004,side*.012,(.060-i*.040)*1.18)],12)));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.442,1.352,0),aR=joint(body,.442,1.352,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS: runner's legs, riding boots to the knee ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,trou,loftGeo([R(SEC.limb,.075,.078,.088,-side*.02),R(SEC.limb,.010,.140,.158),R(SEC.limb,-.150,.154,.180,side*.008,.006),R(SEC.limb,-.300,.132,.156,side*.004,.012),R(SEC.limb,-.420,.104,.120,0,.010),R(SEC.limb,-.490,.090,.102,0,.008),R(SEC.limb,-.540,.054,.064)],28));
+    add(grp,coat,bandGeo([[side*.146,-.020,.020],[side*.166,-.160,.024],[side*.140,-.310,.030],[side*.104,-.450,.026]],[.004,.022,.020,.004],.010,[side,0,.1]));
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,trou,loftGeo([R(SEC.limb,.050,.056,.066),R(SEC.limb,.005,.090,.104,0,.012),R(SEC.limb,-.090,.104,.126,side*.004,-.012),R(SEC.limb,-.140,.092,.112,0,-.014)],28));
+    add(shin,boot,loftGeo([R(SEC.limb,-.070,.102,.120,0,-.008,.045),R(SEC.limb,-.100,.120,.140,0,-.010,.045),R(SEC.limb,-.210,.112,.134,side*.004,-.018),R(SEC.limb,-.360,.082,.100,0,-.012),R(SEC.limb,-.500,.062,.078,0,-.006),R(SEC.limb,-.600,.052,.066)],28));
+    add(shin,brass,[loftGeo([R(SEC.limb,-.064,.106,.124,0,-.008,.045),R(SEC.limb,-.078,.126,.146,0,-.010,.045),R(SEC.limb,-.104,.126,.146,0,-.010,.045),R(SEC.limb,-.114,.112,.132,0,-.010,.045)],18),bandGeo([[0,-.130,.142],[0,-.300,.104],[0,-.470,.082]],[.018,.013,.004],.012)]);
+    add(shin,leather,[-.390,-.460].map(y=>loftGeo([R(SEC.limb,y+.012,.078-(y<-.42?.008:0),.096-(y<-.42?.010:0),0,-.010),R(SEC.limb,y,.088-(y<-.42?.010:0),.106-(y<-.42?.012:0),0,-.010),R(SEC.limb,y-.016,.076-(y<-.42?.008:0),.094-(y<-.42?.010:0),0,-.010)],18)));
+    const foot=animeFoot(K,shin,boot,bootD);
+    add(foot,brass,loftGeo([R(SEC.blade,-.012,.024,.012,0,.196),R(SEC.blade,-.034,.056,.040,0,.222),R(SEC.blade,-.066,.050,.050,0,.232),R(SEC.blade,-.078,.036,.036,0,.226)],18));
+    // spurs: an hour hand and a minute hand
+    add(foot,brass,[bandGeo([[side*.060,-.010,-.060],[side*.074,.016,-.160],[side*.070,.070,-.300]],[.014,.022,.001],.014,[side,0,0]),bandGeo([[-side*.052,-.020,-.070],[-side*.060,-.020,-.150],[-side*.058,.000,-.220]],[.012,.020,.001],.014,[side,0,0])]);
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.148,.42,0);lR.position.set(.148,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HAIR: raked forward, as if he stopped and it did not ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.120,.194,.196,0,-.028,.11),R(SEC.head,.205,.212,.220,0,-.018,.080),R(SEC.head,.310,.206,.214,0,-.018,.030),R(SEC.head,.385,.148,.156,0,-.018),R(SEC.head,.420,.050,.056,0,-.018)],34));
+  const lock=animeLock(K);
+  [ [[0,.400,-.060],[.08,.62,1],.56,.100,.054,-.14],[[-.080,.385,-.050],[-.20,.66,1],.50,.092,.050,-.14],[[.085,.385,-.050],[.36,.60,1],.52,.092,.050,-.14],
+    [[-.140,.340,-.040],[-.52,.44,1],.44,.084,.046,-.12],[[.145,.340,-.040],[.64,.40,1],.44,.084,.046,-.12],
+    [[-.020,.390,-.120],[-.10,1,.42],.38,.088,.050,-.10],[[-.110,.350,-.120],[-.56,.90,.30],.34,.080,.046,-.10],[[.110,.350,-.120],[.60,.86,.30],.34,.080,.046,-.10]
+  ].forEach(v=>lock(hair,hairM,...v));
+  // amber lights running through it
+  [ [[.040,.412,.000],[.20,.70,1],.42,.040,.052,-.14],[[-.110,.376,.000],[-.34,.56,1],.36,.036,.046,-.14] ].forEach(v=>lock(hair,hairHi,...v));
+  // back: cropped, brushed the same way
+  [ [[0,.290,-.205],[0,.86,-.40],.24,.090,.044,-.10],[[-.110,.250,-.180],[-.44,.80,-.30],.22,.080,.042,-.10],[[.110,.250,-.180],[.44,.80,-.30],.22,.080,.042,-.10],[[-.060,.150,-.196],[-.10,-.90,-.40],.12,.070,.036,0],[[.060,.150,-.196],[.10,-.90,-.40],.12,.070,.036,0] ].forEach(v=>lock(hair,hairLo,...v));
+  // two blades over the brow, and sideburns
+  [ [[-.050,.352,.130],[-.36,-.40,.70],.170,.044,.026,-.10],[[.070,.350,.130],[.50,-.36,.70],.190,.044,.026,-.10] ].forEach(v=>lock(core,hairM,...v));
+  [-1,1].forEach(s=>lock(core,hairM,[s*.186,.235,.040],[s*.02,-1,.20],.170,.044,.026,0));
   return K.done();
 };
 // ============ FIGHTER ============
@@ -13339,9 +13481,11 @@ const WIN_POSES=[
   // turning over a hand that is not his, mildly interested
   {aLx:-.52,aLy:.16,aLz:-.24,eL:-1.36,aRx:.06,aRz:.16,eR:-.16,bx:-.02,by:-.22,hx:.16,lLx:-.03,lLz:-.13,lRx:.03,lRz:.13,kL:.03,kR:.05},
   // fingertips together, waiting for it to be quiet again
-  {aLx:-.34,aLy:.66,aLz:-.10,eL:-1.52,aRx:-.34,aRy:-.66,aRz:.10,eR:-1.52,bx:-.03,by:.10,hx:.08,lLx:0,lLz:-.09,lRx:0,lRz:.09,kL:.03,kR:.03}
+  {aLx:-.34,aLy:.66,aLz:-.10,eL:-1.52,aRx:-.34,aRy:-.66,aRz:.10,eR:-1.52,bx:-.03,by:.10,hx:.08,lLx:0,lLz:-.09,lRx:0,lRz:.09,kL:.03,kR:.03},
+  // checking his watch, hand on the hip: early, for once
+  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.56,aRy:-.50,aRz:.30,eR:-1.36,bx:-.02,by:-.16,hx:.14,lLx:-.12,lLz:-.15,lRx:.08,lRz:.14,kL:.20,kR:.04}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:3,syth:11,vane:12,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
