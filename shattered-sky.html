@@ -5646,6 +5646,133 @@ ANIME_BODY.torg=function(def){
     [[-.150,-.005,.090],[-.34,-1,.12],.130,.052,.046],[[.150,-.005,.090],[.34,-1,.12],.120,.052,.046] ].forEach((v,i)=>spire(core,i%2?hairLo:hairM,v[0],v[1],v[2],v[3],v[4]));
   return K.done();
 };
+
+/* ---- NYX ----
+   A hired blade: lean, hard and fast, nothing on him that could catch or
+   rattle. A half-mask folded like a blade, a sighting lens over one eye,
+   edges of light strapped along both forearms, throwing knives at the thigh,
+   and one indulgence, a long scarf that shows how quickly he left. */
+ANIME_BODY.nyx=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  // night colours, lifted until the ink lines still read against them
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const skin=toon(p.skin,'skin'),suit=toon(lift(p.gi,.50),'cloth'),suitD=toon(lift(p.giD,.46),'cloth'),plate=toon(lift(p.gi,.68),'metal'),
+        dark=toon(lift(p.giD,.29),'cloth'),scarf=toon(shadeHex(p.trim,.82),'cloth'),scarfD=toon(shadeHex(p.trim,.46),'cloth'),
+        trim=toon(p.trim,'metal'),steel=toon(0xc6d2e0,'metal'),light=flat(p.trim);
+  parts.skinM=skin;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.55),'hair'),hairLo=toon(shadeHex(p.hair,.72),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+
+  // ---------------- TORSO: a runner's build, all shoulder and no waste ----------------
+  add(body,suit,loftGeo([
+    R(SEC.waist,.82,.216,.164),R(SEC.waist,.95,.234,.174),R(SEC.waist,1.08,.300,.198),
+    R(SEC.chest,1.20,.376,.226,0,.004),R(SEC.chest,1.32,.416,.230,0,.002),
+    R(SEC.chest,1.41,.396,.188,0,-.014),R(SEC.chest,1.475,.276,.148,0,-.022),R(SEC.chest,1.56,.128,.116,0,-.014)],30));
+  // chest plates: two planes that meet on a hard centre line and cut away to the ribs
+  add(body,plate,[-1,1].map(s=>loftGeo([
+    [[s*.010,1.105,.216],[s*.070,1.130,.230],[s*.060,1.130,.190],[s*.010,1.105,.180]],
+    [[s*.010,1.230,.258],[s*.250,1.215,.224],[s*.240,1.215,.180],[s*.010,1.230,.200]],
+    [[s*.010,1.350,.248],[s*.330,1.330,.186],[s*.315,1.330,.140],[s*.010,1.350,.190]],
+    [[s*.030,1.430,.176],[s*.270,1.420,.120],[s*.260,1.420,.090],[s*.030,1.430,.130]]],18)));
+  add(body,light,[bandGeo([[0,1.420,.176],[0,1.330,.254],[0,1.230,.262],[0,1.080,.216]],[.002,.007,.007,.001],.006),
+    ...[-1,1].map(s=>bandGeo([[s*.262,1.205,.222],[s*.150,1.168,.236],[s*.072,1.118,.232]],[.001,.007,.002],.008))],FL);
+  // stomach: three stacked chevrons
+  add(body,suitD,[1.055,.985,.915].map((y,i)=>bandGeo([[-.180+i*.014,y+.034,.128-i*.004],[-.090,y+.010,.186-i*.008],[0,y-.016,.204-i*.010],[.090,y+.010,.186-i*.008],[.180-i*.014,y+.034,.128-i*.004]],[.006,.022,.026,.022,.006],.014)));
+  // a strap from hip to shoulder; slim belt
+  add(body,dark,[loftGeo([R(SEC.waist,.800,.222,.170),R(SEC.waist,.820,.240,.186),R(SEC.waist,.866,.238,.184),R(SEC.waist,.884,.222,.170)],20)]);
+  add(body,trim,[loftGeo([R(SEC.blade,.886,.003,.008,0,.184),R(SEC.blade,.842,.036,.022,0,.190),R(SEC.blade,.780,.003,.008,0,.194)],14)]);
+  add(body,suitD,loftGeo([R(SEC.waist,.83,.212,.162),R(SEC.waist,.66,.220,.172),R(SEC.waist,.48,.212,.168),R(SEC.waist,.37,.142,.126),R(SEC.waist,.31,.040,.056)],34));
+  // short split tails off the back of the belt
+  const tj=joint(body,0,.82,0);tj.userData.swing=1.1;parts.cloth=[tj];
+  [[1.75,2.95,.52,.42],[-2.95,-1.75,.52,.42]].forEach(v=>{const a=animePanel(v[0],v[1],0,v[2],v[3],.238,.186);add(tj,suit,a.g);add(tj,trim,a.e);});
+
+  // ---------------- SCARF ----------------
+  add(body,scarf,[
+    loftGeo([R(SEC.head,1.415,.232,.200,0,-.006,-.018),R(SEC.head,1.470,.262,.232,0,-.002,-.030),R(SEC.head,1.530,.226,.206,0,-.010,-.044),R(SEC.head,1.515,.170,.150,0,-.010,-.044)],24),
+    loftGeo([R(SEC.head,1.500,.196,.182,0,-.010,-.030),R(SEC.head,1.550,.222,.206,0,-.012,-.050),R(SEC.head,1.600,.190,.178,0,-.016,-.070),R(SEC.head,1.580,.150,.140,0,-.016,-.070)],24)]);
+  add(body,scarfD,loftGeo([R(SEC.blade,1.560,.020,.020,-.060,-.236),R(SEC.blade,1.500,.066,.046,-.050,-.244),R(SEC.blade,1.440,.020,.020,-.040,-.236)],16));
+  const streamer=(x,len,w,sw,m)=>{const j=joint(body,x,1.500,-.225);j.userData.swing=sw;parts.cloth.push(j);
+    add(j,m,bandGeo([[0,.01,0],[-x*.5,-len*.22,-.100],[x*.4,-len*.50,-.120],[-x*.3,-len*.78,-.060],[x*.5,-len,-.090]],[w*.55,w,w*1.12,w*1.02,.004],.014,[0,.25,-1]));};
+  streamer(-.085,1.16,.070,1.75,scarf);streamer(.020,.92,.058,1.35,scarfD);
+
+  // ---------------- ARMS ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,suit,loftGeo([R(SEC.limb,.100,.034,.046,-side*.02),R(SEC.limb,.060,.108,.114),R(SEC.limb,-.020,.138,.142,side*.006),R(SEC.limb,-.085,.128,.134),R(SEC.limb,-.120,.112,.118)],28));
+    add(grp,skin,loftGeo([R(SEC.limb,-.080,.108,.114),R(SEC.limb,-.170,.108,.122,0,.006),R(SEC.limb,-.250,.108,.126,0,.012),R(SEC.limb,-.350,.092,.106,0,.006),R(SEC.limb,-.440,.074,.082),R(SEC.limb,-.495,.044,.050)],30));
+    add(grp,trim,loftGeo([R(SEC.limb,-.100,.126,.132),R(SEC.limb,-.112,.132,.138),R(SEC.limb,-.128,.122,.128),R(SEC.limb,-.134,.108,.114)],18));
+    // small shoulder plate, swept to a point behind
+    add(grp,plate,loftGeo([R(SEC.limb,.118,.060,.074,-side*.020),R(SEC.limb,.082,.132,.138),R(SEC.limb,.012,.160,.158).map(q=>{const o=Math.max(0,q[0]*side/.160-.3);return [q[0]+side*o*.07,q[1]-o*.05,q[2]-o*.05];}),R(SEC.limb,.020,.132,.134)],22));
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,dark,loftGeo([R(SEC.limb,.040,.050,.058),R(SEC.limb,0,.082,.090,0,-.004),R(SEC.limb,-.090,.100,.108,side*.004),R(SEC.limb,-.210,.090,.100),R(SEC.limb,-.340,.072,.082),R(SEC.limb,-.450,.062,.070)],30));
+    add(fore,plate,loftGeo([R(SEC.limb,-.080,.074,.090,side*.036),R(SEC.limb,-.110,.086,.104,side*.036),R(SEC.limb,-.300,.070,.086,side*.028),R(SEC.limb,-.400,.056,.070,side*.022),R(SEC.limb,-.415,.044,.056,side*.022)],20));
+    /* The blade lies along the outside of the arm: a short spur past the
+       elbow, the point a hand's length beyond the knuckles. */
+    const bx=side*.146,E=(rows,t)=>loftGeo(rows.map(([y,z0,z1])=>[[bx,y,z0],[bx+side*t,y,(z0+z1)/2],[bx,y,z1],[bx-side*t,y,(z0+z1)/2]]),12);
+    add(fore,plate,E([[.110,-.052,-.044],[.020,-.044,-.006],[-.420,-.040,.000],[-.560,-.028,-.020]],.016));
+    add(fore,light,E([[.150,-.056,-.046],[.000,-.014,.030],[-.400,-.024,.046],[-.620,-.040,.042],[-.780,-.034,.022],[-.960,-.010,-.006]],.014));
+    add(fore,trim,[-.150,-.330].map(y=>loftGeo([R(SEC.blade,y+.030,.020,.012,side*.118,0),R(SEC.blade,y,.046,.046,side*.120,0),R(SEC.blade,y-.030,.020,.012,side*.118,0)],14)));
+    add(fore,dark,animeFist(side,1.12));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.424,1.350,0),aR=joint(body,.424,1.350,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,suitD,loftGeo([R(SEC.limb,.075,.076,.086,-side*.02),R(SEC.limb,.010,.132,.150),R(SEC.limb,-.140,.142,.166,side*.006,.006),
+      R(SEC.limb,-.300,.122,.144,0,.012),R(SEC.limb,-.420,.098,.114,0,.010),R(SEC.limb,-.490,.086,.098,0,.008),R(SEC.limb,-.540,.052,.060)],28));
+    if(side>0){ // knives, low on the right thigh where the hand already hangs
+      add(grp,dark,[loftGeo([R(SEC.limb,-.150,.146,.170,side*.006,.006),R(SEC.limb,-.165,.154,.178,side*.006,.006),R(SEC.limb,-.200,.148,.172,side*.006,.006),R(SEC.limb,-.212,.132,.156,0,.008)],18)]);
+      add(grp,steel,[-.070,0,.070].map(z=>loftGeo([R(SEC.blade,-.075,.005,.007,.160,z),R(SEC.blade,-.095,.014,.022,.162,z),R(SEC.blade,-.150,.009,.012,.166,z),R(SEC.blade,-.215,.012,.026,.164,z),R(SEC.blade,-.330,.002,.004,.146,z)],12)));
+      add(grp,light,[-.070,0,.070].map(z=>loftGeo([R(SEC.blade,-.118,.017,.010,.166,z),R(SEC.blade,-.126,.017,.012,.167,z),R(SEC.blade,-.134,.017,.010,.167,z)],10)),FL);
+    }
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,suitD,loftGeo([R(SEC.limb,.050,.054,.064),R(SEC.limb,.005,.088,.102,0,.012),R(SEC.limb,-.110,.102,.126,side*.006,-.020),R(SEC.limb,-.200,.092,.112,0,-.018),R(SEC.limb,-.230,.074,.090,0,-.012)],28));
+    add(shin,plate,loftGeo([R(SEC.blade,.095,.003,.006,0,.110),R(SEC.blade,.010,.060,.044,0,.106),R(SEC.blade,-.070,.050,.034,0,.110),R(SEC.blade,-.130,.003,.008,0,.120)],16));
+    // split-toed boot, bound at the ankle
+    add(shin,dark,loftGeo([R(SEC.limb,-.170,.092,.114,0,-.018,.040),R(SEC.limb,-.200,.104,.124,0,-.018,.040),R(SEC.limb,-.320,.092,.110,0,-.014),R(SEC.limb,-.450,.066,.082,0,-.008),R(SEC.limb,-.545,.056,.070,0,-.006),R(SEC.limb,-.600,.046,.056)],28));
+    add(shin,trim,[-.420,-.480].map(y=>loftGeo([R(SEC.limb,y+.010,.070,.088,0,-.008,.010),R(SEC.limb,y,.078,.094,0,-.008,.010),R(SEC.limb,y-.014,.068,.084,0,-.008,.010)],18)));
+    const foot=animeFoot(K,shin,dark,suitD);foot.scale.set(.94,1,.98);
+    add(foot,light,bandGeo([[side*.066,-.030,-.060],[side*.078,-.052,.060],[side*.076,-.066,.170]],[.002,.007,.002],.006,[side,0,0]),FL);
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.140,.42,0);lR.position.set(.140,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD ----------------
+  const head=joint(body,0,1.60,0);parts.head=head;head.scale.setScalar(.94);
+  const HR=[[-.066,.060,.048,.122],[-.030,.124,.108,.072],[.042,.170,.166,.026],[.125,.188,.194,.008],[.200,.194,.202,0],[.290,.190,.198,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]];
+  const face=animeFace(K,head,skin,hairLo,{HR,
+    eye:q=>[q[0]*1.04,.158+(q[1]-.156)*.58+(q[0]-.09)*.18],
+    brow:q=>[.008+q[0]*1.0,.186+(q[1]-.20)*.78+(q[1]>.21?.006:0)+(q[0]-.09)*.18]});
+  // the half-mask: jaw to cheekbone, rising to a ridge over the nose
+  add(head,plate,[
+    loftGeo([[-.086,.054,.046,.126],[-.036,.136,.120,.072],[.042,.184,.178,.026],[.094,.198,.203,.010],[.100,.186,.190,.010]].map((r,i)=>R(SEC.head,r[0],r[1],r[2],0,r[3],i>2?.018:0)),20),
+    loftGeo([[[-.004,.156,.206],[.004,.156,.206],[.004,.152,.190],[-.004,.152,.190]],[[-.044,.104,.206],[0,.112,.252],[.044,.104,.206],[0,.104,.180]],[[-.074,.020,.176],[0,.016,.230],[.074,.020,.176],[0,.016,.150]],[[-.030,-.080,.152],[0,-.084,.190],[.030,-.080,.152],[0,-.080,.130]]],16)]);
+  add(head,light,[-1,1].flatMap(s=>[0,1].map(i=>bandGeo([[s*(.074+i*.012),.062-i*.034,.196-i*.012],[s*(.128+i*.004),.080-i*.036,.160-i*.012]],[.007,.001],.006,[s*.6,0,1]))),FL);
+  // a sighting lens over his left eye, on a thin arm from the ear
+  const lens=[[.034,.160],[.060,.194],[.124,.206],[.156,.174],[.122,.134],[.062,.130]].map(q=>[-q[0],q[1]]);
+  add(head,steel,bandGeo([[-.158,.174,.168],[-.198,.184,.080],[-.208,.182,-.020]],[.010,.012,.018],.012,[-1,0,.4]));
+  add(head,light,lens.map((q,i)=>{const n=lens[(i+1)%6];return bandGeo([[q[0],q[1],face.faceZ(q[0],q[1])+.020],[n[0],n[1],face.faceZ(n[0],n[1])+.020]],[.005,.005],.006);}),FL);
+
+  // ---------------- HAIR ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.110,.190,.196,0,-.030,.120),R(SEC.head,.205,.206,.216,0,-.024,.088),R(SEC.head,.310,.202,.212,0,-.020,.034),R(SEC.head,.390,.148,.158,0,-.02),R(SEC.head,.425,.050,.056,0,-.02)],34));
+  const lock=animeLock(K);
+  // narrow knives of hair, every one thrown back by speed; sides cut close
+  [ [[.00,.372,.07],[.05,.72,-1],.44,.062,.044,.10],[[-.055,.368,.06],[-.20,.80,-1],.48,.062,.044,.10],[[.060,.365,.05],[.26,.76,-1],.42,.060,.044,.10],
+    [[-.110,.345,.03],[-.46,.70,-1],.44,.064,.044,.10],[[.115,.340,.03],[.50,.66,-1],.46,.064,.044,.10],
+    [[-.155,.300,-.01],[-.66,.44,-1],.40,.062,.042,.08],[[.155,.300,-.01],[.66,.42,-1],.38,.062,.042,.08],
+    [[.00,.340,-.10],[-.04,.44,-1],.50,.078,.048,.08],[[-.090,.300,-.13],[-.28,.24,-1],.44,.074,.046,.06],[[.090,.300,-.13],[.28,.22,-1],.46,.074,.046,.06]
+  ].forEach((v,i)=>lock(hair,i===1||i===4?hairHi:hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  [ [[0,.220,-.185],[0,-.20,-1],.30,.080,.044,-.04],[[-.100,.200,-.165],[-.30,-.16,-1],.28,.070,.042,-.04],[[.100,.200,-.165],[.30,-.16,-1],.28,.070,.042,-.04] ].forEach(v=>lock(hair,hairLo,v[0],v[1],v[2],v[3],v[4],v[5]));
+  // two loose blades across the brow on the side without the lens
+  [ [[.050,.346,.135],[.42,-.66,.52],.200,.036,.022,-.14],[[.100,.330,.120],[.66,-.62,.42],.190,.034,.022,-.14] ].forEach(v=>lock(core,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -12588,9 +12715,11 @@ const WIN_POSES=[
   // at attention: hands clasped behind the back, looking down at it all
   {aLx:.58,aLy:1.95,aLz:-.16,eL:-1.05,aRx:.58,aRy:-1.95,aRz:.16,eR:-1.05,bx:-.05,by:.10,hx:.10,lLx:-.03,lLz:-.17,lRx:.03,lRz:.17,kL:.05,kR:.05},
   // one fist over the heart they share, the other on the hip
-  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.62,aRy:-.98,aRz:.08,eR:-1.86,bx:-.09,by:-.10,hx:-.10,lLx:-.10,lLz:-.19,lRx:.08,lRz:.19,kL:.14,kR:.05}
+  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.62,aRy:-.98,aRz:.08,eR:-1.86,bx:-.09,by:-.10,hx:-.10,lLx:-.10,lLz:-.19,lRx:.08,lRz:.19,kL:.14,kR:.05},
+  // half turned away, one blade raised to eye level to check the edge, the other already lowered
+  {aLx:.26,aLy:0,aLz:-.34,eL:-.30,aRx:-.42,aRy:.30,aRz:.62,eR:-2.05,bx:-.02,by:.42,hx:-.02,lLx:.10,lLz:-.16,lRx:-.16,lRz:.16,kL:.06,kR:.24}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:2,oru:1,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:1,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
@@ -14073,7 +14202,7 @@ const CODEX_BIO={
   vesk:'A boy from Sevrin, a world the Hollow collected. Offered the choice between being inventory and being the one who counts, he chose to count. Thirty years of quiet regret followed.',
   riala:'Heir to a world that burned when a light like Kairo\'s opened a hole in its sky. Hunted the wrong culprit for three years, then stayed to fight the right one.',
   torg:'Has guarded the stair for two hundred years. Nobody has ever gone up. Nobody has ever come down. Nobody has ever asked him what he was guarding.',
-  nyx:'Sent to take a measurement, not a life. She left Kairo breathing, which was itself the message.',
+  nyx:'Sent to take a measurement, not a life. He left Kairo breathing, which was itself the message.',
   oru:'Picked Kairo out of the crater and spent sixteen years pretending he had not. Knows more about the Ascendant light than he has ever admitted.',
   grib:'Sniffed out the anomaly for sixteen years and found him under a fence. Honest to a fault, which is why he lost.',
   unit9:'Counts before it takes. Four hundred sixty-two non-anomalies at Halden Reach, catalogued and filed.',
@@ -14336,9 +14465,9 @@ const STORY=[
    ['RIALA','The House is ash. You are three years late and a world short.'],
    ['NYX','I am never late. I waited until you were worth the fee.'],
    ['KAIRO','Riala —'],
-   ['RIALA','Stay out of it. This one is mine. She has earned the courtesy.'],
+   ['RIALA','Stay out of it. This one is mine. He has earned the courtesy.'],
    ['NYX','Thank you. Most of them beg.']],
-  outro:['She put her blade through his guard twice and he was still standing, which had not happened before.','','"Who posted the contract?" he asked, flat on his back.','','Nyx read the name off the slate, frowned, and read it again. "It is signed with your father\'s seal," she said. "And it was posted four days ago."']},
+  outro:['Nyx put a blade through his guard twice and Riala was still standing, which had not happened before.','','"Who posted the contract?" Riala asked, flat on his back.','','Nyx read the name off the slate, frowned, and read it again. "It is signed with your father\'s seal," he said. "And it was posted four days ago."']},
 
  {saga:'SAGA II — THE ROAD OUT',title:'Chapter 8  The Mirror Road',grant:['miraj'],play:'kairo',foe:'miraj',st:3,time:'night',aggr:1.15,hp:1.05,pStage:2,fStage:2,
   lines:[
@@ -14378,7 +14507,7 @@ const STORY=[
    ['VANE','I do not read them. That is the entire profession.'],
    ['NYX','Then you will not mind if I take it off you.'],
    ['VANE','I would mind enormously. Go on, then — you get one second. Everybody does. I just happen to know where mine is.']],
-  outro:['He did not win. He did not especially try; a courier who wins fights is a courier who is being paid for the wrong thing.','','But Nyx never got the letter, and when she asked him afterwards how he had done it he said, truthfully, that he had simply stepped out of the minute and back into it from somewhere better.','','The letter reached Halden Reach four days later. It said, in full: THEY ARE COMING. IT IS NOT KAIRO.']},
+  outro:['He did not win. He did not especially try; a courier who wins fights is a courier who is being paid for the wrong thing.','','But Nyx never got the letter, and when he asked afterwards how it had been done, Vane said, truthfully, that he had simply stepped out of the minute and back into it from somewhere better.','','The letter reached Halden Reach four days later. It said, in full: THEY ARE COMING. IT IS NOT KAIRO.']},
 
  {saga:'SAGA II — THE ROAD OUT',title:'Chapter 11  Drakkon Pays',grant:['drakkon'],play:'riala',foe:'drakkon',st:0,time:'dusk',aggr:1.2,hp:1.1,pStage:2,fStage:2,
   lines:[
@@ -14489,7 +14618,7 @@ const STORY=[
    ['DRAKKON','I go first. He promised.'],
    ['NYX','You go third. I do not miss, and I have never been paid for this one, which makes it the only honest work I have ever done.'],
    ['KAIRO SYTH','All of you. At once. Please — it saves the afternoon.']],
-  outro:['Drakkon went first anyway, because he had waited years to.','','Torg held the line for eleven minutes. Zephyra kept the relay open with a broken arm so that seven worlds saw every second of it.','','Nyx did not miss. She landed a clean one, straight through the guard, and it turned and looked at her with real interest — and that was the whole victory, and it was not nothing.']},
+  outro:['Drakkon went first anyway, because he had waited years to.','','Torg held the line for eleven minutes. Zephyra kept the relay open with a broken arm so that seven worlds saw every second of it.','','Nyx did not miss. He landed a clean one, straight through the guard, and it turned and looked at him with real interest — and that was the whole victory, and it was not nothing.']},
 
  {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 20  The Fence at Halden Reach',play:'oru',foe:'kairosyth',st:0,time:'night',aggr:1.65,hp:1.5,pStage:3,fStage:2,
   lines:[
