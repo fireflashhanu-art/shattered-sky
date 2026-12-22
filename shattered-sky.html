@@ -6836,6 +6836,118 @@ ANIME_BODY.sythabsolute=function(def){
   [[.060,.366,.104],[.128,.338,.074],[.176,.280,.040]].forEach(([x,y,z])=>lock(core,hairM,[x,y,z],[x*1.7,.50,-1],.36,.058,.036,.14));
   return K.done();
 };
+
+/* ---- ZEPHYRA ----
+   A girl from the ninth world who dances the way weather does. Light through
+   the shoulders, a runner's legs, a cropped storm jacket zipped to the neck,
+   and more ribbon than is sensible, because the ribbon is how you see where
+   she has just been. Nine beads on her belt. She counted. */
+ANIME_BODY.zephyra=function(def){
+  const K=animeKit(def),{p,body,parts,add,flat,joint}=K,R=secRing;
+  const lift=(c,t)=>{const m=Math.max(c>>16&255,c>>8&255,c&255)/255;return m<t?shadeHex(c,t/m):c;};
+  const mix=(a,b,t)=>{const m=s=>Math.round((a>>s&255)*(1-t)+(b>>s&255)*t);return m(16)<<16|m(8)<<8|m(0);};
+  const skin=toon(p.skin,'skin'),jack=toon(lift(p.gi,.62),'cloth'),jackD=toon(lift(p.giD,.40),'cloth'),tight=toon(mix(lift(p.giD,.42),0x5a6a84,.25),'cloth'),trim=toon(p.trim,'cloth'),trimD=toon(shadeHex(p.trim,.70),'cloth'),
+        cloud=toon(0xe6eef6,'cloth'),cloudD=toon(0xa9b8cc,'cloth'),rib=toon(0x8fe0f4,'cloth'),bolt=flat(0xffe24a);
+  parts.skinM=skin;parts.portraitLow=true;const FL={flat:true};
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.22),'hair'),hairLo=toon(shadeHex(p.hair,.88),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+  const zig=(P,w,N)=>bandGeo(P,P.map((_,i)=>i===0||i===P.length-1?.001:w*(i%2?1:.7)),.008,N);
+  parts.cloth=[];
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.38,.150,.110,0,-.02),R(SEC.limb,1.46,.098,.096,0,-.012),R(SEC.limb,1.64,.090,.092,0,.004)]));
+  // tunic: one piece, high-necked, belted
+  add(body,cloud,loftGeo([R(SEC.waist,.80,.214,.166),R(SEC.waist,.92,.190,.150),R(SEC.waist,1.02,.204,.158),R(SEC.waist,1.12,.246,.178),R(SEC.chest,1.24,.286,.194,0,.004),R(SEC.chest,1.34,.290,.176,0,-.004),R(SEC.chest,1.42,.206,.136,0,-.014),R(SEC.chest,1.47,.114,.106,0,-.012)],30));
+  // cropped jacket, cut away to a point each side, piped in yellow
+  add(body,jack,[-1,1].map(s=>loftGeo([[1.060,.236,.176,.176],[1.140,.276,.196,.120],[1.240,.322,.212,.072],[1.340,.334,.196,.050],[1.420,.262,.152,.046],[1.470,.140,.120,.040]].map(([y,w,d,x])=>[[s*x,y,d*(1-Math.pow(x/w,2)*.55)+.012],[s*w*.90,y,d*.46],[s*w,y,0],[s*w*.90,y,-d*.60],[s*w*.40,y,-d*1.02],[0,y,-d*1.05],[0,y,-d*.60],[s*w*.55,y,-d*.20]]),26)));
+  add(body,trim,[-1,1].map(s=>bandGeo([[s*.200,1.052,.140],[s*.124,1.140,.186],[s*.076,1.240,.218],[s*.054,1.340,.204],[s*.050,1.420,.158],[s*.044,1.472,.118]],[.006,.011,.012,.012,.011,.008],.018)));
+  add(body,trim,loftGeo([R(SEC.waist,1.052,.234,.174,0,0,.02),R(SEC.waist,1.064,.246,.186,0,0,.02),R(SEC.waist,1.082,.244,.184,0,0,.02),R(SEC.waist,1.090,.230,.170,0,0,.02)],20));
+  add(body,bolt,[[zig([[.236,1.330,.146],[.196,1.270,.182],[.226,1.258,.170],[.170,1.170,.180]],.014)],[zig([[-.236,1.330,.146],[-.196,1.270,.182],[-.226,1.258,.170],[-.170,1.170,.180]],.014)]].flat(),FL);
+  // wide collar, blown open to one side
+  add(body,jackD,[loftGeo([R(SEC.head,1.420,.176,.150,0,-.014,-.020),R(SEC.head,1.470,.186,.166,.004,-.016,-.030),R(SEC.head,1.545,.212,.194,.014,-.034,-.070),R(SEC.head,1.500,.140,.126,.004,-.018,-.050)],24)]);
+  add(body,trim,bandGeo([[-.140,1.500,.110],[-.206,1.548,.010],[-.150,1.585,-.150],[.020,1.600,-.236],[.180,1.582,-.140],[.232,1.545,.010],[.166,1.500,.110]],[.003,.009,.010,.010,.010,.009,.003],.014,[0,1,.2]));
+  // belt and nine beads
+  add(body,jackD,loftGeo([R(SEC.waist,.795,.216,.168),R(SEC.waist,.812,.232,.182),R(SEC.waist,.880,.216,.170),R(SEC.waist,.896,.198,.154)],22));
+  const bead=(x,y,z,r)=>loftGeo([[-1,.02],[-.4,.9],[.4,.9],[1,.02]].map(([v,k],n)=>[0,1,2,3,4].map(i=>{const a=i*1.2566+n*.3;return [x+Math.sin(a)*r*k,y+v*r*1.2,z+Math.cos(a)*r*k];})),10);
+  add(body,trim,Array.from({length:9},(_,i)=>{const a=(i-4)*.27;return bead(Math.sin(a)*.236,.842-Math.cos(a)*.010,Math.cos(a)*.190,.025);}));
+  add(body,tight,loftGeo([R(SEC.waist,.83,.206,.160),R(SEC.waist,.68,.226,.176),R(SEC.waist,.50,.214,.172),R(SEC.waist,.38,.130,.124),R(SEC.waist,.31,.040,.056)],34));
+  // short split skirt over the leggings: four petals, off the beat of one another
+  [[.30,1.35,.36,.34,.8],[-1.35,-.30,.30,.34,.8],[1.45,3.05,.42,.40,1.1],[-3.05,-1.45,.46,.40,1.1]].forEach((v,i)=>{const j=joint(body,0,.812,0);j.userData.swing=v[4];parts.cloth.push(j);const a=animePanel(v[0],v[1],0,v[2],v[3],.232,.184);add(j,i%2?jack:jack,a.g);add(j,trim,a.e);});
+  // storm ribbons off the back of the belt and the collar
+  const ribbon=(par,at,dir,len,w,m,sw,ph)=>{const j=joint(par,...at);j.userData.swing=sw;parts.cloth.push(j);const P=[0,.18,.36,.55,.74,.90,1].map((t,i)=>[dir[0]*len*t+Math.sin(t*6.2+ph)*.075*Math.min(1,t*3),dir[1]*len*t,dir[2]*len*t+Math.cos(t*6.2+ph)*.055*Math.min(1,t*3)]);
+    add(j,m,bandGeo(P,[w*.7,w,w,w*.96,w*.90,w*.7,.001],.012,[Math.sin(ph)*.5,.15,dir[2]<0?-1:1]));return j;};
+  ribbon(body,[-.070,.850,-.180],[-.22,-1,-.34],.92,.044,rib,1.3,0);ribbon(body,[.060,.850,-.180],[.26,-1,-.30],1.02,.044,trim,1.5,2);ribbon(body,[.010,.850,-.186],[.02,-1,-.44],.78,.040,cloud,1.2,4);
+  ribbon(body,[-.110,1.490,-.150],[-.34,-1,-.56],.84,.038,rib,1.5,1);ribbon(body,[.120,1.490,-.150],[.36,-1,-.52],.72,.038,trim,1.4,3);
+
+  // ---------------- ARMS ----------------
+  function arm(side){
+    const grp=new THREE.Group();
+    add(grp,jack,loftGeo([R(SEC.limb,.090,.030,.042,-side*.02),R(SEC.limb,.056,.092,.100),R(SEC.limb,-.020,.116,.122,side*.004),R(SEC.limb,-.130,.108,.116),R(SEC.limb,-.230,.112,.122,0,0),R(SEC.limb,-.215,.076,.084)],28));
+    add(grp,trim,loftGeo([R(SEC.limb,-.200,.106,.116),R(SEC.limb,-.210,.118,.128),R(SEC.limb,-.236,.118,.128),R(SEC.limb,-.242,.096,.106)],18));
+    add(grp,trim,bandGeo([[side*.078,.076,.070],[side*.126,.020,.050],[side*.122,-.090,.050]],[.002,.012,.002],.012,[side,.2,.3]));
+    add(grp,skin,loftGeo([R(SEC.limb,-.180,.076,.084),R(SEC.limb,-.300,.074,.084),R(SEC.limb,-.420,.064,.072),R(SEC.limb,-.490,.044,.050)],30));
+    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+    add(fore,skin,loftGeo([R(SEC.limb,.040,.044,.050),R(SEC.limb,0,.068,.076,0,-.004),R(SEC.limb,-.100,.076,.082,side*.002),R(SEC.limb,-.200,.068,.074)],30));
+    // long glove
+    add(fore,tight,loftGeo([R(SEC.limb,-.130,.074,.082),R(SEC.limb,-.150,.086,.094),R(SEC.limb,-.280,.072,.080),R(SEC.limb,-.400,.052,.060),R(SEC.limb,-.460,.048,.056)],26));
+    add(fore,trim,[[-.146,.090,.098],[-.410,.060,.068]].map(([y,w,d])=>loftGeo([R(SEC.limb,y+.014,w*.86,d*.86),R(SEC.limb,y+.006,w,d),R(SEC.limb,y-.016,w*.98,d*.98),R(SEC.limb,y-.024,w*.84,d*.84)],18)));
+    add(fore,bolt,zig([[side*.030,-.190,.092],[side*.050,-.240,.078],[side*.024,-.262,.082],[side*.038,-.350,.064]],.009),FL);
+    ribbon(fore,[side*.050,-.410,-.040],[side*.34,-.80,-1],.66,.021,side<0?rib:trim,1.4,side*1.4);
+    add(fore,tight,animeFist(side,.98));
+    grp.userData.fore=fore;return grp;
+  }
+  const aL=joint(body,-.340,1.345,0),aR=joint(body,.340,1.345,0);
+  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+
+  // ---------------- LEGS: where all of it happens ----------------
+  function leg(side){
+    const grp=new THREE.Group();
+    add(grp,tight,loftGeo([R(SEC.limb,.075,.070,.080,-side*.02),R(SEC.limb,.010,.124,.144),R(SEC.limb,-.140,.134,.162,side*.004,.006),R(SEC.limb,-.300,.112,.138,0,.010),R(SEC.limb,-.420,.088,.106,0,.010),R(SEC.limb,-.490,.076,.090,0,.008),R(SEC.limb,-.540,.046,.056)],28));
+    add(grp,bolt,zig([[side*.138,-.030,.060],[side*.128,-.130,.086],[side*.142,-.150,.052],[side*.112,-.290,.072],[side*.122,-.306,.040],[side*.090,-.430,.050]],.015,[side,0,.6]),FL);
+    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+    add(shin,tight,loftGeo([R(SEC.limb,.050,.048,.056),R(SEC.limb,.005,.076,.090,0,.010),R(SEC.limb,-.100,.084,.106,side*.004,-.014),R(SEC.limb,-.180,.080,.098,0,-.014)],28));
+    // boots, cut high behind, with a wing of cloth at the ankle
+    add(shin,cloud,loftGeo([R(SEC.limb,-.120,.086,.104,0,-.012,-.060),R(SEC.limb,-.145,.098,.118,0,-.014,-.060),R(SEC.limb,-.270,.086,.104,0,-.014),R(SEC.limb,-.420,.062,.078,0,-.010),R(SEC.limb,-.540,.050,.064,0,-.004),R(SEC.limb,-.600,.050,.062)],28));
+    add(shin,trim,[loftGeo([R(SEC.limb,-.116,.090,.108,0,-.012,-.060),R(SEC.limb,-.126,.104,.124,0,-.014,-.060),R(SEC.limb,-.152,.102,.122,0,-.014,-.060),R(SEC.limb,-.160,.088,.106,0,-.014,-.060)],18),bandGeo([[0,-.180,.098],[0,-.330,.074],[0,-.500,.060]],[.003,.012,.002],.010)]);
+    add(shin,jackD,[-.400,-.470].map((y,i)=>loftGeo([R(SEC.limb,y+.014,.058-i*.006,.074-i*.006,0,-.008),R(SEC.limb,y+.004,.072-i*.006,.088-i*.006,0,-.008),R(SEC.limb,y-.020,.070-i*.006,.086-i*.006,0,-.008),R(SEC.limb,y-.028,.056-i*.006,.072-i*.006,0,-.008)],18)));
+    const foot=animeFoot(K,shin,cloud,trimD);foot.scale.set(.86,1,.92);
+    add(foot,trim,[0,1].map(i=>bandGeo([[side*.052,.040-i*.030,-.030],[side*.092,.080-i*.030,-.130+i*.020],[side*.104,.150-i*.060,-.250+i*.040]],[.014,.026,.001],.012,[side,.2,0])));
+    grp.userData.shin=shin;grp.userData.foot=foot;return grp;
+  }
+  const lL=leg(-1),lR=leg(1);lL.position.set(-.128,.42,0);lR.position.set(.128,.42,0);body.add(lL);body.add(lR);
+  parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD ----------------
+  const head=joint(body,0,1.585,0);parts.head=head;head.scale.setScalar(.96);
+  const face=animeFace(K,head,skin,hairLo,{
+    HR:[[-.050,.028,.034,.130],[-.022,.078,.086,.084],[.045,.142,.152,.032],[.125,.182,.190,.008],[.200,.194,.200,0],[.290,.188,.196,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]],
+    eye:q=>[.004+q[0]*1.06,.150+(q[1]-.156)*1.28+(q[0]-.09)*.10],brow:q=>[q[0]*1.0,.226+(q[1]-.214)*.42-(q[0]-.09)*.04]});
+  // lashes, and the marks: one bolt under each eye
+  add(parts.face.open,flat(0x14202c),[-1,1].flatMap(s=>[face.decal([[.122,.192],[.160,.214],[.142,.182]].map(q=>[q[0]*s,q[1]]),.0056)]),FL);
+  add(head,bolt,[-1,1].map(s=>face.decal([[.112,.112],[.128,.112],[.118,.084],[.132,.084],[.100,.036],[.108,.070],[.096,.070]].map(q=>[q[0]*s,q[1]]),.004)),FL);
+
+  // ---------------- HAIR: a front coming in from her right ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.090,.192,.190,0,-.034,.11),R(SEC.head,.205,.212,.218,0,-.022,.080),R(SEC.head,.310,.206,.214,0,-.018,.030),R(SEC.head,.385,.148,.156,0,-.018),R(SEC.head,.420,.050,.056,0,-.018)],34));
+  const lock=animeLock(K);
+  // the crown sweeps across and back
+  [ [[-.030,.392,.060],[.70,.62,-.62],.50,.092,.050,.20,0],[[-.100,.366,.040],[.42,.78,-.70],.44,.088,.048,.18,1],[[.070,.376,.050],[.95,.44,-.60],.50,.088,.048,.18,0],[[.140,.330,.020],[1,.20,-.62],.46,.082,.046,.14,2],
+    [[-.150,.310,-.010],[-.30,.70,-.90],.34,.080,.044,.12,0],[[.000,.380,-.080],[.40,.52,-1],.52,.096,.050,.16,1],[[-.090,.330,-.130],[-.10,.40,-1],.42,.086,.046,.12,2],[[.110,.320,-.120],[.72,.24,-1],.50,.086,.046,.12,0]
+  ].forEach(v=>lock(hair,[hairM,hairHi,hairLo][v[6]],...v.slice(0,6)));
+  [[[-.060,.330,.130],[.60,.70,-.55],.34,.070,.034,.16],[[.030,.338,.136],[.80,.62,-.50],.34,.068,.034,.16],[[.110,.318,.118],[1,.42,-.52],.32,.064,.034,.14],[[-.140,.300,.090],[.10,.86,-.66],.30,.066,.034,.14]].forEach((v,i)=>lock(core,i%2?hairHi:hairM,...v));
+  // gathered high at the back by a yellow clasp, and let go
+  add(core,trim,loftGeo([[-.215,.040],[-.225,.078],[-.262,.076],[-.272,.044]].map(([z,r])=>[0,1,2,3,4,5].map(i=>[.030+Math.sin(i*1.047)*r,.270+Math.cos(i*1.047)*r,z])),16));
+  [ [[.030,.300,-.260],[.46,.16,-1],.66,.092,.046,.20,0],[[.060,.270,-.260],[.72,-.34,-1],.84,.096,.048,.16,1],[[.030,.250,-.260],[.34,-.72,-1],.98,.100,.050,.14,0],[[.000,.250,-.260],[.02,-1,-.80],.94,.094,.048,.12,2],[[-.020,.270,-.260],[-.26,-.66,-1],.74,.084,.044,.14,0]
+  ].forEach(v=>lock(hair,[hairM,hairHi,hairLo][v[6]],...v.slice(0,6)));
+  // fringe blown the same way, and two long pieces in front of her ears
+  [ [[-.110,.336,.112],[.30,-1,.34],.210,.052,.026,-.10],[[-.040,.350,.136],[.52,-1,.40],.200,.054,.026,-.10],[[.040,.348,.136],[.74,-1,.34],.190,.050,.026,-.10],[[.110,.330,.112],[.70,-1,.20],.200,.046,.026,-.08] ].forEach((v,i)=>lock(core,i%2?hairHi:hairM,...v));
+  lock(core,hairM,[-.184,.262,.056],[-.02,-1,.12],.400,.044,.026,.06);lock(core,hairM,[.186,.262,.056],[.16,-1,.08],.440,.044,.026,.06);
+  add(core,trim,[-1,1].map(s=>loftGeo([R(SEC.limb,.048,.020,.018,s*(s>0?.224:.190),.074),R(SEC.limb,.036,.034,.030,s*(s>0?.226:.190),.074),R(SEC.limb,.010,.034,.030,s*(s>0?.230:.190),.076),R(SEC.limb,-.002,.020,.018,s*(s>0?.232:.190),.076)],14)));
+  // clip: a bolt through the fringe
+  add(core,trim,zig([[-.186,.372,.076],[-.158,.318,.128],[-.196,.306,.104],[-.172,.224,.126]],.022,[-.7,.2,1]));
+  return K.done();
+};
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -13796,9 +13908,11 @@ const WIN_POSES=[
   // one hand behind him, the other held out palm up, as if weighing what is left
   {aLx:.66,aLy:1.80,aLz:-.10,eL:-1.15,aRx:-.62,aRy:.30,aRz:.34,eR:-.98,bx:-.06,by:-.08,hx:.08,lLx:-.04,lLz:-.15,lRx:.05,lRz:.15,kL:.04,kR:.04},
   // arms opened low and wide, chin down: there, it is finished
-  {aLx:-.34,aLy:-.30,aLz:-.62,eL:-.50,aRx:-.34,aRy:.30,aRz:.62,eR:-.50,bx:-.10,by:0,hx:.16,lLx:-.05,lLz:-.17,lRx:.05,lRz:.17,kL:.05,kR:.05}
+  {aLx:-.34,aLy:-.30,aLz:-.62,eL:-.50,aRx:-.34,aRy:.30,aRz:.62,eR:-.50,bx:-.10,by:0,hx:.16,lLx:-.05,lLz:-.17,lRx:.05,lRz:.17,kL:.05,kR:.05},
+  // the last step of it: one arm to the sky, one held out, up on one leg
+  {aLx:-.30,aLy:-.20,aLz:-1.15,eL:-.40,aRx:-2.70,aRy:0,aRz:.62,eR:-.30,bx:-.08,by:.06,hx:-.10,lLx:-.62,lLz:-.05,lRx:.04,lRz:.06,kL:1.25,kR:.02}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:14,syth:11,vane:12,kaelum:13,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:6,oru:7,grib:8,unit9:9,kairosyth:10,karialia:5,mfusion:2,sythabsolute:14,syth:11,vane:12,kaelum:13,zephyra:15,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
