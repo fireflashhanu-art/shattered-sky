@@ -4944,6 +4944,74 @@ function animeLock(K){
   };
 }
 
+// Kairo's sleeve arm and shoulder plate, Riala's armoured arm, pauldron and leg: shared, because Karialia wears both
+function kairoArm(K,{skin,slv,vest,gold},side){
+  const {add}=K,R=secRing;
+  const grp=new THREE.Group();
+  // sleeve: a deltoid cap, then cloth folding into the elbow
+  add(grp,slv,loftGeo([R(SEC.limb,.105,0.036,0.054,-side*.02),R(SEC.limb,.070,0.118,0.125),R(SEC.limb,-.010,0.161,0.161,side*.006),
+    R(SEC.limb,-.130,0.151,0.158),R(SEC.limb,-.270,0.125,0.134),R(SEC.limb,-.385,0.130,0.139),R(SEC.limb,-.450,0.110,0.120),R(SEC.limb,-.500,0.062,0.072)],28));
+  const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+  add(fore,slv,loftGeo([R(SEC.limb,.045,0.067,0.077),R(SEC.limb,0,0.113,0.120,0,-.006),R(SEC.limb,-.100,0.130,0.137),
+    R(SEC.limb,-.215,0.125,0.134),R(SEC.limb,-.300,0.154,0.166),R(SEC.limb,-.322,0.096,0.103)],28));
+  add(fore,vest,loftGeo([R(SEC.limb,-.300,0.089,0.096),R(SEC.limb,-.360,0.094,0.101),R(SEC.limb,-.452,0.074,0.084)],28));
+  add(fore,gold,[loftGeo([R(SEC.limb,-.296,0.156,0.168),R(SEC.limb,-.312,0.163,0.175),R(SEC.limb,-.330,0.146,0.158)],20),
+    loftGeo([R(SEC.limb,-.425,0.079,0.089),R(SEC.limb,-.440,0.089,0.098),R(SEC.limb,-.458,0.077,0.086)],20)]);
+  add(fore,skin,animeFist(side,1.20));
+  grp.userData.fore=fore;
+  return grp;
+}
+function kairoPauldron(K,up,pcol,gold){
+  const {add}=K,R=secRing;
+  const pm=toon(pcol,'metal'),pmD=toon(shadeHex(pcol,.60),'metal');
+  const plate=(y,w,d,h,out)=>loftGeo([R(SEC.limb,y+h,w*.46,d*.50,.030),R(SEC.limb,y+h*.62,w*.84,d*.86,0),
+    R(SEC.limb,y,w,d,-out*.4).map(q=>[q[0],q[1]-Math.max(0,-q[0]-w*.55)*.42,q[2]]),R(SEC.limb,y+.012,w*.80,d*.84,0)],26);
+  add(up,pmD,plate(-.135,.206,.204,.14,.03));
+  add(up,pm,[plate(-.035,.242,.230,.170,.03),plate(.080,.214,.204,.13,.02)]);
+  add(up,gold,bandGeo([[-.020,.206,.0],[-.166,.158,.0],[-.232,.000,.0],[-.246,-.126,0]],[.020,.030,.034,.004],.014,[-1,.6,0]));
+}
+function rialaArm(K,{skin,silv,plateD,glove},side){
+  const {add}=K,R=secRing;
+  const grp=new THREE.Group();
+  // bare arm: deltoid, biceps, and the pinch above the elbow
+  add(grp,skin,loftGeo([R(SEC.limb,.090,0.050,0.062,-side*.02),R(SEC.limb,.050,0.139,0.146),R(SEC.limb,-.030,0.174,0.179,side*.010),
+    R(SEC.limb,-.140,0.139,0.149,side*.004),R(SEC.limb,-.240,0.139,0.164,0,.012),R(SEC.limb,-.350,0.122,0.141,0,.008),R(SEC.limb,-.440,0.097,0.107),R(SEC.limb,-.495,0.057,0.064)],30));
+  const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
+  add(fore,skin,loftGeo([R(SEC.limb,.040,0.060,0.069),R(SEC.limb,0,0.099,0.109,0,-.004),R(SEC.limb,-.085,0.122,0.129,side*.004),R(SEC.limb,-.180,0.112,0.122)],30));
+  // gauntlet, flared at the mouth, with a fin that runs back past the elbow
+  add(fore,silv,[loftGeo([R(SEC.limb,-.110,0.139,0.151,0,0,.02),R(SEC.limb,-.145,0.154,0.166,0,0,.02),R(SEC.limb,-.240,0.131,0.144),R(SEC.limb,-.350,0.107,0.122),R(SEC.limb,-.420,0.112,0.126),R(SEC.limb,-.435,0.087,0.099)],24),
+    loftGeo([R(SEC.blade,.060,.004,.006,side*.186,-.090),R(SEC.blade,-.080,.016,.044,side*.166,-.074),R(SEC.blade,-.200,.020,.058,side*.134,-.036),R(SEC.blade,-.340,.004,.010,side*.112,0)],18)]);
+  add(fore,plateD,[bandGeo([[side*.052,-.150,.154],[side*.040,-.290,.139],[side*.026,-.410,.127]],[.026,.018,.004],.012)]);
+  add(fore,glove,animeFist(side,1.26));
+  grp.userData.fore=fore;
+  return grp;
+}
+function rialaPauldron(K,up,s,{silv,silvD,plate}){
+  const {add}=K,R=secRing;
+  const pl=(y,w,d,h,reach,lift)=>loftGeo([R(SEC.limb,y+h,w*.36,d*.44,-s*.045),R(SEC.limb,y+h*.66,w*.80,d*.84,-s*.012),
+    R(SEC.limb,y,w,d,0).map(q=>{const o=Math.max(0,q[0]*s/w-.35);return [q[0]+s*o*reach,q[1]+o*lift,q[2]*(1-o*.55)];}),
+    R(SEC.limb,y+.014,w*.80,d*.84,0)],22);
+  add(up,silvD,pl(-.150,0.189,0.203,.13,.06,-.10));
+  add(up,plate,pl(-.065,0.217,0.223,.13,.09,-.05));
+  add(up,silv,pl(.020,0.233,0.235,.135,.20,.09));
+}
+function rialaLeg(K,{suit,silv,plate,suitD},side){
+  const {add}=K,R=secRing;
+  const grp=new THREE.Group();
+  add(grp,suit,loftGeo([R(SEC.limb,.075,.080,.090,-side*.02),R(SEC.limb,.010,.142,.160),R(SEC.limb,-.140,.158,.182,side*.010,.006),
+    R(SEC.limb,-.300,.134,.156,side*.004,.012),R(SEC.limb,-.420,.104,.122,0,.010),R(SEC.limb,-.490,.090,.104,0,.008),R(SEC.limb,-.540,.054,.064)],28));
+  const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
+  add(shin,suit,loftGeo([R(SEC.limb,.050,.058,.068),R(SEC.limb,.005,.092,.106,0,.012),R(SEC.limb,-.110,.108,.132,side*.006,-.020),R(SEC.limb,-.240,.094,.114,0,-.018),R(SEC.limb,-.340,.074,.088,0,-.010)],28));
+  // knee guard and greave, one spear shape running from above the knee to the ankle
+  add(shin,silv,[loftGeo([R(SEC.blade,.155,.003,.006,0,.128),R(SEC.blade,.040,.052,.050,0,.112),R(SEC.blade,-.012,.082,.062,0,.108),R(SEC.blade,-.120,.004,.010,0,.150)],16),
+    loftGeo([R(SEC.limb,-.170,.112,.130,0,-.012,.055),R(SEC.limb,-.205,.120,.138,0,-.012,.050),R(SEC.limb,-.330,.098,.112,0,-.010,.02),R(SEC.limb,-.470,.076,.092,0,-.006),R(SEC.limb,-.545,.074,.090,0,-.004),R(SEC.limb,-.565,.056,.070)],24)]);
+  add(shin,plate,[bandGeo([[0,-.165,.142],[0,-.330,.112],[0,-.520,.096]],[.030,.022,.004],.014)]);
+  const foot=animeFoot(K,shin,silv,suitD);
+  add(foot,plate,loftGeo([R(SEC.blade,.048,.020,.012,0,.050),R(SEC.blade,.010,.044,.040,0,.098),R(SEC.blade,-.030,.030,.040,0,.180),R(SEC.blade,-.046,.003,.008,0,.236)],18));
+  grp.userData.shin=shin;grp.userData.foot=foot;
+  return grp;
+}
+
 /* ---- KAIRO ----
    Lean and angular: wide shoulders, a hard V to the waist, long legs. Navy
    wrap vest edged in gold over white sleeves, crimson trousers gathered into
@@ -4997,35 +5065,12 @@ ANIME_BODY.kairo=function(def){
   add(body,gold,[[-1,.30],[1,.34]].map(v=>bandGeo([[v[0]*.020,.80,.190],[v[0]*.014,.660,.242],[v[0]*.046,.812-v[1],.256]],[.011,.012,.003],.010)));
 
   // ---------------- ARMS ----------------
-  function arm(side){
-    const grp=new THREE.Group();
-    // sleeve: a deltoid cap, then cloth folding into the elbow
-    add(grp,slv,loftGeo([R(SEC.limb,.105,0.036,0.054,-side*.02),R(SEC.limb,.070,0.118,0.125),R(SEC.limb,-.010,0.161,0.161,side*.006),
-      R(SEC.limb,-.130,0.151,0.158),R(SEC.limb,-.270,0.125,0.134),R(SEC.limb,-.385,0.130,0.139),R(SEC.limb,-.450,0.110,0.120),R(SEC.limb,-.500,0.062,0.072)],28));
-    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
-    add(fore,slv,loftGeo([R(SEC.limb,.045,0.067,0.077),R(SEC.limb,0,0.113,0.120,0,-.006),R(SEC.limb,-.100,0.130,0.137),
-      R(SEC.limb,-.215,0.125,0.134),R(SEC.limb,-.300,0.154,0.166),R(SEC.limb,-.322,0.096,0.103)],28));
-    add(fore,vest,loftGeo([R(SEC.limb,-.300,0.089,0.096),R(SEC.limb,-.360,0.094,0.101),R(SEC.limb,-.452,0.074,0.084)],28));
-    add(fore,gold,[loftGeo([R(SEC.limb,-.296,0.156,0.168),R(SEC.limb,-.312,0.163,0.175),R(SEC.limb,-.330,0.146,0.158)],20),
-      loftGeo([R(SEC.limb,-.425,0.079,0.089),R(SEC.limb,-.440,0.089,0.098),R(SEC.limb,-.458,0.077,0.086)],20)]);
-    add(fore,skin,animeFist(side,1.20));
-    grp.userData.fore=fore;
-    return grp;
-  }
   const aL=joint(body,-.452,1.35,0),aR=joint(body,.452,1.35,0);
-  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+  const AM={skin,slv,vest,gold};aL.add(kairoArm(K,AM,-1));aR.add(kairoArm(K,AM,1));parts.aL=aL;parts.aR=aR;
   /* The pauldron rides the upper arm: three overlapping plates, each cut to a
      point at the outside edge. An outfit can still leave it off. */
   const sk=skinFor(def),pcol=(sk&&sk.noPauldron)?0:def.pauldron;
-  if(pcol){
-    const pm=toon(pcol,'metal'),pmD=toon(shadeHex(pcol,.60),'metal');
-    const plate=(y,w,d,h,out)=>loftGeo([R(SEC.limb,y+h,w*.46,d*.50,.030),R(SEC.limb,y+h*.62,w*.84,d*.86,0),
-      R(SEC.limb,y,w,d,-out*.4).map(q=>[q[0],q[1]-Math.max(0,-q[0]-w*.55)*.42,q[2]]),R(SEC.limb,y+.012,w*.80,d*.84,0)],26);
-    const up=aL.children[0];
-    add(up,pmD,plate(-.135,.206,.204,.14,.03));
-    add(up,pm,[plate(-.035,.242,.230,.170,.03),plate(.080,.214,.204,.13,.02)]);
-    add(up,gold,bandGeo([[-.020,.206,.0],[-.166,.158,.0],[-.232,.000,.0],[-.246,-.126,0]],[.020,.030,.034,.004],.014,[-1,.6,0]));
-  }
+  if(pcol)kairoPauldron(K,aL.children[0],pcol,gold);
 
   // ---------------- LEGS ----------------
   function leg(side){
@@ -5146,52 +5191,14 @@ ANIME_BODY.riala=function(def){
   add(tails,plateD,pn.slice(2).map(x=>x.g.translate(0,-.82,0)));add(tails,silv,pn.slice(2).map(x=>x.e.translate(0,-.82,0)));
 
   // ---------------- ARMS ----------------
-  function arm(side){
-    const grp=new THREE.Group();
-    // bare arm: deltoid, biceps, and the pinch above the elbow
-    add(grp,skin,loftGeo([R(SEC.limb,.090,0.050,0.062,-side*.02),R(SEC.limb,.050,0.139,0.146),R(SEC.limb,-.030,0.174,0.179,side*.010),
-      R(SEC.limb,-.140,0.139,0.149,side*.004),R(SEC.limb,-.240,0.139,0.164,0,.012),R(SEC.limb,-.350,0.122,0.141,0,.008),R(SEC.limb,-.440,0.097,0.107),R(SEC.limb,-.495,0.057,0.064)],30));
-    const fore=new THREE.Group();fore.position.y=-.46;grp.add(fore);
-    add(fore,skin,loftGeo([R(SEC.limb,.040,0.060,0.069),R(SEC.limb,0,0.099,0.109,0,-.004),R(SEC.limb,-.085,0.122,0.129,side*.004),R(SEC.limb,-.180,0.112,0.122)],30));
-    // gauntlet, flared at the mouth, with a fin that runs back past the elbow
-    add(fore,silv,[loftGeo([R(SEC.limb,-.110,0.139,0.151,0,0,.02),R(SEC.limb,-.145,0.154,0.166,0,0,.02),R(SEC.limb,-.240,0.131,0.144),R(SEC.limb,-.350,0.107,0.122),R(SEC.limb,-.420,0.112,0.126),R(SEC.limb,-.435,0.087,0.099)],24),
-      loftGeo([R(SEC.blade,.060,.004,.006,side*.186,-.090),R(SEC.blade,-.080,.016,.044,side*.166,-.074),R(SEC.blade,-.200,.020,.058,side*.134,-.036),R(SEC.blade,-.340,.004,.010,side*.112,0)],18)]);
-    add(fore,plateD,[bandGeo([[side*.052,-.150,.154],[side*.040,-.290,.139],[side*.026,-.410,.127]],[.026,.018,.004],.012)]);
-    add(fore,glove,animeFist(side,1.26));
-    grp.userData.fore=fore;
-    return grp;
-  }
   const aL=joint(body,-.505,1.355,0),aR=joint(body,.505,1.355,0);
-  aL.add(arm(-1));aR.add(arm(1));parts.aL=aL;parts.aR=aR;
+  const AM={skin,silv,plateD,glove};aL.add(rialaArm(K,AM,-1));aR.add(rialaArm(K,AM,1));parts.aL=aL;parts.aR=aR;
   /* Pauldrons: three plates a side, each drawn out to a spear point at the
      outer edge; the top one sweeps up. */
-  [[aL,-1],[aR,1]].forEach(([par,s])=>{
-    const up=par.children[0];
-    const pl=(y,w,d,h,reach,lift)=>loftGeo([R(SEC.limb,y+h,w*.36,d*.44,-s*.045),R(SEC.limb,y+h*.66,w*.80,d*.84,-s*.012),
-      R(SEC.limb,y,w,d,0).map(q=>{const o=Math.max(0,q[0]*s/w-.35);return [q[0]+s*o*reach,q[1]+o*lift,q[2]*(1-o*.55)];}),
-      R(SEC.limb,y+.014,w*.80,d*.84,0)],22);
-    add(up,silvD,pl(-.150,0.189,0.203,.13,.06,-.10));
-    add(up,plate,pl(-.065,0.217,0.223,.13,.09,-.05));
-    add(up,silv,pl(.020,0.233,0.235,.135,.20,.09));
-  });
+  [[aL,-1],[aR,1]].forEach(([par,s])=>rialaPauldron(K,par.children[0],s,{silv,silvD,plate}));
 
   // ---------------- LEGS ----------------
-  function leg(side){
-    const grp=new THREE.Group();
-    add(grp,suit,loftGeo([R(SEC.limb,.075,.080,.090,-side*.02),R(SEC.limb,.010,.142,.160),R(SEC.limb,-.140,.158,.182,side*.010,.006),
-      R(SEC.limb,-.300,.134,.156,side*.004,.012),R(SEC.limb,-.420,.104,.122,0,.010),R(SEC.limb,-.490,.090,.104,0,.008),R(SEC.limb,-.540,.054,.064)],28));
-    const shin=new THREE.Group();shin.position.y=-.50;grp.add(shin);
-    add(shin,suit,loftGeo([R(SEC.limb,.050,.058,.068),R(SEC.limb,.005,.092,.106,0,.012),R(SEC.limb,-.110,.108,.132,side*.006,-.020),R(SEC.limb,-.240,.094,.114,0,-.018),R(SEC.limb,-.340,.074,.088,0,-.010)],28));
-    // knee guard and greave, one spear shape running from above the knee to the ankle
-    add(shin,silv,[loftGeo([R(SEC.blade,.155,.003,.006,0,.128),R(SEC.blade,.040,.052,.050,0,.112),R(SEC.blade,-.012,.082,.062,0,.108),R(SEC.blade,-.120,.004,.010,0,.150)],16),
-      loftGeo([R(SEC.limb,-.170,.112,.130,0,-.012,.055),R(SEC.limb,-.205,.120,.138,0,-.012,.050),R(SEC.limb,-.330,.098,.112,0,-.010,.02),R(SEC.limb,-.470,.076,.092,0,-.006),R(SEC.limb,-.545,.074,.090,0,-.004),R(SEC.limb,-.565,.056,.070)],24)]);
-    add(shin,plate,[bandGeo([[0,-.165,.142],[0,-.330,.112],[0,-.520,.096]],[.030,.022,.004],.014)]);
-    const foot=animeFoot(K,shin,silv,suitD);
-    add(foot,plate,loftGeo([R(SEC.blade,.048,.020,.012,0,.050),R(SEC.blade,.010,.044,.040,0,.098),R(SEC.blade,-.030,.030,.040,0,.180),R(SEC.blade,-.046,.003,.008,0,.236)],18));
-    grp.userData.shin=shin;grp.userData.foot=foot;
-    return grp;
-  }
-  const lL=leg(-1),lR=leg(1);lL.position.set(-.156,.42,0);lR.position.set(.156,.42,0);body.add(lL);body.add(lR);
+  const LM={suit,silv,plate,suitD},lL=rialaLeg(K,LM,-1),lR=rialaLeg(K,LM,1);lL.position.set(-.156,.42,0);lR.position.set(.156,.42,0);body.add(lL);body.add(lR);
   parts.lL=lL;parts.lR=lR;
 
   // ---------------- HEAD ----------------
@@ -5379,6 +5386,119 @@ ANIME_BODY.vesk=function(def){
   // one loose strand over the scarred side, and short sideburns
   [ [[.060,.352,.140],[.52,-.70,.40],.200,.034,.022,-.14],
     [[-.190,.24,.030],[-.02,-1,.16],.170,.040,.022,0],[[.190,.24,.030],[.02,-1,.16],.170,.040,.022,0]
+  ].forEach(v=>lock(core,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  return K.done();
+};
+
+/* ---- KARIALIA ----
+   Kairo and Riala in one body, and you can see where they join. His left is
+   Kairo's: long sleeve, gold cuff, layered shoulder plate, knotted sash. His
+   right is Riala's: bare arm, spear gauntlet, spear pauldron, half a
+   breastplate. One seam runs between them, and the hair is Kairo's gust of
+   wind grown into Riala's mane. He borrows their actual parts, so if either
+   is redrawn he changes with them. */
+ANIME_BODY.karialia=function(def){
+  const K=animeKit(def),{p,body,parts,add,joint}=K,R=secRing;
+  const skin=toon(p.skin,'skin'),gi=toon(shadeHex(p.gi,1.12),'cloth'),giD=toon(shadeHex(p.giD,.62),'cloth'),
+        crim=toon(p.sleeve,'metal'),crimC=toon(p.sleeve,'cloth'),crimD=toon(shadeHex(p.sleeve,.55),'cloth'),
+        silv=toon(p.trim,'metal'),gold=toon(p.sash,'metal'),sash=toon(p.sash,'cloth'),sashD=toon(shadeHex(p.sash,.66),'cloth'),
+        cream=toon(p.collar,'cloth'),dark=toon(shadeHex(p.giD,.42),'cloth');
+  parts.skinM=skin;
+  const hairM=toon(p.hair,'hair'),hairHi=toon(shadeHex(p.hair,1.55),'hair'),hairLo=toon(shadeHex(p.hair,.72),'hair');
+  parts.hairM=hairM;parts.hairHiM=hairHi;parts.hairLoM=hairLo;parts.hairAltM=toon(p.hair,'hair');parts.hairOver=null;
+
+  // ---------------- TORSO ----------------
+  add(body,skin,loftGeo([R(SEC.limb,1.38,.240,.142,0,-.02),R(SEC.limb,1.47,.156,.130,0,-.014),R(SEC.limb,1.66,.132,.122,0,.002)]));
+  add(body,gi,loftGeo([
+    R(SEC.waist,.82,.242,.182),R(SEC.waist,.95,.262,.192),R(SEC.waist,1.08,.336,.218,0,.002),
+    R(SEC.chest,1.20,.412,.248,0,.004),R(SEC.chest,1.32,.452,.252,0,.002),
+    R(SEC.chest,1.41,.430,.206,0,-.014),R(SEC.chest,1.475,.306,.158,0,-.022),R(SEC.chest,1.52,.156,.120,0,-.02)],30));
+  // crimson undershirt in the open V, on Kairo's side of the seam
+  add(body,crimC,loftGeo([[[-.170,1.470,.112],[.090,1.470,.112],[.090,1.470,.090],[-.170,1.470,.090]],
+    [[-.150,1.390,.206],[.060,1.390,.212],[.060,1.390,.14],[-.150,1.390,.13]],
+    [[-.030,1.215,.258],[.010,1.215,.260],[.010,1.215,.18],[-.030,1.215,.18]]],20));
+  /* Riala's half breastplate. Its inner edge is the seam: it starts by the
+     left collarbone and falls across to the right hip. */
+  const half=(y,x0,w,d,z,dip)=>[[x0,y-dip,z+d*.99],[x0+(w-x0)*.45,y-dip*.7,z+d*1.03],[w*.90,y,z+d*.60],[w,y+.01,z],[w*.92,y+.01,z-.05],[w*.80,y,z+d*.45],[x0+(w-x0)*.45,y-dip*.7,z+d*.80],[x0,y-dip,z+d*.78]];
+  const HB=[half(1.030,.170,.318,.224,.004,.075),half(1.140,.090,.372,.262,.004,.060),half(1.270,.006,.452,.280,.004,.020),half(1.380,-.070,.442,.232,-.006,0),half(1.450,-.120,.318,.176,-.018,0)];
+  add(body,crim,loftGeo(HB,22));
+  add(body,silv,[
+    bandGeo(HB.map(r=>[r[0][0],r[0][1],r[0][2]+.006]),[.004,.017,.021,.019,.010],.020),
+    bandGeo([[.170,.955,.232],[.250,.977,.236],[.300,1.030,.150],[.322,1.040,.010]],[.006,.017,.016,.004],.018),
+    // Riala's spearhead, laid along the seam
+    loftGeo([R(SEC.blade,1.420,.003,.010,.120,.206),R(SEC.blade,1.350,.030,.026,.130,.262),R(SEC.blade,1.290,.044,.030,.136,.284),R(SEC.blade,1.150,.003,.010,.150,.272)],16)]);
+  // Kairo's lapel and clasps on the other side
+  add(body,gold,[bandGeo([[-.205,1.470,.090],[-.172,1.390,.200],[-.048,1.225,.262],[.060,1.090,.246],[.140,.955,.196]],[.018,.024,.022,.020,.014],.018),
+    ...[0,1,2].map(i=>bandGeo([[-.075+i*.046,1.180-i*.072,.258-i*.010],[-.180+i*.040,1.196-i*.072,.244-i*.012]],[.015,.004],.014))]);
+  // folded collar, high at the nape; a gorget blade stands up on Riala's side
+  add(body,cream,[
+    loftGeo([R(SEC.head,1.430,.220,.198,0,-.014,-.030),R(SEC.head,1.490,.246,.222,0,-.014,-.044),R(SEC.head,1.555,.216,.198,0,-.018,-.070),R(SEC.head,1.535,.176,.156,0,-.018,-.070)],26),
+    loftGeo([R(SEC.head,1.390,.244,.206,0,-.012,-.022),R(SEC.head,1.438,.276,.240,0,-.010,-.030),R(SEC.head,1.485,.240,.212,0,-.012,-.040)],26)]);
+  add(body,silv,loftGeo([
+    [[.110,1.440,.200],[.250,1.440,.105],[.292,1.440,-.060],[.270,1.440,-.066],[.228,1.440,.090],[.110,1.440,.176]],
+    [[.150,1.490,.192],[.258,1.520,.092],[.300,1.560,-.080],[.280,1.560,-.084],[.238,1.520,.078],[.146,1.490,.170]],
+    [[.196,1.510,.166],[.258,1.548,.080],[.318,1.660,-.110],[.308,1.660,-.112],[.246,1.548,.072],[.192,1.510,.156]]],18));
+
+  // sash and hip knot from Kairo
+  add(body,sash,[
+    loftGeo([R(SEC.waist,.795,.250,.190),R(SEC.waist,.835,.274,.212,0,0,.012),R(SEC.waist,.880,.256,.196,0,0,.012)],26),
+    loftGeo([R(SEC.waist,.870,.254,.192,0,0,-.010),R(SEC.waist,.910,.272,.208,0,0,-.010),R(SEC.waist,.950,.256,.190)],26),
+    bandGeo([[-.150,.850,.180],[-.190,.70,.236],[-.180,.54,.252],[-.206,.36,.240]],[.030,.052,.060,.004],.016)]);
+  add(body,sashD,[
+    bandGeo([[-.130,.850,.186],[-.104,.71,.238],[-.120,.58,.250],[-.104,.44,.246]],[.028,.044,.050,.004],.014),
+    loftGeo([R(SEC.blade,.905,.018,.018,-.140,.198),R(SEC.blade,.862,.058,.048,-.145,.204),R(SEC.blade,.815,.016,.016,-.150,.200)],20)]);
+  add(body,gi,loftGeo([R(SEC.waist,.83,.234,.178),R(SEC.waist,.66,.240,.188),R(SEC.waist,.48,.230,.182),R(SEC.waist,.37,.150,.134),R(SEC.waist,.31,.040,.060)],34));
+  // coat tails: indigo outside, crimson inside, longer on Riala's side
+  const j=joint(body,0,.82,0);j.userData.swing=1;parts.cloth=[j];
+  [[-2.95,-1.55,.62,.30],[1.35,2.98,.90,.40]].forEach(v=>{
+    const a=animePanel(v[0],v[1],0,v[2],v[3],.280,.222),b=animePanel(v[0],v[1],-.004,v[2]*.985,v[3],.264,.206);
+    add(j,gi,a.g);add(j,crimD,b.g);add(j,silv,a.e);});
+
+  // ---------------- ARMS ----------------
+  const aL=joint(body,-.470,1.355,0),aR=joint(body,.488,1.355,0);
+  aL.add(kairoArm(K,{skin,slv:cream,vest:giD,gold},-1));aR.add(rialaArm(K,{skin,silv,plateD:crimD,glove:crimC},1));
+  parts.aL=aL;parts.aR=aR;
+  kairoPauldron(K,aL.children[0],0x6a2fa8,gold);
+  rialaPauldron(K,aR.children[0],1,{silv,silvD:toon(shadeHex(p.trim,.60),'metal'),plate:crim});
+
+  // ---------------- LEGS ----------------
+  const L={suit:gi,silv,plate:crim,suitD:dark};
+  const lL=rialaLeg(K,L,-1),lR=rialaLeg(K,L,1);
+  lL.position.set(-.155,.42,0);lR.position.set(.155,.42,0);body.add(lL);body.add(lR);parts.lL=lL;parts.lR=lR;
+
+  // ---------------- HEAD ----------------
+  const head=joint(body,0,1.60,0);parts.head=head;head.scale.setScalar(.95);
+  // Riala's jaw, Kairo's open eyes
+  animeFace(K,head,skin,hairLo,{
+    HR:[[-.076,.068,.052,.122],[-.040,.134,.112,.073],[.036,.176,.170,.025],[.125,.190,.194,.008],[.200,.194,.202,0],[.290,.190,.198,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]],
+    eye:q=>[q[0]*1.03,.155+(q[1]-.156)*.72+(q[0]-.09)*.05],
+    brow:q=>[.006+q[0]*1.0,.186+(q[1]-.20)*.98+(q[1]>.21?.009:0)+(q[0]-.09)*.04]});
+  add(head,silv,[loftGeo([R(SEC.head,.246,.199,.209,0,-.004,.012),R(SEC.head,.258,.207,.217,0,-.004,.012),R(SEC.head,.272,.204,.214,0,-.006,.012)],20)]);
+  add(head,gold,loftGeo([R(SEC.blade,.312,.004,.010,0,.206),R(SEC.blade,.270,.024,.020,0,.214),R(SEC.blade,.216,.002,.006,0,.210)],14));
+
+  // ---------------- HAIR ----------------
+  const hair=new THREE.Group();head.add(hair);parts.hair=hair;
+  const core=new THREE.Group();head.add(core);parts.hairCore=core;
+  add(core,hairLo,loftGeo([R(SEC.head,.130,.194,.200,0,-.026,.110),R(SEC.head,.205,.216,.226,0,-.022,.085),R(SEC.head,.310,.208,.218,0,-.020,.030),R(SEC.head,.390,.150,.160,0,-.02),R(SEC.head,.425,.050,.056,0,-.02)],34));
+  const lock=animeLock(K);
+  // the gust on Kairo's side, stacked high, thinning into the mane on Riala's
+  [ [[ .02,.370,.03],[-.34,1,-.46],.72,.118,.068,.22],
+    [[-.08,.355,.02],[-.86,1,-.44],.74,.120,.066,.22],
+    [[ .10,.350,.02],[ .16,1,-.66],.62,.106,.064,.22],
+    [[-.15,.300,-.02],[-1,.56,-.46],.66,.116,.060,.18],
+    [[ .155,.300,.00],[ .74,1,-.82],.58,.100,.060,.18],
+    [[-.185,.225,-.05],[-1,.06,-.66],.52,.102,.052,.12],
+    [[ .182,.235,-.03],[ 1,.36,-.94],.54,.102,.056,.14],
+    [[-.02,.330,-.12],[-.40,.62,-1],.78,.130,.070,.18],
+    [[ .11,.290,-.13],[ .40,.46,-1],.72,.122,.064,.16],
+    [[-.12,.260,-.14],[-.72,.22,-1],.68,.118,.062,.14]
+  ].forEach(v=>lock(hair,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
+  [ [[0,.200,-.18],[.04,-.16,-1],.66,.130,.064,-.16],[[ .10,.150,-.17],[ .30,-.60,-1],.64,.116,.058,-.16],[[-.10,.150,-.17],[-.30,-.55,-1],.56,.108,.056,-.14],
+    [[ .160,.130,-.10],[ .60,-.70,-.86],.46,.092,.050,-.12]
+  ].forEach(v=>lock(hair,hairLo,v[0],v[1],v[2],v[3],v[4],v[5]));
+  // a raked fringe from Kairo, sideburns from Riala
+  [ [[ .075,.342,.132],[-.66,-.52,.48],.235,.056,.028,-.16],[[-.030,.345,.138],[-.84,-.46,.42],.225,.052,.028,-.16],[[.125,.325,.120],[.60,-.68,.42],.185,.046,.026,-.16],
+    [[-.188,.27,.040],[-.04,-1,.10],.205,.044,.024,0],[[.188,.27,.040],[.04,-1,.10],.205,.044,.024,0]
   ].forEach(v=>lock(core,hairM,v[0],v[1],v[2],v[3],v[4],v[5]));
   return K.done();
 };
@@ -12323,9 +12443,11 @@ const WIN_POSES=[
   // both arms low and open, power still coming off the body
   {aLx:.12,aLz:-.52,eL:-.62,aRx:.12,aRz:.52,eR:-.62,bx:-.14,by:0,hx:-.12,lLx:-.08,lLz:-.20,lRx:.06,lRz:.20,kL:.18,kR:.18},
   // at attention: hands clasped behind the back, looking down at it all
-  {aLx:.58,aLy:1.95,aLz:-.16,eL:-1.05,aRx:.58,aRy:-1.95,aRz:.16,eR:-1.05,bx:-.05,by:.10,hx:.10,lLx:-.03,lLz:-.17,lRx:.03,lRz:.17,kL:.05,kR:.05}
+  {aLx:.58,aLy:1.95,aLz:-.16,eL:-1.05,aRx:.58,aRy:-1.95,aRz:.16,eR:-1.05,bx:-.05,by:.10,hx:.10,lLx:-.03,lLz:-.17,lRx:.03,lRz:.17,kL:.05,kR:.05},
+  // one fist over the heart they share, the other on the hip
+  {aLx:.90,aLy:.90,aLz:-1.0,eL:-1.52,aRx:-.62,aRy:-.98,aRz:.08,eR:-1.86,bx:-.09,by:-.10,hx:-.10,lLx:-.10,lLz:-.19,lRx:.08,lRz:.19,kL:.14,kR:.05}
 ];
-const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:2,oru:1,karialia:0,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
+const WIN_PICK={kairo:0,riala:1,vesk:4,torg:3,nyx:2,oru:1,karialia:5,mfusion:2,sythabsolute:3,syth:1,kaelum:1,drakkon:3,volta:3};
 function winPoseFor(id){if(WIN_PICK[id]!==undefined)return WIN_POSES[WIN_PICK[id]];
   let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return WIN_POSES[Math.abs(h)%WIN_POSES.length];}
 function animateResult(dt){
