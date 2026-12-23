@@ -282,6 +282,7 @@
   .btn.diffE{background:#7ae08a;border-color:#1e5a2a;box-shadow:0 5px 0 #1e5a2a}
   .btn.diffH{background:#ff7a4a;border-color:#6a1e0a;box-shadow:0 5px 0 #6a1e0a}
   .btn.diffI{background:#c24aff;border-color:#3a0a6a;box-shadow:0 5px 0 #3a0a6a;color:#fff}
+  #gfxTog .btn{white-space:nowrap;margin:3px 0}
   .shards{font-size:15px;font-weight:800;color:#7fe0ff;letter-spacing:2px;margin:10px}
   .keys{margin-top:22px;font-size:12px;color:#9aa4b8;line-height:1.9;text-align:center;letter-spacing:.4px}
   #grid{display:grid;grid-template-columns:repeat(5,120px);gap:12px;margin:18px}
@@ -682,7 +683,8 @@
   <div id="gfxRow" style="display:flex;gap:10px;margin:8px 0 6px"></div>
   <div id="gfxInfo" style="width:min(620px,92vw);font-size:12px;line-height:1.9;color:#9fb0c8;
     background:rgba(255,255,255,.05);border:2px solid #2a3242;border-radius:8px;padding:14px 18px;text-align:left"></div>
-  <div style="display:flex;gap:10px;margin:10px 0 2px;align-items:center">
+  <div id="gfxTog" style="display:flex;gap:10px;margin:10px 0 2px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:900px">
+    <button class="btn small" id="adaptBtn">KEEP IT SMOOTH: ON</button>
     <button class="btn small gray" id="fpsBtn">PERFORMANCE READOUT: OFF</button>
     <button class="btn small gray" id="postBtn">POST-PROCESSING: ON</button>
     <button class="btn small gray" id="impactBtn">IMPACT FRAMES: ON</button>
@@ -1114,11 +1116,15 @@ function toon(c,type,over){
     vertexShader:`
       varying vec3 vN; varying vec3 vV; varying vec3 vT; varying float vUp; varying float vDepth;
       void main(){
-        vN=normalize(normalMatrix*normal);
+        vec3 n0=normal;vec4 p0=vec4(position,1.0);
+        #ifdef USE_INSTANCING
+          n0=mat3(instanceMatrix)*n0;p0=instanceMatrix*p0;
+        #endif
+        vN=normalize(normalMatrix*n0);
         // strand direction for hair: a clump's local +Y runs along the strand
         vT=normalize(normalMatrix*vec3(0.0,1.0,0.0));
-        vUp=normalize(mat3(modelMatrix)*normal).y;
-        vec4 mv=modelViewMatrix*vec4(position,1.0);
+        vUp=normalize(mat3(modelMatrix)*n0).y;
+        vec4 mv=modelViewMatrix*p0;
         vV=normalize(-mv.xyz);
         vDepth=-mv.z;
         gl_Position=projectionMatrix*mv;
@@ -1385,7 +1391,7 @@ function inkFor(hex){
 function applyGfx(q){
   GFX.quality=q;
   const p=GFX.p;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,p.pixel));
+  ADAPT.i=0;ADAPT.k=1;ADAPT.was=ADAPT.n=ADAPT.sum=0;ADAPT.skip=30;ADAPT.done=false;renderer.setPixelRatio(gfxPixel());
   renderer.shadowMap.enabled=!!p.shadow;
   renderer.shadowMap.type=(p.soft&&!ANIME.on)?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;   // hard edges in the anime look
   sun.castShadow=!!p.shadow;
@@ -1419,7 +1425,7 @@ function openGfx(){
   const p=GFX.p;
   $('gfxInfo').innerHTML=
     '<div style="color:#dfe7f2;margin-bottom:8px">'+DESC[GFX.quality]+'</div>'+
-    'Resolution scale &nbsp;· '+p.pixel.toFixed(2)+'×<br>'+
+    'Resolution scale &nbsp;· '+gfxPixel().toFixed(2)+'×'+(ADAPT.on&&ADAPT.k<1?' (lowered to stay smooth)':'')+'<br>'+
     'Shadow map &nbsp;&nbsp;&nbsp;&nbsp;· '+(p.shadow?p.shadowMap+' '+(p.soft?'(soft)':'(hard)'):'off')+'<br>'+
     'Particle ceiling · '+PARTICLE_CAP[GFX.quality]+'<br>'+
     'Aura density &nbsp;&nbsp;&nbsp;· '+Math.round(p.aura*100)+'%<br>'+
@@ -1534,6 +1540,119 @@ const skyUni={uCl:{value:0},uClA:{value:new THREE.Color(0xffffff)},uClB:{value:n
   const sky=new THREE.Mesh(g,m);sky.renderOrder=5;m.depthWrite=false;sky.onBeforeRender=()=>{skyUni.uLod.value=GFX.quality==='low'?0:1;skyUni.uTm.value=performance.now()/1000%4000;};scene.add(sky);
 }
 // ============ STAGES ============
+/* ===================================================================
+   GANGS
+   A map's small repeated things (the bouncing crowd, snow, petals, dust)
+   were each their own draw: 380 for the coliseum's crowd, 230 for a
+   snowfall. Everything that shares a shape and a colour is now drawn in
+   one go. The original objects stay on as plain position holders, so the
+   code that moves them has not changed. Nothing looks different.
+   =================================================================== */
+let gangs=[];
+function gangUp(){
+  gangs=[];const M=new Map(),still=new Set(crowd.map(c=>c.crest).filter(Boolean));
+  arenaMeshes.forEach(m=>{const t=m.material;
+    if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.matrixAutoUpdate||m.castShadow||m.receiveShadow||still.has(m)||Array.isArray(t))return;
+    const cel=t.userData.isCel;if(!cel&&!m.userData.snow)return;
+    const k=m.geometry.uuid+(cel?t.userData.celType+t.uniforms.uBase.value.getHex():'b'+t.color.getHex()+'/'+t.opacity)+'/'+t.side;
+    if(!M.has(k))M.set(k,[]);M.get(k).push(m);});
+  const gone=new Set(),dead=new Set();
+  M.forEach(L=>{
+    if(L.length<4)return;
+    const g=new THREE.InstancedMesh(L[0].geometry,L[0].material,L.length);g.frustumCulled=false;g.matrixAutoUpdate=false;
+    const live=L.some(m=>m.userData.snow)||L.some(m=>crowd.some(c=>c.body===m||c.head===m));
+    L.forEach((m,i)=>{m.updateMatrix();g.setMatrixAt(i,m.matrix);gone.add(m);scene.remove(m);if(i&&m.material!==L[0].material)dead.add(m.material);});
+    if(live)g.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    gangs.push({g,L,live});
+  });
+  if(!gangs.length)return;
+  arenaMeshes=arenaMeshes.filter(m=>!gone.has(m));
+  arenaCelMats=arenaCelMats.filter(m=>!dead.has(m));
+  dead.forEach(m=>{const k=CEL_MATS.indexOf(m);if(k>=0)CEL_MATS.splice(k,1);m.dispose();});
+  gangs.forEach(G=>A(G.g));
+}
+// only their place changes from frame to frame, never their size or turn
+function gangTick(){
+  for(const G of gangs){
+    if(!G.live||!G.g.visible)continue;
+    const a=G.g.instanceMatrix.array;
+    for(let i=0,L=G.L;i<L.length;i++){const p=L[i].position,o=i*16;a[o+12]=p.x;a[o+13]=p.y;a[o+14]=p.z;}
+    G.g.instanceMatrix.needsUpdate=true;
+  }
+}
+/* ===================================================================
+   WARM-UP
+   The first fight used to stop dead while the graphics card built every
+   shader it needed. That work now happens quietly behind the menu, a piece
+   at a time, and the shaders are kept instead of being thrown away between
+   matches. If someone presses PLAY before it is finished, the fight simply
+   builds what is left, as it always did.
+   =================================================================== */
+const WARM={q:null,busy:false,kept:new Set(),t:0,i:0};
+function warmKeep(){
+  scene.traverse(o=>{(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+    const p=m&&renderer.properties.get(m).currentProgram;
+    if(p&&!WARM.kept.has(p.cacheKey)){WARM.kept.add(p.cacheKey);m.dispose=()=>{};}});});
+}
+const warmIdle=()=>mode==='menu'&&!P1&&!P2&&!document.hidden&&!CINE.on;
+function* warmSteps(){
+  const K=Object.keys(KSHAPE);for(let i=0;i<K.length;i++){kGet(K[i]);if(i%6===5)yield;}
+  yield;uBuild();yield;
+  // two fighters who are never seen: built, used to ask for every shader, and gone before the next frame
+  try{
+    P1=new Fighter(byId('kairo'),-8,0,false,1);P2=new Fighter(byId('grib'),8,0,true,1);P1.foe=P2;P2.foe=P1;
+    kWarm=false;kWarmUp();
+    spawnRing(P1.pos,0xffffff,{from:.01,grow:.01,life:.1});spawnGhost(P1,{opacity:.01});spawnImpactFlash(kChest(P1),0xffffff);
+    // the odd ones out: lamps, an ultimate's rings, the coliseum's inner wall, and one of each gang
+    const B=o=>new THREE.MeshBasicMaterial(o),wall=toon(0x808080);wall.side=THREE.BackSide;
+    [B({fog:false}),B({}),uBasic(0xffffff,.5),wall].forEach(m=>P1.model.group.add(new THREE.Mesh(kGet('bolt'),m)));
+    [toon(0x808080),B({transparent:true}),B({transparent:true,side:THREE.DoubleSide,fog:false})].forEach(m=>P1.model.group.add(new THREE.InstancedMesh(kGet('bolt'),m,1)));
+    scene.updateMatrixWorld();renderer.compile(scene,camera);warmKeep();
+  }catch(e){console.warn('[warm]',e);}
+  finally{while(kRuns.length)kDrop(kRuns.pop());endMatchCleanup();}
+  yield;
+  // then collect each finished shader, one at a time
+  for(let n=0;n<40;n++)yield;
+  for(const p of renderer.info.programs.slice()){let n=0;while(!p.isReady()&&n++<600)yield;p.getUniforms();p.getAttributes();yield;}
+}
+function warmTick(){
+  if(WARM.q===GFX.quality||!warmIdle()){WARM.t=0;return;}
+  if(++WARM.t<30)return;                               // let the menu draw itself first
+  if(!WARM.run||WARM.rq!==GFX.quality){WARM.run=warmSteps();WARM.rq=GFX.quality;}
+  let r;try{r=WARM.run.next();}catch(e){WARM.q=GFX.quality;WARM.run=null;return;}
+  if(r.done){WARM.q=WARM.rq;WARM.run=null;}
+}
+/* ===================================================================
+   KEEPING UP
+   If a computer cannot hold a smooth frame rate in a fight, the picture is
+   drawn with slightly fewer pixels until it can: a step at a time, and never
+   below 60%. If a step makes no difference it is undone. Choosing a quality
+   setting starts it afresh.
+   =================================================================== */
+const ADAPT={on:true,k:1,n:0,sum:0,skip:0,last:0,steps:[1,.85,.72,.6],i:0};
+function adaptSet(i){
+  i=Math.max(0,Math.min(ADAPT.steps.length-1,i));if(i===ADAPT.i)return;
+  ADAPT.i=i;ADAPT.k=ADAPT.steps[i];renderer.setPixelRatio(gfxPixel());ADAPT.n=ADAPT.sum=0;ADAPT.skip=30;
+}
+function gfxPixel(){return Math.max(.5,Math.min(devicePixelRatio,GFX.p.pixel)*(ADAPT.on?ADAPT.k:1));}
+function adaptTick(){
+  const now=performance.now(),d=now-ADAPT.last;ADAPT.last=now;
+  if(!ADAPT.on||mode!=='fight'||paused||over||document.hidden||CINE.on){ADAPT.n=ADAPT.sum=0;ADAPT.skip=30;return;}
+  if(ADAPT.skip>0){ADAPT.skip--;return;}
+  if(d>250)return;                                     // a hiccup, not a trend
+  ADAPT.n++;ADAPT.sum+=d;
+  if(ADAPT.sum<2000)return;
+  const avg=ADAPT.sum/ADAPT.n;ADAPT.n=ADAPT.sum=0;
+  // fewer pixels did not help: something else is the limit, so give the sharp picture back and leave it
+  if(ADAPT.was&&avg>ADAPT.was*.93){ADAPT.was=0;ADAPT.done=true;adaptSet(ADAPT.i-1);return;}
+  ADAPT.was=0;
+  if(avg>22&&!ADAPT.done&&ADAPT.i<ADAPT.steps.length-1){ADAPT.was=avg;adaptSet(ADAPT.i+1);}   // under 45 frames a second for two seconds
+}
+function adaptSync(){const b=$('adaptBtn');if(b){b.textContent='KEEP IT SMOOTH: '+(ADAPT.on?'ON':'OFF');b.classList.toggle('gray',!ADAPT.on);}}
+/* Shadows are redrawn every second frame, except at Ultra. */
+let shadowBeat=0;
+function shadowTick(){const S=sun.shadow;S.autoUpdate=GFX.quality==='ultra';if(!S.autoUpdate&&(++shadowBeat&1||!S.map||UC.on||camCutNext))S.needsUpdate=true;}
+function quietLight(c,i,d){const l=new THREE.PointLight(c,i,d);l.layers.disableAll();return l;}
 let arenaMeshes=[];
 let snowflakes=[];
 let crowd=[];
@@ -1543,7 +1662,7 @@ let arenaCelMats=[];
    by a whole terrain's worth each time and the per-frame lighting pass walked
    thousands of dead materials. Hand them back with the geometry. */
 function clearArena(){
-  arenaMeshes.forEach(m=>{scene.remove(m);m.children.forEach(c=>{if(c.userData.paint)c.material.dispose();});});arenaMeshes=[];snowflakes=[];crowd=[];
+  arenaMeshes.forEach(m=>{scene.remove(m);m.children.forEach(c=>{if(c.userData.paint)c.material.dispose();});});arenaMeshes.forEach(m=>{if(m.isInstancedMesh)m.dispose();});arenaMeshes=[];snowflakes=[];crowd=[];gangs=[];
   for(let i=0;i<arenaCelMats.length;i++){
     const m=arenaCelMats[i];
     const k=CEL_MATS.indexOf(m);
@@ -1867,11 +1986,12 @@ const STAGES=[
    dress('coliseum',SCENE.coliseum);
    const barrier=A(new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R+15,ARENA_R+15,7.6,80,1,true),toon(0xb8483a)));
    barrier.material.side=THREE.BackSide;barrier.geometry=barrier.geometry.clone();barrier.geometry.attributes.normal.array.forEach((v,i,a)=>{a[i]=-v;});barrier.position.y=3.8;
+   const barG=new THREE.CylinderGeometry(.13,.13,7,4);
    for(let i=0;i<4;i++){
      const a=(i/4)*Math.PI*2+0.78;
      const tunnel=A(new THREE.Mesh(new THREE.BoxGeometry(9.4,7,4),toon(0x2a2018)));
      tunnel.position.set(Math.cos(a)*(ARENA_R+15.4),3.5,Math.sin(a)*(ARENA_R+15.4));tunnel.lookAt(0,3.5,0);
-     for(let k=-3;k<4;k++){const bar=A(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,7,4),toon(0x8a7a6a)));bar.position.set(Math.cos(a)*(ARENA_R+13.2)-Math.sin(a)*k*1.2,3.5,Math.sin(a)*(ARENA_R+13.2)+Math.cos(a)*k*1.2);}
+     for(let k=-3;k<4;k++){const bar=A(new THREE.Mesh(barG,toon(0x8a7a6a)));bar.position.set(Math.cos(a)*(ARENA_R+13.2)-Math.sin(a)*k*1.2,3.5,Math.sin(a)*(ARENA_R+13.2)+Math.cos(a)*k*1.2);}
    }
    // ---- THE CROWD ----
    // hundreds of spectators, each a small two-tone figure, ringing the bowl
@@ -2426,7 +2546,7 @@ function buildStage(i,t){
   clearScythes();clearUltProps();   // nothing may survive a map change
   clearArena();currentStage=i;
   const prev=CEL_COLLECT;CEL_COLLECT=arenaCelMats=[];
-  try{STAGES[i].build();}finally{CEL_COLLECT=prev;}
+  try{STAGES[i].build();gangUp();}finally{CEL_COLLECT=prev;}
   // the stage takes the full aerial perspective; fighters keep their default
   arenaCelMats.forEach(m=>{if(m.uniforms&&m.uniforms.uHazeAmt)m.uniforms.uHazeAmt.value=m.userData.haze||1.0;});
   STAGE_SKY={c:[skyUni.uTop,skyUni.uMid,skyUni.uLow,skyUni.uClA,skyUni.uClB].map(u=>u.value.clone()),bg:scene.background&&scene.background.clone(),fog:scene.fog&&[scene.fog.color.clone(),scene.fog.near,scene.fog.far],sun:skyUni.uSunR.value,star:skyUni.uStar.value};
@@ -3626,7 +3746,7 @@ function attachExternalModel(fighter,gltf,def){
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.16,
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
   aura.position.y=1.6;aura.visible=false;holder.add(aura);parts.aura=aura;
-  const auraLight=new THREE.PointLight(0xffffff,0,14);auraLight.position.y=1.8;
+  const auraLight=quietLight(0xffffff,0,14);auraLight.position.y=1.8;
   holder.add(auraLight);parts.auraLight=auraLight;
   // swap it in for the placeholder
   const old=fighter.model.group;
@@ -4441,7 +4561,7 @@ function finishFighterModel(def,p,g,body,parts,collected,prevCollect){
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
   g.add(body);
   aura.position.y=1.6;aura.visible=false;g.add(aura);parts.aura=aura;
-  const auraLight=new THREE.PointLight(0xffffff,0,14);auraLight.position.y=1.8;
+  const auraLight=quietLight(0xffffff,0,14);auraLight.position.y=1.8;
   g.add(auraLight);parts.auraLight=auraLight;
 
   // Outline: one shared material offsetting along the view-space normal, so the
@@ -8078,7 +8198,7 @@ function makeBeamMesh(f,scale){
   churn.rotation.x=Math.PI/2;churn.position.z=-len*0.5;grp.add(churn);
   /* ENVIRONMENTAL ILLUMINATION — the beam is the brightest thing on the
      field, so it has to light the ground and the fighters it passes. */
-  const bl=new THREE.PointLight(col,0,26*scale);
+  const bl=quietLight(col,0,26*scale);
   bl.position.z=-len*0.25;grp.add(bl);
   grp.userData.beamParts={shaft,core,head,halo,churn,light:bl,rad,len,col};
   kBeamDress(f,grp,rad,len);
@@ -15582,6 +15702,7 @@ $('resetPosBtn').onclick=()=>{sfx('ui');trainReset();togglePause();};
 $('trainHudBtn').onclick=()=>{sfx('ui');TRAIN.hud=!TRAIN.hud;trainSyncPause();buildTrainHud();};
 $('movesBtn').onclick=()=>{sfx('ui');openMoveList();};
 $('movesBack').onclick=()=>{sfx('ui');$('movesScreen').style.display='none';$('pause').style.display='flex';};
+$('adaptBtn').onclick=()=>{sfx('ui');ADAPT.on=!ADAPT.on;try{localStorage.setItem('ss_adapt',ADAPT.on?'1':'0');}catch(e){}applyGfx(GFX.quality);adaptSync();openGfx();};
 $('postBtn').onclick=()=>{sfx('ui');POSTFX.userOff=!POSTFX.userOff;applyGfx(GFX.quality);
   try{localStorage.setItem('ss_post',POSTFX.userOff?'0':'1');}catch(e){}postSync();};
 ['master','music','sfx'].forEach(k=>{$('vol_'+k).onclick=()=>{volCycle(k);sfx('ui');};});
@@ -18304,7 +18425,7 @@ function loopBody(){
     checkEnd();
   }
   if(over&&!paused&&(mode==='fight'||mode==='result')&&P1&&P2)animateResult(CINE.rawDt);
-  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);if(mode==='fight'){coachTick(dt);updateCamera(dt);}if(!UC.on&&camera.position.y<.5)camera.position.y=.5;}
+  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);gangTick();if(mode==='fight'){coachTick(dt);updateCamera(dt);}if(!UC.on&&camera.position.y<.5)camera.position.y=.5;}
   if(P1&&P2){
     [[P1,'hp1','hpb1','hpd1','hpa1'],[P2,'hp2','hpb2','hpd2','hpa2']].forEach(([f,fid,bid,did,aid])=>{
       // stacked bars: each drains in turn, revealing the one beneath
@@ -18358,8 +18479,11 @@ function loopBody(){
     }
   }
   updateContactShadows();
+  shadowTick();adaptTick();
   drawScene();
+  warmTick();
 }
+try{if(localStorage.getItem('ss_adapt')==='0')ADAPT.on=false;adaptSync();}catch(e){}
 try{const q=localStorage.getItem('ss_gfx');if(q&&GFX.presets[q])applyGfx(q);}catch(e){}
 loadBinds();              // restore the player's key layout before anything reads a key
 setTimeout(()=>{try{menuRefresh();}catch(e){}},0);
