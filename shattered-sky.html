@@ -4658,9 +4658,34 @@ function animeFace(K,head,skin,browM,o){
   const shout=new THREE.Group();head.add(shout);shout.visible=false;
   add(shout,mouthC,decal([[-.044,.052],[0,.058],[.044,.052],[.030,.014],[0,.004],[-.030,.014]],.005),FL);
   add(shout,white,decal([[-.040,.052],[0,.057],[.040,.052],[.032,.042],[-.032,.042]],.007),FL);
-  parts.eyeM=iris;parts.face={open,shut,calm,shout};
+  parts.eyeM=iris;parts.face={open,shut,calm,shout,brow};
+  if(o&&o.stern)sternFace(K,head,browM,{decal,ink,white,iris,glint,FL,k:o.stern});
   return {decal,faceZ};
 }
+/* A second, serious set of features on the same head, worn in the forms that
+   ask for it (F.stern): the lid comes down level across the iris, the brow drops
+   and draws in to a crease, and the mouth is set. setStern() swaps the two. */
+function sternFace(K,head,browM,D){
+  const {add,parts}=K,{decal,ink,white,iris,glint,FL}=D,G=new THREE.Group(),mouth=new THREE.Group(),brow=new THREE.Group();
+  head.add(G);head.add(mouth);head.add(brow);G.visible=mouth.visible=brow.visible=false;
+  const both=(P,l)=>[-1,1].map(s=>decal(P.map(q=>[q[0]*D.k*s,q[1]]),l));
+  add(G,white,both([[.038,.140],[.142,.170],[.134,.150],[.108,.134],[.066,.129]],.004),FL);
+  add(G,iris,both([[.066,.147],[.112,.161],[.112,.146],[.100,.133],[.076,.131],[.065,.139]],.006),FL);
+  add(G,ink,[...both([[.080,.151],[.099,.157],[.100,.146],[.092,.138],[.081,.139]],.008),
+    ...both([[.024,.134],[.062,.156],[.112,.173],[.160,.194],[.146,.168],[.108,.155],[.066,.142]],.010),
+    ...both([[.066,.130],[.110,.134],[.122,.142],[.112,.128],[.074,.124]],.007),
+    // the fold under the eye
+    ...both([[.050,.108],[.088,.104],[.050,.103]],.005)],FL);
+  add(G,glint,both([[.080,.152],[.088,.154],[.086,.146],[.079,.146]],.011),FL);
+  // the crease between the brows, and an inked edge beneath them so white brows still read
+  add(brow,ink,[...both([[.008,.196],[.013,.170],[.017,.194]],.006),...both([[.012,.166],[.100,.196],[.176,.226],[.100,.186]],.0115)],FL);
+  add(brow,browM,both([[.012,.168],[.020,.196],[.094,.222],[.178,.238],[.176,.226],[.100,.194]],.012),FL).userData.noInk=true;
+  add(mouth,ink,decal([[-.054,.024],[-.020,.036],[.020,.036],[.054,.024],[.020,.029],[-.020,.029]],.004),FL);
+  add(mouth,ink,decal([[-.018,.012],[.018,.012],[0,.008]],.004),FL);
+  parts.face.stern={eyes:G,mouth,brow};
+}
+function setStern(P,on){const X=P.face,S=X&&X.stern;if(!S)return;
+  X.sternOn=!!on;S.brow.visible=S.mouth.visible=S.eyes.visible=!!on;X.brow.visible=X.open.visible=X.calm.visible=!on;X.shut.visible=X.shout.visible=false;}
 function animeLock(K){
   const {add}=K;
   return function lock(par,mat,root,dir,len,w,t,curl,roll){
@@ -4850,7 +4875,7 @@ ANIME_BODY.kairo=function(def){
   animeFace(K,head,skin,hairLo,{
     HR:[[-.066,.062,.050,.122],[-.032,.128,.110,.072],[.040,.174,.168,.026],[.125,.190,.194,.008],[.200,.196,.202,0],[.290,.190,.198,-.006],[.360,.142,.152,-.012],[.395,.060,.070,-.014]],
     eye:q=>[q[0]*1.03,.156+(q[1]-.156)*.74],
-    brow:q=>[q[0]*1.03,.190+(q[1]-.202)*1.02+(q[1]>.21?.008:0)]});
+    brow:q=>[q[0]*1.03,.190+(q[1]-.202)*1.02+(q[1]>.21?.008:0)],stern:1.03});
 
   // ---------------- HAIR ----------------
   const hair=new THREE.Group();head.add(hair);parts.hair=hair;
@@ -7455,6 +7480,7 @@ function applyForm(f,idx){
   f.model.parts.eyeM.color.set(F.eyes);
   f.model.parts.hair.scale.set(F.scale,F.scale*(F.scale>1.4?1.5:1),F.scale);
   rootHair(f.model.parts.hair);
+  setStern(f.model.parts,F.divine4||F.divine5);
   applyBuild(f,F);
   if(idx!==0&&idx!==1)return;          // a portrait model, not a fighter on the HUD
   const el=idx===0?$('form1'):$('form2');
@@ -15110,6 +15136,8 @@ function animateFace(f,dt){
   const hurt=f.stun>0&&!f.guard, ko=f.hp<=0;
   const yell=!ko&&(hurt||f.charging||f.beamCharge>0||(f.beam&&f.beam.owner===f)||f._yell>0||(f.strike&&f.strike.heavy));
   const closed=ko||f._blink<0||(hurt&&f._hurtT!==undefined&&f._hurtT<0.16);
+  // a serious face stays serious: it blinks, and it does not shout
+  if(X.sternOn){X.stern.eyes.visible=!closed;X.shut.visible=closed;X.stern.mouth.visible=true;return;}
   X.open.visible=!closed;X.shut.visible=closed;
   X.shout.visible=!!yell;X.calm.visible=!yell;
 }
