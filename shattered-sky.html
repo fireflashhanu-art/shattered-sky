@@ -31,7 +31,11 @@
   #combo{position:absolute;left:4%;top:170px;font-size:44px;font-weight:900;color:#ffd54a;text-shadow:3px 3px 0 #b3541e,0 0 18px #ff8c00;transform:rotate(-6deg);opacity:0;transition:opacity .2s}
   #msg{position:absolute;top:32%;width:100%;text-align:center;font-size:clamp(24px,3.8vw,56px);font-weight:900;letter-spacing:.115em;color:#fff;text-shadow:0 0 24px #ffae00,4px 4px 0 #7a2d00;opacity:0;transition:opacity .3s}
   #struggle{position:absolute;top:56%;width:100%;text-align:center;font-size:30px;font-weight:900;color:#7ff;text-shadow:0 0 16px #08f;display:none}
-  #controls{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#cfd6e4;background:rgba(10,14,22,.55);padding:5px 12px;border-radius:6px;letter-spacing:.2px;white-space:nowrap;font-size:min(11px,.82vw)}
+  #controls{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:clamp(5px,.85vw,14px);padding:6px 12px;background:rgba(8,10,18,.66);white-space:nowrap;border-bottom:2px solid rgba(255,176,32,.5)}
+  #controls .kc{display:inline-flex;align-items:center;gap:2px;font-size:clamp(8px,.78vw,12px);font-weight:800;color:#e8eef8;letter-spacing:.03em}
+  #controls .kc b{padding:1px .42em;background:#e8eef8;color:#0a0d18;border-radius:3px;border-bottom:2px solid #8a94a8;font-weight:900}
+  #controls .kc i{font-style:normal;margin-left:3px}
+  #controls .kc.hot b{background:#ffb020;border-color:#a85a00}#controls .kc.hot i{color:#ffd54a}#controls .kc.hot{animation:csPulse1 .9s ease-in-out infinite}
   #vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
   #ladder{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:19vw;text-align:center;line-height:1.3;font-size:clamp(10px,1vw,14px);font-weight:800;letter-spacing:.14em;color:#ffd54a;text-shadow:0 2px 0 #000}
   #tagbar{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
@@ -192,10 +196,11 @@
   .lbar.on{height:7vh}
   .cbar{position:fixed;left:0;right:0;height:0;background:#000;z-index:9;pointer-events:none;transition:height .35s ease}
   .cbar.on{height:11vh}
-  #cineTitle{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:12;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+  #cineTitle{position:fixed;left:0;right:0;top:19%;text-align:center;z-index:12;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
   #cineTitle.on{opacity:1;transform:none}
   #cineTitle .cs{font-size:18px;font-weight:800;letter-spacing:6px;color:#7fe0ff;text-shadow:0 2px 0 #000}
-  #cineTitle .ct{font-size:44px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 20px rgba(255,176,32,.6),0 3px 0 #000;margin-top:6px}
+  #cineTitle .cn{font-size:clamp(14px,1.5vw,22px);font-weight:900;font-style:italic;letter-spacing:.35em;text-transform:uppercase;color:#ffb020;text-shadow:0 2px 0 #000;margin-top:12px}
+  #cineTitle .ct{font-style:italic;text-transform:uppercase;font-size:clamp(30px,4.6vw,68px);font-weight:900;letter-spacing:.03em;color:#fff;text-shadow:0 0 20px rgba(255,176,32,.6),0 3px 0 #000;margin-top:6px}
   #cineTf{position:fixed;left:0;right:0;top:15vh;text-align:center;z-index:12;pointer-events:none;font-size:40px;font-weight:900;letter-spacing:6px;opacity:0}
   #cineTf.on{animation:cineTfIn 1.75s ease forwards}
   @keyframes cineTfIn{0%{opacity:0;transform:translateX(-60px) skewX(-12deg)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(40px)}}
@@ -231,7 +236,43 @@
   .overlay::-webkit-scrollbar-thumb{background:#ffb020;border:2px solid #12161f;border-radius:6px}
   .overlay::-webkit-scrollbar-thumb:hover{background:#ffc75a}
   /* a hint that there is more below, fading out once you reach the end */
-  #menu{scroll-behavior:smooth}
+  #menu.overlay{scroll-behavior:smooth;overflow-x:hidden;background:linear-gradient(180deg,rgba(9,10,24,.80),rgba(9,8,18,.55) 45%,rgba(9,8,18,.86))}
+  #mnMain{position:relative;z-index:2;width:min(600px,94vw);text-align:center}
+  #mnMain .title{font-size:clamp(34px,8.6vh,76px);white-space:nowrap;letter-spacing:.09em;margin-right:-.09em}
+  #menu .btn.hero{display:block;width:100%;margin:0 auto;padding:clamp(9px,1.9vh,17px) 20px;transform:skewX(-8deg);background:linear-gradient(90deg,#ffb020,#ff7a1a);border-width:4px}
+  #menu .btn.hero:hover{filter:brightness(1.12)}
+  #menu .btn.hero b{display:block;font-size:clamp(26px,5.2vh,46px);font-style:italic;letter-spacing:.14em;line-height:1.05;color:#1a0c00;transform:skewX(8deg)}
+  #menu .btn.hero i{display:block;font-style:normal;font-size:clamp(11px,1.8vh,15px);letter-spacing:.18em;margin-top:4px;transform:skewX(8deg)}
+  #menu .btn.hero.fresh{animation:csPulse1 1.3s ease-in-out infinite}
+  #menuNote{min-height:18px;margin:12px 0 6px;font-size:clamp(12px,1.9vh,15px);font-weight:700;color:#e8eef8;letter-spacing:.5px;text-shadow:0 2px 0 #000}
+  .mnGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,11px)}
+  .mnGrid .btn{min-width:0;margin:0;padding-left:10px;padding-right:10px}
+  .mnRow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:clamp(10px,2vh,18px)}
+  .mnRow .btn{min-width:0;margin:0;font-size:clamp(11px,1.6vh,13px);padding:7px 14px;letter-spacing:1px;border-width:2px;box-shadow:0 3px 0 #3a4050}
+  .mnFoot{margin-top:clamp(6px,1.6vh,14px)}.mnFoot .shards{display:inline-block;margin:0 12px;font-size:13px}
+  .mnArt{position:fixed;bottom:-7vh;height:min(96vh,66vw);z-index:1;pointer-events:none;opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 0 22px rgba(90,168,255,.55))}
+  #mnL{left:max(-5vw,calc(50vw - 300px - 60vh));transform:translateX(-60px)}
+  #mnR{right:max(-5vw,calc(50vw - 300px - 60vh));transform:translateX(60px) scaleX(-1);filter:drop-shadow(0 0 22px rgba(255,74,90,.55))}
+  #mnL.on{opacity:1;transform:none}#mnR.on{opacity:1;transform:scaleX(-1)}
+  #mnR.shadow{filter:brightness(0) drop-shadow(0 0 3px #ff4a5a) drop-shadow(0 0 18px #ff4a5a)}
+  @media (max-width:979px){.mnArt{display:none}}
+  /* the coach in Chapter 1 */
+  #coach{--c:#b48aff;position:absolute;left:18px;bottom:62px;width:min(440px,46vw);min-height:84px;display:none;align-items:center;gap:14px;padding:10px 20px 10px 14px;background:linear-gradient(90deg,rgba(8,10,20,.94),rgba(8,10,20,.80));border-left:6px solid var(--c);transform:skewX(-6deg);z-index:6;pointer-events:none}
+  #coach.on{display:flex}#coach.in{animation:coIn .22s cubic-bezier(.2,.9,.3,1)}
+  @keyframes coIn{from{transform:skewX(-6deg) translateX(-50px);opacity:0}}
+  #coach>*{transform:skewX(6deg)}
+  #coArt{width:76px;height:76px;object-fit:cover;object-position:50% 12%;flex:none;filter:drop-shadow(0 0 8px var(--c))}
+  #coWho{font-weight:900;font-size:12px;letter-spacing:3px;color:var(--c)}
+  #coSay{font-weight:700;font-size:clamp(14px,1.25vw,17px);line-height:1.3;color:#fff;margin:2px 0 5px}
+  #coKey{font-weight:800;font-size:14px;color:#ffd54a;letter-spacing:.5px}
+  #coKey b{display:inline-block;min-width:16px;text-align:center;padding:2px 8px;margin:0 3px 0 0;background:#ffb020;color:#05060b;border-radius:3px;font-weight:900}
+  #coach .tick{display:none;position:absolute;right:14px;top:6px;font-weight:900;font-style:italic;font-size:22px;color:#5ee0a0;text-shadow:2px 2px 0 #000}
+  #coach.ok .tick{display:block}#coach.ok #coKey{opacity:.35}
+  #coach.big{animation:csPulse1 1s ease-in-out infinite}#coach.big #coKey{font-size:22px}
+  #cineTint{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:#4a70e8;mix-blend-mode:multiply}
+  #cineTint.on{opacity:.82}
+  #resArt{display:flex;gap:14px;justify-content:center}#resArt .rj{--c:#ffb020;position:relative;width:132px;height:150px;overflow:hidden;transform:skewX(-8deg);border:3px solid #fff;background:linear-gradient(160deg,var(--c),#0b0f1e 80%);box-shadow:0 0 22px var(--c);margin:8px 0 14px}
+  #resArt img{position:absolute;left:50%;top:0;height:150px;transform:translateX(-50%) skewX(8deg)}#resArt b{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-style:italic;font-size:16px;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}
   h1.title{font-size:clamp(34px,7vh,64px);margin:0;font-weight:900;letter-spacing:10px;color:#ffb020;text-shadow:0 0 30px #ff6a00,5px 5px 0 #6a2a00;transform:skewX(-6deg)}
   .sub{font-weight:600;letter-spacing:4px;color:#cfd6e4;margin:6px 0 clamp(10px,2.4vh,26px);font-size:14px}
   .btn{font-size:clamp(15px,2.1vh,19px);font-weight:900;padding:clamp(7px,1.3vh,11px) 38px;background:#ffb020;border:3px solid #7a3c00;color:#3a1c00;cursor:pointer;box-shadow:0 5px 0 #7a3c00;letter-spacing:2px;margin:clamp(4px,0.8vh,7px);min-width:280px}
@@ -403,7 +444,7 @@
   .shopItem .desc{font-size:11px;color:#9aa4b8;letter-spacing:.4px}
   #dialogBox{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);width:70%;background:rgba(8,10,20,.92);border:3px solid #ffb020;padding:16px 22px;z-index:11;display:none;pointer-events:auto}
   #dialogWho{font-weight:900;letter-spacing:2px;color:#ffd54a;margin-bottom:6px}
-  #dialogText{font-size:16px;line-height:1.5;color:#eef}
+  #dialogText{font-size:clamp(16px,1.55vw,22px);line-height:1.5;color:#eef}
   #dialogHint{font-size:11px;color:#8892a8;text-align:right;margin-top:6px}
   #sagaBanner{font-size:15px;font-weight:800;letter-spacing:3px;color:#7fe0ff;margin-bottom:4px}
 </style>
@@ -477,6 +518,7 @@
   <div id="fzmeter2" class="fzmeter" style="right:2%;left:auto"></div>
   <div id="lbT" class="lbar" style="top:0"></div>
   <div id="lbB" class="lbar" style="bottom:0"></div>
+  <div id="coach"><img id="coArt" alt=""><div><div id="coWho"></div><div id="coSay"></div><div id="coKey"></div></div><span class="tick">✓</span></div>
   <div id="superflash"></div>
   <div id="ultCard"></div>
 </div>
@@ -486,29 +528,30 @@
     font-size:11px;letter-spacing:3px;color:#ffb020;background:rgba(8,10,16,.82);
     padding:5px 14px;border-radius:12px;pointer-events:none;display:none;z-index:12">
     SCROLL FOR MORE ▾</div>
+  <img class="mnArt" id="mnL" alt=""><img class="mnArt" id="mnR" alt="">
+  <div id="mnMain">
   <h1 class="title">SHATTERED SKY</h1>
-  <div class="sub">ARENA FIGHTER · PHASE 4 BUILD</div>
-  <div class="shards" id="menuShards">SKY SHARDS: 0</div>
-  <div class="shards" id="menuForms" style="color:#ffd54a"></div>
-  <button class="btn" id="tutBtn" data-mode="tutorial">TUTORIAL — LEARN TO FIGHT</button>
-  <button class="btn" data-mode="story" id="storyBtn">STORY — THE HOLLOW WAR</button>
-  <button class="btn" data-mode="arcade">ARCADE LADDER</button>
-  <button class="btn" data-mode="versus">VERSUS (VS AI)</button>
-  <!-- TEAM BATTLE and FIGHTER ARCADE removed: the two 3v3 modes were the
-       least-played half of the menu and the space is better spent on the
-       single-fighter game, which is where every new form, finisher and
-       ultimate has gone. Their engine code is left in place rather than torn
-       out — the tag and assist systems are wired into fusion, and ripping
-       them out would put a hole in the finale. `fightMode` can no longer
-       become 'team' or 'fighterz', so those paths simply never run. -->
-  <button class="btn" data-mode="practice">TRAINING</button>
-  <button class="btn" data-mode="trials">COMBO TRIALS</button>
-  <button class="btn" data-mode="shop">SHOP</button>
-  <button class="btn gray" id="cheatsBtn">CHEATS</button>
-  <button class="btn gray" id="codexBtn">CHARACTER REFERENCE</button>
-  <button class="btn gray" id="gfxBtn">GRAPHICS &amp; SOUND</button>
-  <button class="btn gray" id="ctrlMenuBtn">CONTROLS</button>
-  <div class="keys">Fill the gold SPIRIT bar in battle to transform · Story milestones unlock deeper forms for every fighter</div>
+  <div class="sub">THE HOLLOW WAR</div>
+  <button class="btn hero" data-mode="story" id="storyBtn">PLAY</button>
+  <div id="menuNote"></div>
+  <!-- the two 3v3 modes are off the menu; their engine code stays because
+       tagging and assists are wired into fusion -->
+  <div class="mnGrid">
+    <button class="btn" data-mode="arcade">ARCADE LADDER</button>
+    <button class="btn" data-mode="versus">VERSUS</button>
+    <button class="btn" id="tutBtn" data-mode="tutorial">TUTORIAL</button>
+    <button class="btn" data-mode="practice">TRAINING</button>
+    <button class="btn" data-mode="trials">COMBO TRIALS</button>
+    <button class="btn" data-mode="shop">SHOP</button>
+  </div>
+  <div class="mnRow">
+    <button class="btn gray" id="ctrlMenuBtn">CONTROLS</button>
+    <button class="btn gray" id="gfxBtn">GRAPHICS &amp; SOUND</button>
+    <button class="btn gray" id="codexBtn">CHARACTERS</button>
+    <button class="btn gray" id="cheatsBtn">CHEATS</button>
+  </div>
+  <div class="mnFoot"><span class="shards" id="menuShards">SKY SHARDS: 0</span><span class="shards" id="menuForms" style="color:#ffd54a"></span></div>
+  </div>
 </div>
 
 <div class="overlay" id="select">
@@ -697,6 +740,7 @@
   <h1 class="title" id="resTitle" style="font-size:52px">VICTORY!</h1>
   <div class="shards" id="resShards"></div>
   <div class="shards" id="resUnlock" style="color:#ffd54a"></div>
+  <div id="resArt"></div>
   <button class="btn" id="resNext" style="display:none">CONTINUE</button>
   <button class="btn gray" id="resMenu">MAIN MENU</button>
 </div>
@@ -738,7 +782,7 @@
 </div>
 
 <div id="cineBarT" class="cbar" style="top:0"></div><div id="cineBarB" class="cbar" style="bottom:0"></div>
-<div id="cineTitle"></div><div id="cineTf"></div><div id="cineSkip">ENTER / ✕ NEXT · ESC / START SKIP</div>
+<div id="cineTint"></div><div id="cineTitle"></div><div id="cineTf"></div><div id="cineSkip">ENTER / ✕ NEXT · ESC / START SKIP</div>
 <div id="dialogBox">
   <div id="sagaBanner"></div>
   <div id="dialogWho"></div>
@@ -7364,7 +7408,7 @@ class Fighter{
     // With high-tier forms a single super could erase a full health bar outright.
     // Cap any one hit at 55% of max HP so big forms hit hard but leave counterplay.
     dmg=Math.min(dmg,this.maxhp*0.55);
-    this.hp=Math.max(0,this.hp-dmg);
+    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);
     if(isFZ())from.comboDmg=(from.combo>0?from.comboDmg:0)+dmg;
     else if(from&&from!==this)from.comboDmg=(from.combo>0?(from.comboDmg||0):0)+dmg;
     // EGO: a clean hit on Riala in Ego-Filled Zenith makes him stronger (a beam counts once)
@@ -12613,6 +12657,10 @@ const TUT_STEPS=[
   {title:'TRANSFORM',text:()=>'When your Spirit bar is full, press '+tutB('transform')+' to transform. Your power — and your toughness — go up.',
     start:()=>{P1.spirit=100;P1.ki=100;},
     prog:()=>P1.stage>0?1:0},
+  {title:'ULTIMATE',text:()=>'A full Spirit bar can also become your <i>ultimate</i>: one unstoppable finish. Press '+tutB('ultimate')+'.',
+    start:()=>{P1.ultCd=0;tutNear();P2.hp=P2.maxhp;},
+    tick:()=>{if(!(P1.ultCd>0)){P1.spirit=100;P1.ki=100;}},
+    prog:()=>P1.ultCd>0&&!UC.on?1:0},
   {title:'COMBOS: CANCEL',text:()=>'Land '+tutB('light')+' then '+tutB('medium')+' then '+tutB('heavy')+' in one combo. A hit that lands opens a split second where a <i>stronger</i> attack cuts the last one short — press the next button as the hit connects.',
     start:()=>{tutGround();TUT.cm=false;TUT.cc=0;},
     tick:()=>{if(!(P1.combo>0))TUT.cm=false;
@@ -12633,7 +12681,7 @@ const TUT_STEPS=[
         if(P1.pos.distanceTo(P2.pos)>3.2){const d=P1.pos.clone().sub(P2.pos).setY(0);if(d.lengthSq()<1e-4)d.set(0,0,1);d.normalize();P2.pos.copy(P1.pos).addScaledVector(d,-2.4);P2.pos.y=P1.pos.y;}
         P2.atkCd=0;melee(P2,true);if(P2.pendingAtk)P2.windup=0.6;}
     }},
-  {title:'YOU\'RE READY',text:()=>'That\'s the basics. You\'re in <i>Training mode</i> now. Press '+tutB('pause')+' and pick <i>COMBO TRIALS</i> to learn every fighter\'s routes — from a first string up to a max-damage showpiece, with <i>SHOW ME</i> if you get stuck.',
+  {title:'YOU\'RE READY',text:()=>'That\'s the basics. '+(PAD.connected?'':'Press <b>ENTER</b> to start '+(profile.storyCh>0?'the next chapter':'<i>Chapter 1</i>')+', or stay and practise. ')+'Press '+tutB('pause')+' and pick <i>COMBO TRIALS</i> to learn every fighter\'s routes — from a first string up to a max-damage showpiece, with <i>SHOW ME</i> if you get stuck.',
     start:()=>{},prog:()=>0,last:true}
 ];
 /* combos are taught from the ground: set both fighters down, face to face */
@@ -13194,7 +13242,7 @@ function fzStripText(){
     +K('slot1')+'/'+K('slot2')+'/'+K('slot3')+' assist · '+K('tagNext')+' tag · '+K('pause')+' pause';
 }
 function refreshControlStrips(){
-  const c=$('controls'); if(c)c.textContent=controlStripText();
+  const c=$('controls'); if(c)c.innerHTML=keyStripHTML();
   const f=$('fzcontrols'); if(f)f.textContent=fzStripText();
 }
 
@@ -13229,6 +13277,7 @@ function kbSync(){
 }
 function kbMenu(k,e){
   if(CINE.on||dialogActive)return false;
+  if(k==='enter'&&mode==='fight'&&!paused&&$('tutPanel').classList.contains('on')&&TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].last){e.preventDefault();endMatchCleanup();$('storyBtn').click();return true;}
   const ov=padTopOverlay();
   if(!ov){
     if(k==='escape'&&mode==='fight'&&!over){togglePause();return true;}
@@ -15419,6 +15468,7 @@ function show(id){
   setTimeout(()=>{try{updateScrollHint();}catch(e){}},0);
   overlays.forEach(o=>$(o).style.display='none');
   if(id)$(id).style.display='flex';
+  if(id==='menu')try{menuRefresh();}catch(e){}
   $('hud').style.display=(id===null)?'block':'none';
   if(id!==null){$('lbT').classList.remove('on');$('lbB').classList.remove('on');}
   else if(isFZ()){$('lbT').classList.add('on');$('lbB').classList.add('on');}
@@ -15463,9 +15513,8 @@ function updateShardLabels(){
   $('menuShards').textContent=t;$('selShards').textContent=t;$('shopShards').textContent=t;
   {const top=Math.max.apply(null,ROSTER.map(c=>c.forms.length-1));
    $('menuForms').textContent='FORM CAP: STAGE '+profile.maxStage+' / '+top;}
-  try{const sb=$('storyBtn');if(sb)sb.textContent=profile.storyCh>=STORY.length?'STORY — REPLAY A CHAPTER':'STORY — THE HOLLOW WAR';}catch(e){}  // STORY may not exist yet at boot
+  try{menuRefresh();}catch(e){}  // STORY may not exist yet at boot
 }
-try{if(!localStorage.getItem('ss_tut')){const tb=document.getElementById('tutBtn');if(tb)tb.classList.add('fresh');}}catch(e){}
 document.querySelectorAll('#menu .btn').forEach(b=>{
   b.onclick=()=>{
     audioInit();sfx('ui');
@@ -16904,7 +16953,7 @@ function openShop(){
 // milestones: clearing ch4 -> form cap 2, ch8 -> 3, ch11 -> 4
 const STORY=[
  // ================= SAGA I : THE INHERITANCE =================
- {saga:'SAGA I — THE INHERITANCE',title:'Chapter 1  The Boy Who Was Left',grant:['grib'],play:'kairo',foe:'grib',st:0,time:'day',aggr:0.6,hp:0.7,pStage:0,fStage:0,
+ {saga:'SAGA I — THE INHERITANCE',title:'Chapter 1  The Boy Who Was Left',grant:['grib'],play:'kairo',foe:'grib',st:0,time:'day',aggr:0.6,hp:0.95,pStage:0,fStage:0,
   lines:[
    ['NARRATOR','Halden Reach has one road in and no road out. Kairo has walked it every day for sixteen years, and never once asked where it went.'],
    ['NARRATOR','He was found at the end of it as an infant, in a crater that never grew anything again.'],
@@ -17529,6 +17578,7 @@ function shotFaceoff(){const M=cineMid();
 function cineShotFor(who){
   if(!CINE.on||!P1||!P2)return;
   if(CINE.outro){CINE.alt++;shotOutro();return;}
+  if(SCENE1.on&&SCENE1.shot(who)){CINE.lastWho=who;return;}
   const sp=cineSpeaker(who);
   if(!sp){CINE.alt++;shotNarrator();CINE.lastWho=null;return;}
   // a new speaker gets a close-up; the same speaker again cuts to the reverse angle
@@ -17566,9 +17616,10 @@ function cineStory(lines,done){
     const o=(f===P1?P2:P1).pos.clone().sub(f.pos);f.model.group.rotation.y=Math.atan2(o.x,o.z);}});
   cineCast(lines);
   cineBars(true);$('hud').style.display='none';$('cineSkip').style.display='block';
-  const tt=$('cineTitle');tt.innerHTML='<div class="cs">'+(curSaga||'')+'</div><div class="ct">'+(curTitle||'')+'</div>';
+  const tt=$('cineTitle');tt.innerHTML='<div class="cs">'+(curSaga||'')+'</div><div class="cn">'+((/^Chapter \d+/.exec(curTitle||'')||[''])[0])+'</div><div class="ct">'+chName(curTitle)+'</div>';
   tt.classList.add('on');
   CINE.phase='title';shotEstablish();
+  if(curChapter===STORY[0])SCENE1.start();
 }
 function cineTalk(){
   if(CINE.phase!=='title')return;
@@ -17584,7 +17635,7 @@ function cineFinish(){
   const done=CINE.done,wasOutro=CINE.outro;
   CINE.on=false;CINE.phase=null;CINE.shot=null;CINE.done=null;CINE.outro=false;
   $('cineTitle').classList.remove('on');$('cineSkip').style.display='none';
-  cineDropActors();cineBars(false);camCutNext=true;
+  SCENE1.end();cineDropActors();cineBars(false);camCutNext=true;
   if(!wasOutro&&P1&&P2&&CINE.home){P1.pos.set(CINE.home[0],0,0);P2.pos.set(CINE.home[1],0,0);}
   if(done)done();
 }
@@ -17638,7 +17689,7 @@ function cineTfEnd(){camCutNext=true;const h=CINE.tf&&CINE.tf.hud;if(CINE.tf&&CI
 function cineTick(dt){
   if(CINE.tf){CINE.tf.t+=dt;if(CINE.tf.t>=CINE.tf.dur)cineTfEnd();}
   if(!CINE.on)return;
-  CINE.t+=dt;
+  CINE.t+=dt;SCENE1.tick(dt);
   CINE.actors.forEach((a,i)=>{a.model.group.position.y=Math.sin(CINE.t*2.1+i*1.7)*0.03;});
   if(CINE.phase==='title'&&CINE.t>2.9)cineTalk();
   else if(CINE.phase==='faceoff'&&CINE.t>1.9)cineFinish();
@@ -17656,13 +17707,13 @@ function cineReset(){
   if(CINE.on){dialogQueue=[];dialogNext=null;dialogActive=false;$('dialogBox').style.display='none';}
   CINE.on=false;CINE.phase=null;CINE.shot=null;CINE.done=null;CINE.outro=false;
   if(CINE.tf)cineTfEnd();
-  cineDropActors();CINE.seen.clear();
+  SCENE1.end();cineDropActors();CINE.seen.clear();
   const t=$('cineTitle');if(t)t.classList.remove('on');const s=$('cineSkip');if(s)s.style.display='none';
 }
 function playChapter(chapter){
   buildStage(chapter.st,chapter.time||'day');
   curSaga=chapter.saga;
-  curTitle=chapter.title||'';
+  curTitle=chapter.title||'';curChapter=chapter;
   show(null);$('hud').style.display='none';
   rewardMul=1;
   /* Each scene casts its own fighter — sometimes you play someone other
@@ -17675,7 +17726,7 @@ function playChapter(chapter){
   // scenes set the power level narratively, the way the saga demands
   applyPreset(P1,chapter.pStage||0,0,chapter.pSpecial);
   applyPreset(P2,chapter.fStage||0,1,chapter.fSpecial);
-  cineStory(chapter.lines,()=>{$('hud').style.display='block';showMsg("FIGHT!",1200);sfx('fight',{prio:true});last=performance.now();});
+  cineStory(chapter.lines,()=>{$('hud').style.display='block';showMsg("FIGHT!",1200);sfx('fight',{prio:true});last=performance.now();coachStart();});
 }
 // put a fighter into a story-mandated form without spending resources
 function applyPreset(f,stage,idx,special){
@@ -17730,10 +17781,163 @@ function advanceDialog(first){
   if(CINE.on)cineShotFor(who);
 }
 $('dialogBox').onclick=()=>{if(dialogActive)advanceDialog();};
+/* ===================================================================
+   THE FIRST FIVE MINUTES
+   The main menu, the key strip, and Chapter 1: its opening scene and the
+   coach who teaches the controls inside the fight itself.
+   =================================================================== */
+/* ---- main menu ---- */
+let menuArtKey='';
+const chName=t=>String(t||'').replace(/^Chapter \d+\s+/,'');
+function menuRefresh(){
+  const sb=$('storyBtn');if(!sb)return;
+  let n=0,C=null;try{n=profile.storyCh;C=STORY[n];}catch(e){return;}
+  const fresh=n===0,done=!C;
+  sb.innerHTML=fresh?'<b>PLAY</b><i>CHAPTER 1 · '+chName(C.title).toUpperCase()+'</i>'
+    :done?'<b>STORY</b><i>REPLAY ANY CHAPTER</i>':'<b>CONTINUE</b><i>CHAPTER '+(n+1)+' · '+chName(C.title).toUpperCase()+'</i>';
+  sb.classList.toggle('fresh',fresh);
+  $('menuNote').textContent=fresh?'New here? Just press PLAY. Your master teaches you as you fight.':'';
+  $('menuForms').style.display=fresh?'none':'';
+  $('menu').classList.toggle('new',fresh);
+  // who you are about to be, and who is waiting: the rival stays a shadow until you have met
+  const you=byId(done?'kairo':C.play||'kairo'),foe=byId(done?'sythabsolute':C.foe),met=done||STORY.slice(0,n).some(c=>c.foe===foe.id||c.play===foe.id);
+  const key=you.id+foe.id+met;if(key===menuArtKey||innerWidth<980)return;menuArtKey=key;
+  const L=$('mnL'),R=$('mnR');L.classList.remove('on');R.classList.remove('on');
+  setTimeout(()=>{try{L.src=renderFighterImage(you,profile.equipped[you.id]||null,'full');L.classList.add('on');}catch(e){}},90);
+  setTimeout(()=>{try{R.src=renderFighterImage(foe,null,'full');R.classList.toggle('shadow',!met);R.classList.add('on');}catch(e){}},260);
+}
+/* ---- the key strip: the keys that matter, drawn as keys ---- */
+function keyStripHTML(){
+  const c=(k,n,id)=>'<span class="kc"'+(id?' id="'+id+'"':'')+'>'+[].concat(k).map(x=>'<b>'+x+'</b>').join('')+'<i>'+n+'</i></span>',K=a=>keyLabel(BINDS[a]);
+  const L=PAD.connected
+    ?[c('L-STICK','MOVE'),c('R1','DASH'),c('✕','LIGHT'),c('○','MEDIUM'),c('□','HEAVY'),c('△','BLAST'),c('R2 +','SPECIALS'),c('L2','GUARD'),c('↑','CHARGE KI'),c('L3','TRANSFORM','kcT'),c('R3','ULTIMATE','kcU'),c('OPTIONS','PAUSE')]
+    :[c([K('up'),K('left'),K('down'),K('right')],'MOVE'),c([K('ascend'),K('descend')],'UP / DOWN'),c(K('dash'),'DASH'),c(K('light'),'LIGHT'),c(K('medium'),'MEDIUM'),c(K('heavy'),'HEAVY'),c(K('blast'),'BLAST'),c(K('special')+' +','SPECIALS'),c(K('guard'),'GUARD'),c(K('charge'),'CHARGE KI'),c(K('transform'),'TRANSFORM','kcT'),c(K('ultimate'),'ULTIMATE','kcU'),c(K('pause'),'PAUSE')];
+  return L.join('');
+}
+let stripPad=null;
+function keyStripTick(){
+  if(stripPad!==PAD.connected){stripPad=PAD.connected;refreshControlStrips();}
+  const on=!!P1&&P1.spirit>=100&&!UC.on,go=on&&P1.ki>=40&&!(P1.ultCd>0),u=$('kcU'),t=$('kcT');
+  if(u&&u._on!==go){u._on=go;u.classList.toggle('hot',go);}
+  const tf=on&&P1.stage<stageCap(P1);if(t&&t._on!==tf){t._on=tf;t.classList.toggle('hot',tf);}
+}
+/* ---- CHAPTER 1, the opening ----
+   Kairo alone on the road; the crater he was found in, sixteen years ago;
+   a lesson that was going to be ordinary; and then Grib arrives. */
+let curChapter=null;
+const SCENE1={on:false,n:0,ms:[],t:0,land:-1,
+  start(){
+    this.on=true;this.n=0;this.land=-1;this.t=0;P2.model.group.visible=false;
+    const o=this.oru();if(o)o.group.visible=false;
+    // the crater: broken slabs leaning out of a dark bowl, and the light that came down with him
+    const G=new THREE.Group(),put=(k,s,c,x,y,z,rx,ry,rz,o2)=>{const m=kMesh(k,s,c,o2||{glow:false});m.position.set(x,y,z);m.rotation.set(rx,ry,rz);G.add(m);return m;};
+    const fl=(r,c,y,n)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,n),new THREE.MeshBasicMaterial({color:c}));m.rotation.x=-Math.PI/2;m.rotation.z=.3;m.position.y=y;G.add(m);};
+    fl(7.4,0x8a86a8,.05,11);fl(5.4,0x5c5a80,.07,9);fl(3.1,0x3a3a5c,.09,7);fl(1.5,0x9ad0ff,.11,6);
+    for(let i=0;i<13;i++){const a=i/13*TAU+(i%3)*.08,r=6.9+(i%2)*.9;put('rock',1.25+(i%3)*.5,i%2?0xb0a8c8:0x8a84a8,Math.cos(a)*r,.35,Math.sin(a)*r,(i%4)*.3,a,.5);}
+    for(let i=0;i<9;i++){const a=i*2.4,r=1.7+(i%4)*.75;put('shard',.55+(i%3)*.35,i%3?0x5aa8ff:0xdff0ff,Math.cos(a)*r,.55,Math.sin(a)*r,Math.sin(a)*.4,a,-Math.cos(a)*.4,i%3===0?{glow:0x5aa8ff,gs:2.4}:null);}
+    // what was in it: a bundle of white cloth, tied with gold
+    put('satchel',.95,0xffffff,0,.6,0,-.5,.4,.12,{glow:0xdff0ff,gs:3});put('plank',.5,0xffc23a,.02,.9,.34,1.1,.4,1.35);
+    G.visible=false;scene.add(G);this.G=G;this.ms=[G];
+  },
+  oru(){const a=CINE.actors.find(a=>a.id==='oru');return a&&a.model;},
+  put(m,x,z,tx,tz){if(!m)return;m.group.visible=true;m.group.position.set(x,0,z);m.group.rotation.y=Math.atan2(tx-x,tz-z);},
+  flash(on){this.G.visible=on;$('cineTint').classList.toggle('on',on);P1.model.group.visible=!on;const o=this.oru();if(o&&on)o.group.visible=false;},
+  shot(who){
+    const n=this.n++,o=this.oru(),K=P1.pos,V=_cv;
+    if(n===0){           // one road, one boy, a great deal of sky
+      cineShot(V(K.x-5.2,.8,6.8),V(K.x-3.6,1.1,5.4),V(K.x+1.6,3.1,-2),V(K.x+1,2.9,-2),52,7);return true;}
+    if(n===1){this.flash(true);cineShot(V(1.8,12,11),V(.8,4,6.4),V(0,-.4,1.6),V(0,-.3,1.1),46,5);
+      spawnStreak(V(0,.3,0),V(-5,34,-9),0x5aa8ff,.9,1.1,.8);spawnStreak(V(0,.3,0),V(-5,34,-9),0xffffff,.35,1.1,.9);return true;}
+    if(n===2){this.flash(false);this.put(o,1.2,-1.6,K.x,0);cineShot(V(-1.9,2.0,1.5),V(-1.3,2.0,.9),V(1.2,1.72,-1.6),null,36,4.5);return true;}
+    if(n===4){cineShot(V(-.9,1.7,1.4),V(-.6,1.75,1),V(1.2,1.72,-1.6),null,32,4);return true;}
+    if(n===5){           // three things happen at once: a light, a noise, and Grib
+      this.put(o,-1,-5.2,.6,3);this.land=0;cineShot(V(K.x-3.4,1.5,4.3),V(K.x-2.8,1.6,4),V(2.2,2.6,0),V(2.4,1.7,0),50,1.3);return true;}
+    if(n===7){cineShot(V(.9,1.5,-1.2),V(.4,1.6,-2.2),V(-1,1.75,-5.2),null,36,5);return true;}
+    return false;
+  },
+  tick(dt){
+    if(!this.on||this.land<0)return;const a=this.land,b=this.land+=dt,at=(t,f)=>{if(a<t&&b>=t)f();},c=P2.pos.clone();
+    at(.02,()=>{spawnStreak(_cv(c.x+7,24,-9),_cv(c.x,.4,c.z),0x7ae05a,1.1,.3,.9);spawnStreak(_cv(c.x+7,24,-9),_cv(c.x,.4,c.z),0xffffff,.4,.3,1);sfx('swing',{kind:'spin',heavy:true,pos:c});});
+    at(.2,()=>{P2.model.group.visible=true;shake(1.1);sfx('impact',{w:IMPACT.burst,pos:c});spawnRing(c,0x7ae05a,{from:.6,grow:9,life:.4});spawnRing(c,0xffffff,{from:.3,grow:6,life:.3});addCrater(c.x,c.z,2.4);
+      kBurst('rock',_cv(c.x,.5,c.z),16,[0x8a5a36,0x6a4228,0xb07a4a],{size:.42,sp:11,up:7,g:22,life:1});kBurst('comet',_cv(c.x,.8,c.z),7,[0x7ae05a,0xe8ff9a],{size:.3,sp:13,up:4,g:6});});
+    at(1.15,()=>{const sp=cineSpeaker('GRIB');if(sp&&CINE.phase==='talk'&&this.n===6)shotClose(sp);});
+  },
+  end(){if(!this.on)return;this.on=false;$('cineTint').classList.remove('on');this.ms.forEach(m=>{scene.remove(m);m.traverse(q=>{if(q.geometry&&q.geometry.type==='CircleGeometry'){q.geometry.dispose();q.material.dispose();}});});this.ms=[];
+    [P1,P2].forEach(f=>{if(f&&f.model)f.model.group.visible=true;});}
+};
+/* ---- THE COACH ----
+   Chapter 1 teaches by being fought. Oru calls out one thing at a time, with
+   the key for it; doing it (at any moment) ticks it off. Nothing is locked, so
+   someone who already knows the game simply never has to wait. It ends on the
+   first ultimate, because that is the moment the story is about. */
+const COACH={on:false};
+const cK=a=>'<b>'+tg(a)+'</b>';
+const COACH_STEPS=[
+  {who:'oru',say:'He is quick, and he is hungry. Do not wait for him. Go.',key:()=>cK('move')+' move &nbsp;'+cK('dash')+' dash',ok:()=>P1.pos.distanceTo(P2.pos)<4.2&&COACH.st>1.2},
+  {who:'oru',say:'Your hands know this. Four, in a rhythm.',key:()=>cK('light')+cK('light')+cK('light')+cK('light')+' light string',ok:()=>P1.combo>=3},
+  {who:'oru',say:'Good. Now get him off my road.',key:()=>cK('heavy')+' heavy: launches',ok:()=>COACH.did.up},
+  {who:'grib',say:'My turn! MY TURN!',key:()=>'Hold '+cK('guard')+' to guard',ok:()=>COACH.did.block,max:9},
+  {who:'oru',say:'Stop thinking about where you are. Drift.',start:()=>{P1.ki=Math.max(P1.ki,60);if(P1.spCd)P1.spCd[1]=0;},key:()=>'Hold '+cK('special')+' + '+(PAD.connected?'<b>○</b>':cK('medium'))+' Fivefold Drift',ok:()=>COACH.did.sp},
+  {who:'oru',say:'Breathe, boy. The valley will lend you some.',key:()=>'Hold '+cK('charge')+' to charge Ki',ok:()=>COACH.did.ch>.6||P1.ki>=99,max:10},
+  {who:'oru',say:'You are doing well. Do not tell anyone I said so.',key:()=>'Finish the fight',ok:()=>false}
+];
+const COACH_BARKS=[[.72,'grib','Ow! HEE! They told me you would be SOFT!'],[.48,'grib','You do not even KNOW, do you? What came down in that crater with you?']];
+function coachStart(){
+  if(curChapter!==STORY[0]||fightMode!=='story')return;
+  Object.assign(COACH,{on:true,i:-1,st:0,okT:0,did:{ch:0},bark:0,barkT:0,fin:0,finT:0,sp0:P1._spN||0});coachStep(0);
+}
+function coachStop(){COACH.on=false;const e=$('coach');if(e)e.classList.remove('on','ok','big');}
+function coachSay(who,say,key){
+  const e=$('coach'),d=byId(who);if(!e)return;
+  $('coWho').textContent=d.nm;$('coSay').textContent=say;$('coKey').innerHTML=key||'';$('coKey').style.display=key?'':'none';
+  e.style.setProperty('--c',csHex(who==='grib'?0x7ae05a:0xb48aff));e.classList.remove('ok');e.classList.add('on');
+  const im=$('coArt');if(im._w!==who){im._w=who;const u=PORTRAIT_CACHE.get(d.id+'|default|bust');im.src=u||renderFighterImage(d,null,'bust');}
+  e.classList.remove('in');void e.offsetWidth;e.classList.add('in');sfx('uimove');
+}
+function coachStep(i){
+  while(i>0&&i<COACH_STEPS.length-1&&(i===2&&COACH.did.up||i===3&&COACH.did.block||i===5&&P1.ki>60))i++;     // already shown they can
+  COACH.i=i;COACH.st=0;COACH.okT=0;const S=COACH_STEPS[i];if(S.start)S.start();coachSay(S.who,S.say,S.key());
+}
+/* Grib will not go down before the light does it: once, and only here */
+function coachFloor(f){
+  if(!COACH.on||f!==P2||COACH.fin===9||f.hp>f.maxhp*.2)return;
+  if(COACH.fin&&(COACH.finT>16||UC.on))return;      // someone who will not press it can still just win
+  f.hp=Math.max(f.hp,f.maxhp*.18);if(!COACH.fin){COACH.fin=1;COACH.finT=0;}
+}
+function coachTick(dt){
+  keyStripTick();
+  if(!COACH.on)return;if(over||!P1||!P2){coachStop();return;}
+  if(UC.on){if(COACH.fin)COACH.fin=9;$('coach').classList.remove('on');return;}
+  const D=COACH.did;COACH.st+=dt;
+  if(P2.launched>0&&P1._tok==='H')D.up=1;P2.spirit=Math.min(P2.spirit,60);   // no transforming in the middle of the lesson
+  if(P1._guardedHit){D.block=1;P1._guardedHit=false;}if((P1._spN||0)>COACH.sp0)D.sp=1;if(P1.charging)D.ch+=dt;
+  if(COACH.fin){
+    COACH.finT+=dt;
+    if(COACH.fin===1){COACH.fin=2;P2.vel.addScaledVector(kFlat(P1,P2),16);P2.stun=Math.max(P2.stun,.5);coachSay('grib','HEE... it is IN you. I can SMELL it!');shake(.4);}
+    else if(COACH.fin===2&&COACH.finT>2){COACH.fin=3;P1.spirit=100;spawnRing(P1.pos,0x5aa8ff,{from:1,grow:7,life:.5});kBurst('shard',kChest(P1),10,[0x5aa8ff,0xf0b642,0xffffff],{size:.26,sp:7,up:5,g:3});
+      coachSay('oru','That light. Sixteen years I prayed I would never see it. ...Use it, boy. NOW!',cK('ultimate')+' ULTIMATE');$('coach').classList.add('big');}
+    else if(COACH.fin===3){P1.spirit=100;P1.ki=Math.max(P1.ki,60);P1.ultCd=0;P1.stun=Math.min(P1.stun,.4);}
+    else if(COACH.fin===9)coachStop();
+    return;
+  }
+  // Grib cannot keep quiet
+  if(COACH.barkT>0){COACH.barkT-=dt;if(COACH.barkT<=0)coachStep(COACH.i);return;}
+  const B=COACH_BARKS[COACH.bark];
+  if(B&&P2.hp<P2.maxhp*B[0]&&!COACH.okT){COACH.bark++;COACH.barkT=2.9;coachSay(B[1],B[2]);return;}
+  const S=COACH_STEPS[COACH.i];
+  if(COACH.okT>0){COACH.okT-=dt;if(COACH.okT<=0&&COACH.i<COACH_STEPS.length-1){COACH.okT=0;coachStep(COACH.i+1);}return;}
+  if(COACH.st>.8&&(S.ok()||S.max&&COACH.st>S.max)){COACH.okT=.8;if(S.ok()){$('coach').classList.add('ok');sfx('ui');}}
+}
+/* the fighter who just joined, on the result card */
+function resJoined(ids){
+  const e=$('resArt');if(!e)return;e.innerHTML='';
+  (ids||[]).slice(0,4).forEach(id=>{const d=byId(id);if(!d)return;const w=document.createElement('div');w.className='rj';w.style.setProperty('--c',csHex(d.blast||0xffb020));
+    const im=new Image();im.src=renderFighterImage(d,null,'bust');im.alt=d.nm;w.appendChild(im);const t=document.createElement('b');t.textContent=d.nm;w.appendChild(t);e.appendChild(w);});
+}
 // match lifecycle
 function endMatchCleanup(){
   try{if(!CINE.outro)cineReset();}catch(e){}
-  try{tutEnd();}catch(e){}
+  try{tutEnd();coachStop();}catch(e){}
   try{trialEnd();}catch(e){}
   // BUGFIX: a cheat form injected into a fighter's forms array must be removed when the
   // match ends, or it accumulates permanently and corrupts stageCap on later matches.
@@ -17773,7 +17977,7 @@ function startMatch(defA,defB,opts){
   $('name2').textContent=defB.nm+' — '+defB.role;
   applyForm(P1,0);applyForm(P2,1);
   const diffTag=fightMode==='arcade'?(' · '+DIFFS[arcadeDiff].nm):'';
-  $('ladder').textContent=fightMode==='arcade'?('ARCADE — MATCH '+(arcadeIdx+1)+' / 5'+diffTag):(fightMode==='fighterz'?('FIGHTER ARCADE — ROUND '+(fzRound+1)+' / '+FZ_ROUNDS+'  ·  '+(3-teamIdx1)+' vs '+teamState2.filter(s=>!s.dead).length):(fightMode==='team'?('TEAM BATTLE — '+(3-teamIdx1)+' vs '+(3-teamIdx2)):(fightMode==='story'?('CH.'+(profile.storyCh+1)+' / '+STORY.length+(curTitle?'   ·   '+curTitle.replace(/^Scene \d+\s+/,''):'')):(fightMode==='practice'?'TRAINING':''))));
+  $('ladder').textContent=fightMode==='arcade'?('ARCADE — MATCH '+(arcadeIdx+1)+' / 5'+diffTag):(fightMode==='fighterz'?('FIGHTER ARCADE — ROUND '+(fzRound+1)+' / '+FZ_ROUNDS+'  ·  '+(3-teamIdx1)+' vs '+teamState2.filter(s=>!s.dead).length):(fightMode==='team'?('TEAM BATTLE — '+(3-teamIdx1)+' vs '+(3-teamIdx2)):(fightMode==='story'?('CH.'+(profile.storyCh+1)+' / '+STORY.length+(curTitle?'   ·   '+chName(curTitle):'')):(fightMode==='practice'?'TRAINING':''))));
   mode='fight';over=false;paused=false;
   swapCd=0;
   updateTagHUD();
@@ -17816,7 +18020,7 @@ function checkEnd(){
         const alive=teamState1.filter(s=>!s.dead).length;
         if(alive===2)setTimeout(()=>{if(mode==='fight')showMsg("LAST STAND — +25% POWER!",1600);},1200);
       }
-      let reward=0,nextLabel=null,unlockTxt='';
+      let reward=0,nextLabel=null,unlockTxt='',joined=null;
       if(fightMode==='team'||fightMode==='fighterz'){
         // mark the fallen fighter dead
         // team state can be absent if a mode was entered without drafting — never
@@ -17894,7 +18098,7 @@ function checkEnd(){
           const done=STORY[profile.storyCh-1];
           if(done&&done.grant){
             const got=done.grant.filter(id=>!profile.unlocked.has(id));
-            got.forEach(id=>profile.unlocked.add(id));
+            got.forEach(id=>profile.unlocked.add(id));joined=got;
             if(got.length){
               const names=got.map(id=>{const c=byId(id);return c?c.nm:id.toUpperCase();});
               unlockTxt+=(unlockTxt?' · ':'')+names.join(' & ')+' JOINED';
@@ -17912,7 +18116,7 @@ function checkEnd(){
       } else if(fightMode==='story'||fightMode==='arcade')nextLabel='RETRY';
       $('resTitle').textContent=won?(fightMode==='story'&&storyReplay===null&&profile.storyCh>=STORY.length?'STORY CLEAR!':'VICTORY!'):'DEFEAT...';
       $('resShards').textContent=won?('+'+reward+' SKY SHARDS'):'NO SHARDS EARNED';
-      $('resUnlock').textContent=unlockTxt;
+      $('resUnlock').textContent=unlockTxt;resJoined(joined);
       $('resNext').style.display=nextLabel?'inline-block':'none';
       $('resNext').textContent=nextLabel||'';
       mode='result';show('result');updateShardLabels();
@@ -18100,7 +18304,7 @@ function loopBody(){
     checkEnd();
   }
   if(over&&!paused&&(mode==='fight'||mode==='result')&&P1&&P2)animateResult(CINE.rawDt);
-  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);if(mode==='fight')updateCamera(dt);if(!UC.on&&camera.position.y<.5)camera.position.y=.5;}
+  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);if(mode==='fight'){coachTick(dt);updateCamera(dt);}if(!UC.on&&camera.position.y<.5)camera.position.y=.5;}
   if(P1&&P2){
     [[P1,'hp1','hpb1','hpd1','hpa1'],[P2,'hp2','hpb2','hpd2','hpa2']].forEach(([f,fid,bid,did,aid])=>{
       // stacked bars: each drains in turn, revealing the one beneath
@@ -18158,6 +18362,7 @@ function loopBody(){
 }
 try{const q=localStorage.getItem('ss_gfx');if(q&&GFX.presets[q])applyGfx(q);}catch(e){}
 loadBinds();              // restore the player's key layout before anything reads a key
+setTimeout(()=>{try{menuRefresh();}catch(e){}},0);
 refreshControlStrips();   // and write it into the on-screen strips
 loadProfile();            // shards, bought fighters and skins from earlier visits
 setInterval(saveProfile,3000);                 // catches anything changed off the usual paths
