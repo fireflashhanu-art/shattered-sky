@@ -29,11 +29,11 @@
   .spfill.full{background:linear-gradient(#fff8d8,#ffcf3a);box-shadow:0 0 8px #ffd54a}
   #p2bars .hpfill{background:linear-gradient(#f0917a,#c23a2b)}
   #combo{position:absolute;left:4%;top:170px;font-size:44px;font-weight:900;color:#ffd54a;text-shadow:3px 3px 0 #b3541e,0 0 18px #ff8c00;transform:rotate(-6deg);opacity:0;transition:opacity .2s}
-  #msg{position:absolute;top:32%;width:100%;text-align:center;font-size:52px;font-weight:900;letter-spacing:6px;color:#fff;text-shadow:0 0 24px #ffae00,4px 4px 0 #7a2d00;opacity:0;transition:opacity .3s}
+  #msg{position:absolute;top:32%;width:100%;text-align:center;font-size:clamp(24px,3.8vw,56px);font-weight:900;letter-spacing:.115em;color:#fff;text-shadow:0 0 24px #ffae00,4px 4px 0 #7a2d00;opacity:0;transition:opacity .3s}
   #struggle{position:absolute;top:56%;width:100%;text-align:center;font-size:30px;font-weight:900;color:#7ff;text-shadow:0 0 16px #08f;display:none}
   #controls{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#cfd6e4;background:rgba(10,14,22,.55);padding:5px 12px;border-radius:6px;letter-spacing:.2px;white-space:nowrap;font-size:min(11px,.82vw)}
   #vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
-  #ladder{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:3px;color:#ffd54a;text-shadow:0 2px 0 #000}
+  #ladder{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:19vw;text-align:center;line-height:1.3;font-size:clamp(10px,1vw,14px);font-weight:800;letter-spacing:.14em;color:#ffd54a;text-shadow:0 2px 0 #000}
   #tagbar{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
   .skillrow{margin-top:2px;height:14px}
   .pip{display:inline-block;width:13px;height:9px;margin-right:3px;background:#232a36;border:2px solid #111;transform:skewX(-18deg)}
@@ -93,6 +93,8 @@
   #inputLog{position:absolute;left:14px;top:290px;display:flex;flex-direction:column-reverse;gap:3px;width:200px}
   #inputLog .il{display:flex;align-items:center;gap:6px;transform:skewX(-6deg);background:rgba(8,10,18,.72);
     border-left:4px solid #2a3244;padding:2px 8px;font-size:12px;font-weight:900;letter-spacing:1px;color:#dfe6f2;transition:opacity .4s}
+  #trainHud.on~#combo{display:none}
+  #inputLog .il{white-space:nowrap}
   #inputLog .il .g{min-width:30px;text-align:center;font-size:15px}
   #inputLog .il .t{color:#6c7590;font-size:10px;margin-left:auto}
   #inputLog .il.old{opacity:.45}
@@ -247,6 +249,7 @@
      portraits in the middle, the hovered fighter large on their own side, a
      name you could read from across the room, and the outfit chosen right
      there rather than in a shop menu. */
+  #diffSel.overlay,#formSel.overlay{padding:0;justify-content:flex-start;overflow:hidden}
   #select.overlay{padding:0;justify-content:flex-start;overflow:hidden;
     background:linear-gradient(160deg,#0b0f1e 0%,#151a33 46%,#06070e 100%)}
   .csx{position:relative;width:100vw;height:100vh;overflow:hidden;--accL:#ffb020;--accR:#ff4a5a}
@@ -391,6 +394,7 @@
   .card.locked{filter:grayscale(1) brightness(.55)}
   .card.locked::after{content:"LOCKED";position:absolute;top:45%;left:0;right:0;text-align:center;font-weight:900;color:#ffd54a;font-size:13px;letter-spacing:2px;text-shadow:0 2px 0 #000}
   #stageRow{display:flex;gap:14px;margin:18px}
+  #stageRow{flex-wrap:wrap;justify-content:center;max-width:96vw}
   .stageCard{width:170px;height:110px;border:3px solid #101014;box-shadow:0 4px 0 rgba(0,0,0,.6);cursor:pointer;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;box-sizing:border-box;font-weight:900;letter-spacing:1px;font-size:13px;text-shadow:0 2px 0 #000}
   .stageCard:hover{outline:3px solid #7fe0ff}
   #shopList{width:560px;margin-top:14px;max-height:58vh;overflow-y:auto;padding-right:6px}
@@ -7228,6 +7232,8 @@ ANIME_BODY.mfusion=function(def){
   lock(core,hairHi,[.070,.350,.140],[.30,-1,.40],.190,.040,.026,-.12);
   return K.done();
 };
+// a shape something else still draws is simply uploaded again, so this is always safe
+function freeShapes(g){const S=new Set();g.traverse(o=>{if(o.geometry)S.add(o.geometry);});S.forEach(x=>x.dispose());}
 // ============ FIGHTER ============
 class Fighter{
   constructor(def,x,z,isAI,scaleHp){
@@ -7284,7 +7290,7 @@ class Fighter{
     }
     const ob=this.model&&this.model.parts&&this.model.parts.outlineByType;
     if(ob)Object.keys(ob).forEach(k=>{try{ob[k].dispose();}catch(e){}});
-    scene.remove(this.model.group);}
+    scene.remove(this.model.group);freeShapes(this.model.group);}
   get grounded(){return this.pos.y<=0.01;}
   /* DURABILITY.
      Every transformation makes a fighter harder to hurt as well as harder to
@@ -12453,7 +12459,7 @@ function trainGlyph(a){
     jump:['↑',''],superDash:['L1',''],dash:['R1',''],reflect:['R2',''],throw:['▼',''],pursuit:['R1','']};
   if(pad&&P[a])return P[a];
   const sp=SPACT.indexOf(a);
-  const key=sp>=0?spLabel(sp).replace(/ /g,''):a==='signature'?(keyLabel(BINDS.light)+'+'+keyLabel(BINDS.heavy)):(BINDS[a]?keyLabel(BINDS[a]):'');
+  const key=sp>=0?spLabel(sp).replace(/ /g,''):a==='signature'?(keyLabel(BINDS.light)+'+'+keyLabel(BINDS.heavy)):a==='blastDown'?keyLabel(BINDS.blast):(BINDS[a]?keyLabel(BINDS[a]):'');
   return [key||a.toUpperCase(),a==='light'?'g-x':a==='medium'?'g-o':(a==='heavy'||a==='signature')?'g-s':''];
 }
 const TRAIN_NAMES={light:'LIGHT',medium:'MEDIUM',heavy:'HEAVY',signature:'SIGNATURE',blastDown:'KI BLAST',special1:'SPECIAL 1',special2:'SPECIAL 2',
@@ -12465,8 +12471,9 @@ function trainInput(a){
   const gap=TRAIN.lastT?Math.round(now-TRAIN.lastT):0;TRAIN.lastT=now;
   TRAIN.log.push({a,gap});if(TRAIN.log.length>12)TRAIN.log.shift();
   const el=$('inputLog');if(!el)return;
-  el.innerHTML=TRAIN.log.map((e,i)=>{const [g,c]=trainGlyph(e.a);
-    return '<div class="il'+(i<TRAIN.log.length-4?' old':'')+'"><span class="g '+c+'">'+g+'</span>'+TRAIN_NAMES[e.a]
+  const show=TRAIN.log.slice(-Math.max(3,Math.min(12,Math.floor((innerHeight-el.offsetTop-54)/28))));   // as many as fit above the key strip
+  el.innerHTML=show.map((e,i)=>{const [g,c]=trainGlyph(e.a);
+    return '<div class="il'+(i<show.length-4?' old':'')+'"><span class="g '+c+'">'+g+'</span>'+TRAIN_NAMES[e.a]
       +'<span class="t">'+(e.gap&&e.gap<5000?('+'+e.gap+'ms'):'')+'</span></div>';}).join('');
 }
 function buildTrainHud(){
@@ -13054,8 +13061,8 @@ const BIND_INFO=[
   ['down',      'Back',                       'Move / fly back'],
   ['left',      'Left',                       'Strafe left'],
   ['right',     'Right',                      'Strafe right'],
-  ['ascend',    'Ascend',                     'Rise · jump in Fighter Arcade'],
-  ['descend',   'Descend',                    'Drop · fast fall in Fighter Arcade'],
+  ['ascend',    'Ascend',                     'Rise'],
+  ['descend',   'Descend',                    'Drop'],
   ['dash',      'Dragon Dash',                'Hold to build speed · pursue after a launch'],
   ['MELEE',null,null],
   ['light',     'Light attack (M1)',          'Press in rhythm for your four-hit string · four clean hits open your finisher'],
@@ -13069,7 +13076,7 @@ const BIND_INFO=[
   ['special',   'Special attacks',            'Hold, then light · medium · heavy · blast — four per fighter'],
   ['ultimate',  'Ultimate',                   'Needs a full Spirit bar'],
   ['DEFENCE & TECH',null,null],
-  ['guard',     'Guard',                      'Hold · breaks an enemy rush chain · tag modifier in Fighter Arcade'],
+  ['guard',     'Guard',                      'Hold · breaks an enemy rush chain'],
   ['sway',      'Sonic Sway',                 'Evade into a counter window'],
   ['vanish',    'Vanish',                     'Costs a skill stock'],
   ['revenge',   'Revenge Counter',            '2 stocks, while staggered'],
@@ -13083,7 +13090,7 @@ const BIND_INFO=[
   ['superDash', 'Super Dash',                 null],
   ['throw',     'Throw',                      null],
   ['reflect',   'Reflect',                    'Timed parry'],
-  ['TEAM & SYSTEM',null,null],
+  ['SYSTEM',null,null],
   ['slot1',     'Tag / assist 1',             null],
   ['slot2',     'Tag / assist 2',             null],
   ['slot3',     'Tag / assist 3',             null],
@@ -13176,7 +13183,7 @@ function controlStripText(){
     +K('volley')+' volley · '+K('burst')+' burst · '+K('special')+' + '+K('light')+'/'+K('medium')+'/'+K('heavy')+'/'+K('blast')+' SPECIALS · '+K('guard')+' guard · '
     +K('sway')+' sway · '+K('revenge')+' revenge · '+K('sparking')+' SPARKING · '+K('charge')+' charge · '
     +K('vanish')+' vanish · '+K('transform')+'/'+K('transformAlt')+' form · '
-    +K('slot1')+'/'+K('slot2')+'/'+K('slot3')+' tag · '+K('pause')+' pause';
+    +K('pause')+' pause';
 }
 function fzStripText(){
   const K=a=>keyLabel(BINDS[a]);
@@ -13197,12 +13204,64 @@ function refreshControlStrips(){
 const BIND_HELD_ONLY={special:1,up:1,down:1,left:1,right:1,ascend:1,descend:1,guard:1,charge:1};
 const SPEAT={};                        // a blast key used for a special must not also fire a blast when let go
 let rebinding=null;                    // set while the Controls screen waits for a key
+/* ---- MENUS BY KEYBOARD ----
+   Arrows move the highlight, Enter presses it, Escape goes back: one rule for
+   every screen that has no keys of its own. Fighter, difficulty and form
+   select keep theirs (csKey). In a fight, Escape pauses. */
+const KBUI={on:false};
+function kbDefault(ov){
+  const L=padFocusables(ov),pick=ov.querySelector('.stageCard');
+  return (pick&&L.includes(pick)?pick:null)||L.find(el=>el.classList.contains('btn')&&!el.classList.contains('gray'))||L[0]||null;
+}
+function kbBack(ov){
+  if(ov.id==='pause'){togglePause();return true;}
+  if(ov.id==='result')return false;    // a result is answered, not escaped
+  const b=padFocusables(ov).find(el=>/back$/i.test(el.id));
+  if(b){sfx('ui');b.click();return true;}
+  return false;
+}
+function kbSync(){
+  if(!KBUI.on||PAD.connected)return;
+  const ov=padTopOverlay();
+  if(!ov||csActive()||dfActive()||fmActive()){padSetFocus(null);return;}
+  if(PADUI.el&&ov.contains(PADUI.el)&&PADUI.el.getBoundingClientRect().width)return;
+  PADUI.overlay=ov;padSetFocus(kbDefault(ov));
+}
+function kbMenu(k,e){
+  if(CINE.on||dialogActive)return false;
+  const ov=padTopOverlay();
+  if(!ov){
+    if(k==='escape'&&mode==='fight'&&!over){togglePause();return true;}
+    return false;
+  }
+  if(ov.id==='bootFail')return false;
+  if(k==='escape'||k==='backspace'){e.preventDefault();KBUI.on=true;const r=kbBack(ov);setTimeout(kbSync,0);return r;}
+  const D={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];
+  if(!D&&k!=='enter')return false;
+  e.preventDefault();
+  const fresh=!PADUI.el||!ov.contains(PADUI.el)||!PADUI.el.getBoundingClientRect().width;
+  KBUI.on=true;
+  if(fresh){PADUI.overlay=ov;padSetFocus(kbDefault(ov));if(k!=='enter'||ov.id==='menu')return true;}
+  if(D)padMove(padFocusables(ov),D[0],D[1]);
+  else if(PADUI.el){const el=PADUI.el;sfx('ui');el.click();setTimeout(kbSync,0);}
+  return true;
+}
+/* A menu can open with the mouse already resting on a card. That is not the
+   player choosing it: cards only answer the mouse once it has really moved. */
+const HOVER={ok:true,x:0,y:0};
+function hoverArm(){HOVER.ok=false;}
+addEventListener('mousemove',e=>{
+  const d=Math.abs(e.clientX-HOVER.x)+Math.abs(e.clientY-HOVER.y);
+  if(d>3){HOVER.ok=true;if(KBUI.on){KBUI.on=false;if(!PAD.connected)padSetFocus(null);}}
+  HOVER.x=e.clientX;HOVER.y=e.clientY;
+},true);
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   // the Controls screen swallows the next key press and binds it
   if(rebinding){ captureBind(k,e); return; }
   if(mode==='fight'&&cineKey(k)){keys[k]=true;if(k===' ')e.preventDefault();return;}
-  if(!keys[k]&&csKey(k,e)){keys[k]=true;return;}
+  if(!keys[k]&&csKey(k,e)){keys[k]=true;KBUI.on=true;setTimeout(kbSync,0);return;}
+  if(!keys[k]&&kbMenu(k,e)){keys[k]=true;return;}
   if(!keys[k]&&mode==='fight'&&!paused&&!over){
     const act=KEY2ACT[k];
     if(act&&!BIND_HELD_ONLY[act]){
@@ -15335,7 +15394,9 @@ function updateCamera(dt){
      shrinking — which is a large part of why anime games read as drawn. */
   if(ANIME.on)target.sub(mid).multiplyScalar(LENS_K).add(mid);
   // straight after a cutscene shot, cut back to the fight camera instead of gliding through the fighters
+  if(target.y<.7)target.y=.7;             // a foe high overhead must not push the lens underground
   camera.position.lerp(target,camCutNext?1:1-Math.pow(0.001,dt));camCutNext=false;
+  if(camera.position.y<.5)camera.position.y=.5;
   camera.lookAt(mid);
   // ---- speed FOV pull: camera widens as the dragon dash builds ----
   const dragon=P1.dragonT||0;
@@ -15420,6 +15481,49 @@ document.querySelectorAll('#menu .btn').forEach(b=>{
   };
 });
 $('selBack').onclick=()=>csBack();
+// show the scroll hint only while there is content below the fold
+function updateScrollHint(){
+  const m=$('menu'),h=$('scrollHint');
+  if(!m||!h)return;
+  const more=m.scrollHeight-m.clientHeight-m.scrollTop;
+  h.style.display=(m.style.display!=='none'&&more>24)?'block':'none';
+}
+addEventListener('resize',updateScrollHint);
+if($('menu'))$('menu').addEventListener('scroll',updateScrollHint);
+$('gfxBtn').onclick=()=>{openGfx();sfx('ui');};
+$('ctrlMenuBtn').onclick=()=>{openControls('menu');sfx('ui');};
+$('fpsBtn').onclick=()=>{sfx('ui');perfToggle();};
+/* Two switches that sit beside the preset rather than inside it.
+   Post-processing can be turned off on its own so that a machine which
+   manages 120 at High without it is not forced down to Medium to get there.
+   Impact frames are a rapid flash; some players cannot or should not look
+   at those, and they get to keep everything else. */
+function postSync(){
+  const b=$('postBtn'),i=$('impactBtn');
+  const avail=!!GFX.presets[GFX.quality].post;
+  if(b){b.textContent='POST-PROCESSING: '+(!avail?'N/A AT '+GFX.quality.toUpperCase():(POSTFX.userOff?'OFF':'ON'));
+        b.classList.toggle('gray',!avail||POSTFX.userOff);}
+  if(i){i.textContent='IMPACT FRAMES: '+(POSTFX.impactOn?'ON':'OFF');i.classList.toggle('gray',!POSTFX.impactOn);}
+  const a=$('animeBtn');
+  if(a){a.textContent='ANIME LOOK: '+(ANIME.on?'ON':'OFF');a.classList.toggle('gray',!ANIME.on);}
+}
+function setAnime(on){
+  const was=ANIME.on;
+  ANIME.on=!!on;CEL_FLAT.value=on?1:0;CEL_SHADE.value=on?1:0;
+  INK_W.value=on?2.15:1.0;INK_DARK.value=on?0.78:0;
+  try{localStorage.setItem('ss_anime',on?'1':'0');}catch(e){}
+  if(was!==ANIME.on){
+    try{applyTimeOfDay(currentTime||'day');}catch(e){}
+    try{if(typeof GFX!=='undefined'&&GFX.quality)applyGfx(GFX.quality);}catch(e){}
+  }
+}
+try{ const q=localStorage.getItem('ss_gfx');if(q&&GFX.presets[q])GFX.quality=q;   // setAnime re-applies the preset, so it must be the saved one
+     if(localStorage.getItem('ss_anime')==='0')setAnime(false); }catch(e){}
+$('tutSkipBtn').onclick=()=>{sfx('ui');tutSkip();togglePause();};
+$('trShowBtn').onclick=()=>{sfx('ui');togglePause();trialShowMe();};
+$('trRestartBtn').onclick=()=>{sfx('ui');togglePause();TRIAL.demo=null;trialResetAttempt();};
+$('trNextBtn').onclick=()=>{sfx('ui');togglePause();TRIAL.demo=null;trialStartTrial(TRIAL.idx+1);};
+$('trPrevBtn').onclick=()=>{sfx('ui');togglePause();TRIAL.demo=null;trialStartTrial(TRIAL.idx-1);};
 $('trLeaveBtn').onclick=()=>{sfx('ui');trialEnd();buildTrainHud();trialSyncPause();togglePause();};
 $('trOpenBtn').onclick=()=>{sfx('ui');togglePause();if(P1)trialBegin(P1.def.id);};
 $('dummyBtn').onclick=()=>{sfx('ui');
@@ -15437,7 +15541,7 @@ $('impactBtn').onclick=()=>{sfx('ui');POSTFX.impactOn=!POSTFX.impactOn;
   try{localStorage.setItem('ss_impact',POSTFX.impactOn?'1':'0');}catch(e){}postSync();};
 try{ if(localStorage.getItem('ss_post')==='0')POSTFX.userOff=true;
      if(localStorage.getItem('ss_impact')==='0')POSTFX.impactOn=false; }catch(e){}
-try{ if(localStorage.getItem('ss_perf')==='1')perfToggle(true); }catch(e){}
+setTimeout(()=>{try{ if(localStorage.getItem('ss_perf')==='1')perfToggle(true); }catch(e){}},0);   // after the readout itself exists
 $('gfxBack').onclick=()=>{mode='menu';show('menu');};
 $('codexBtn').onclick=()=>{codexSel=codexSel||ROSTER[0].id;openCodex();sfx('ui');};
 $('codexBack').onclick=()=>{mode='menu';show('menu');};
@@ -15458,7 +15562,7 @@ function storyRestore(){
   }
   if(n>=STORY.length){['kaelum','kairosyth','karialia','sythabsolute'].forEach(id=>profile.unlocked.add(id));grantDivinePath(true);}
 }
-$('cheatInput').addEventListener('keydown',e=>{if(e.key==='Enter')applyCheat();e.stopPropagation();});
+$('cheatInput').addEventListener('keydown',e=>{if(e.key==='Enter')applyCheat();else if(e.key==='Escape')$('cheatBack').click();e.stopPropagation();});
 /* cheat-only fighters stay off every list until their code is entered (saved between visits) */
 function hiddenFighter(c){return !!(c&&c.cheatOnly&&!profile.cheatFusion);}
 try{if(localStorage.getItem('ss_mfusion')==='1'){profile.cheatFusion=true;profile.unlocked.add('mfusion');}}catch(e){}
@@ -15524,7 +15628,8 @@ function buildControls(){
   $('ctrlMode').textContent=(mode==='fight')
     ? (fz?'FIGHTER ARCADE — 2D · CLICK A KEY TO REBIND':'3D ARENA · CLICK A KEY TO REBIND')
     : 'CLICK A KEY TO REBIND';
-  const rows=BIND_INFO.map(([a,label,desc])=>{
+  const GONE={'FIGHTER ARCADE':1,superDash:1,throw:1,reflect:1,fuse:1,slot1:1,slot2:1,slot3:1,tagNext:1};   // 3v3 only
+  const rows=BIND_INFO.filter(r=>fz||!GONE[r[0]]).map(([a,label,desc])=>{
     if(label===null)return '<div class="ctrlSec">'+a+'</div>';
     const conflict=bindConflict(a);
     return '<div class="ctrlRow">'
@@ -15540,7 +15645,7 @@ function buildControls(){
     :[['✕','Light — your four-hit M1 string'],['○','Medium'],['□','Heavy (launch)'],['□ + ✕','Signature move'],
       ['△','Ki blast (hold to charge)'],['R2 + ✕ ○ □ △','Special attacks — four per fighter (hold R2)'],['L2','Guard (hold)'],
       ['R1','Dragon dash (hold) · pursue after a launch'],['L1','Vanish · revenge counter while staggered'],
-      ['L-STICK','Move'],['R-STICK ↕','Rise / descend'],['D-PAD ↑','Charge Ki (hold)'],['D-PAD ↓','Homing volley · tag in Team Battle'],
+      ['L-STICK','Move'],['R-STICK ↕','Rise / descend'],['D-PAD ↑','Charge Ki (hold)'],['D-PAD ↓','Homing volley'],
       ['D-PAD ←','Sonic sway'],['D-PAD →','Nova burst'],['L3','Transform'],['TOUCHPAD','Divine path'],['R3','Ultimate'],
       ['CREATE','Sparking! mode'],['OPTIONS','Pause']]);
   $('ctrlBody').innerHTML=rows
@@ -15843,7 +15948,7 @@ function renderFighterImage(def,skinId,kind,form){
   const ob=model.parts.outlineByType;
   if(ob)Object.keys(ob).forEach(k=>{try{ob[k].dispose();}catch(e){}});
   if(model.parts.glowMat)try{model.parts.glowMat.dispose();}catch(e){}
-  ps.remove(model.group);
+  ps.remove(model.group);freeShapes(model.group);
   PORTRAIT_CACHE.set(key,url);
   // keep the newest renders; a Map iterates oldest-first
   while(PORTRAIT_CACHE.size>72)PORTRAIT_CACHE.delete(PORTRAIT_CACHE.keys().next().value);
@@ -15888,7 +15993,7 @@ function csDefaultSkin(def,side){
   return other?other.id:null;
 }
 function openSelect(){
-  mode='select';selStep=0;selP1=null;selP2=null;CS.step=0;
+  mode='select';selStep=0;selP1=null;selP2=null;CS.step=0;hoverArm();
   const team=(fightMode==='team'||fightMode==='fighterz');
   if(team){teamP1=[];teamP2=[];updateTeamTitle();}
   else $('selTitle').textContent='CHOOSE YOUR FIGHTER';
@@ -15916,7 +16021,7 @@ function buildGrid(){
     const nm=document.createElement('div');nm.className='tn';nm.textContent=c.nm;t.appendChild(nm);
     if(!profile.unlocked.has(c.id))t.classList.add('locked');
     if(team&&teamP1.includes(c))t.classList.add('sel');
-    t.onmouseenter=()=>{if(csActive())csMove(i);};
+    t.onmousemove=t.onmouseenter=()=>{if(csActive()&&HOVER.ok&&CS.idx!==i)csMove(i);};
     t.onclick=()=>{csMove(i);csConfirm();};
     g.appendChild(t);
   });
@@ -16203,6 +16308,7 @@ const DIFF_LOOK=[
 const DF={idx:1,rivals:[]};
 function dfActive(){const el=$('diffSel');return !!el&&el.style.display==='flex';}
 function openDiffSel(){
+  hoverArm();
   DF.idx=arcadeDiff;
   const def=selP1,skin=profile.equipped[def.id]||null;
   $('dfx').style.setProperty('--accL',csHex(def.blast||0xffb020));
@@ -16228,7 +16334,7 @@ function openDiffSel(){
     const b=document.createElement('div');b.className='dfBar';b.style.setProperty('--c',K.col);
     b.innerHTML='<div class="in"><div class="t">'+D.nm+'</div><div class="s">'+K.sub+'</div><div class="pips">'
       +[0,1,2,3].map(k=>'<i class="pip'+(k<K.pips?' on':'')+'"></i>').join('')+'</div></div>';
-    b.onmouseenter=()=>dfMove(i);
+    b.onmousemove=b.onmouseenter=()=>{if(HOVER.ok)dfMove(i);};
     b.onclick=()=>{dfMove(i);dfConfirm();};
     L.appendChild(b);
   });
@@ -17372,6 +17478,7 @@ function cineDropActors(){
     const ob=m.parts&&m.parts.outlineByType;if(ob)Object.keys(ob).forEach(k=>{try{ob[k].dispose();}catch(e){}});
     scene.remove(m.group);
   });
+  CINE.actors.forEach(a=>freeShapes(a.model.group));
   CINE.actors=[];
 }
 // ---- shots: each is a cut, then a slow move inside it ----
@@ -17993,7 +18100,7 @@ function loopBody(){
     checkEnd();
   }
   if(over&&!paused&&(mode==='fight'||mode==='result')&&P1&&P2)animateResult(CINE.rawDt);
-  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);if(mode==='fight')updateCamera(dt);}
+  if(!paused){updateParticles(dt);updateGhosts(dt);updateRings(dt);updateStreaks(dt);updatePebbles(dt);if(mode==='fight'&&P1&&P2)updateLaunchTrails(dt);updateAssistGhosts(dt);updateImpactFlashes(dt);updateSnow(dt);updateCrowd(dt);if(mode==='fight')updateCamera(dt);if(!UC.on&&camera.position.y<.5)camera.position.y=.5;}
   if(P1&&P2){
     [[P1,'hp1','hpb1','hpd1','hpa1'],[P2,'hp2','hpb2','hpd2','hpa2']].forEach(([f,fid,bid,did,aid])=>{
       // stacked bars: each drains in turn, revealing the one beneath
