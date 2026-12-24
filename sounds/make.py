@@ -42,6 +42,9 @@ def bash(k=1,d=.2,tau=.04,g=5):                 # the hollow, over-driven "BASH"
     x=2.2*reso(n,330*k,2.2)+2.0*reso(n,560*k,2.6)+1.7*reso(n,940*k,3)+1.0*reso(n,1650*k,3)
     return nrm(drive(nrm(x),g)*dec(d,tau*1.5))
 def body(f0,f1,tp,d,tau,g=2.2): return nrm(drive(np.sin(ph(glide(d,f0,f1,tp))),g)*dec(d,tau,.001))
+def thud(k,d,tau):                              # a big slab being struck: low, thick, over-driven
+    n=noise(d)*dec(d,tau,.0015); x=2.4*reso(n,115*k,1.6)+2.2*reso(n,185*k,1.8)+1.3*reso(n,280*k,2)
+    return nrm(lp(drive(nrm(x),4.5),1100)*dec(d,tau*1.6))
 def zip_(f0,f1,tp,d,tau):                       # a falling electric edge, buried in the smack
     p=ph(glide(d,f0,f1,tp)); return nrm(np.sin(p+2.4*np.sin(p*1.41))*dec(d,tau))
 def gate(d,lo,hi,hold):                         # room sound that is cut off instead of fading: the 80s-90s anime tail
@@ -49,19 +52,20 @@ def gate(d,lo,hi,hold):                         # room sound that is cut off ins
         x=bp(noise(d),lo,hi); t=T(d); return x*np.minimum(1,t/.004)*np.exp(-t/(hold*1.3))*(1/(1+np.exp((t-hold)/.009)))
     return st(one)
 def punch(k,w):
-    dur={0:.36,1:.58,2:.95,3:1.5}[w]; m=Mix(dur)
-    m.put(crack(k,3+w,.0038+.0012*w,.006+.0012*w),0,[.85,.9,.95,1][w])
+    k*=[.94,.90,.86,.84][w]; dur={0:.42,1:.72,2:1.25,3:1.9}[w]; m=Mix(dur)
+    m.put(crack(k,3+w,.0038+.0012*w,.006+.0012*w),0,[1.15,1.35,1.6,1.7][w])
     m.put(bash(k*[1.12,1,.86,.74][w],[.16,.24,.34,.45][w],[.028,.042,.060,.080][w],[4,5,6,7][w]),.0015,[1.25,1.5,1.6,1.6][w])
-    m.put(body([300,270,250,230][w]*k,[95,78,62,50][w],[.018,.022,.028,.034][w],[.16,.26,.42,.6][w],[.045,.075,.12,.17][w]),.001,[.42,.52,.6,.65][w])
+    m.put(body([280,250,225,205][w]*k,[82,68,54,46][w],[.024,.030,.038,.045][w],[.26,.40,.62,.85][w],[.065,.105,.165,.23][w],3.2),.001,[.85,1.05,1.15,1.2][w])
+    m.put(thud(k,[.2,.3,.45,.6][w],[.040,.062,.095,.13][w]),.002,[.75,.95,1.1,1.15][w])                 # the chest of it: heard even on small speakers
     m.put(zip_([2600,2300,2000,1800][w]*k,[260,210,170,130][w],[.012,.016,.022,.03][w],.14,.022+.008*w),0,.30)
     m.put(gate([.2,.34,.5,.7][w],320,[5200,4600,4200,3800][w],[.075,.13,.21,.30][w]),.006,[.30,.40,.46,.48][w])
     if w>=1: m.put(crack(k*.8,2,.006,.010),.026,.28)                                    # knuckles, then the follow-through
     if w>=2:
-        m.put(body(120*k,36,.07,.75,.20,1.7),.004,.62)                                    # weight
+        m.put(body(118*k,34,.08,1.1,.30,2.4),.004,.85)                                    # weight
         m.put(lp(bash(k*.6,.4,.09,6),900),.012,.55)
         e=lp(bash(k*.95,.3,.05,4),2400); m.put(e,.135,.20,-.7); m.put(e*.8,.215,.13,.7)    # the hit coming back off the cliffs
     if w>=3:
-        m.put(body(105*k,27,.11,1.3,.36,1.6),.035,.75)                                   # a second, lower detonation: "do-DOON"
+        m.put(body(105*k,29,.13,1.7,.50,2.2),.045,1.0); m.put(thud(.8*k,.7,.16),.045,.8)                                   # a second, lower detonation: "do-DOON"
         m.put(st(lambda:lp(noise(1.3),420)*dec(1.3,.30,.02)*3),.035,.55)
         m.put(st(lambda:svf(noise(1.0),glide(1.0,3200,240,.20),1.2)*dec(1.0,.24,.01)),.02,.75)   # the air tearing away
         n=np.zeros(int(1.1*SR)); 
@@ -69,7 +73,7 @@ def punch(k,w):
             i=int((.09+R.exponential(.2))*SR); x=bp(noise(.03),700,4200)*dec(.03,.005)*R.uniform(.2,1)
             if i+len(x)<len(n): n[i:i+len(x)]+=x
         m.put(n,0,.22,.2)                                                                  # rock chips
-    x=drive(m.b/np.max(np.abs(m.b)),[1.9,2.1,2.3,2.4][w]); x=hp(x,45); x=lp(x,12500,1)
+    x=drive(m.b/np.max(np.abs(m.b)),[2.5,2.8,3.0,3.1][w]); x=hp(x,34); x=lp(x,12500,1)
     return fade(nrm(x,.94),.05)
 def swish(d,f0,fp,f1,q,low=0,tw=0):
     t=T(d)/d; f=np.where(t<.55,f0*(fp/f0)**(t/.55),fp*(f1/fp)**((t-.55)/.45)); env=np.sin(np.pi*t**.8)**2.2
