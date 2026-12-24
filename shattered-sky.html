@@ -2710,7 +2710,7 @@ const ROSTER=[
   body:{SH:1.16,CH:1.12,WA:0.88,HIP:1.0,ARM:1.16,LEG:1.14,NECK:1.18,HEAD:1.0},
   blast:0x9ad8ff,stats:{hp:1.1,atk:1.25,spd:1.18,kig:1.15},trait:null,noAura:true,
   volleyName:'TWIN RAIN',burstName:'MERGED BURST',
-  ultName:'PURIFICATION BALL',ultStyle:'purify',
+  ultName:'PURIFICATION CLEAVE',ultStyle:'purify',
   /* A fusion starts where its halves were already strong: base Karialia hits
      as hard and takes hits as well as Kairo in Cinder Storm (2.99 damage after
      his 1.25 attack, durability tier 3). His forms climb from there. */
@@ -11826,7 +11826,7 @@ kairosyth:p=>[uIntro('ch',{ang:-.35,h:-.08,roll:-.08,dist:1.4}),
  {d:.95,on:p=>{uBg(p,1,p.c1,p.c2);p.ms.forEach(m=>m.visible=false);uP(p,p.f,-40,20,0);uP(p,p.foe,0,20,0);p.S=p.S.concat(Array.from({length:18},(_,i)=>uAdd(p,'hollow',1,i%2?0xff3a7a:0x9a2050,{ink:0x100006})));p.S.forEach(m=>m.visible=true);},cam:(p,k)=>uC(p,5.5,21.6+k,6.5-k*2,0,21.5,0,52,-.16),
   tick:(p,k,dt,t)=>{p.S.forEach((m,i)=>{const a=i*2.4,u=((t*1.9+i*.031)%1),r=15*(1-uI(u));m.position.copy(uV(p,Math.cos(a)*r,21.5+Math.sin(i*1.3)*r*.5,Math.sin(a)*r));m.rotation.x+=dt*8;m.scale.setScalar(1.1);});if(uEvery(p,.115)){uHit(p,.42/8,IMPACT.super);kBurst('hollow',kChest(p.foe),4,[0xff3a7a,0x1a0a14],{size:.3,sp:12,g:0});uRing(p,kChest(p.foe),null,.4,5,p.c1,.25);shake(.3);}}},
  uImplode({q:.58,on:p=>p.ms.forEach(m=>m.visible=false)}),uAfter('ch',{turn:.92})],
-/* KARIALIA — PURIFICATION BALL: the blade first, all of it, and then what is left of the blade goes into one small quiet ball */
+/* KARIALIA — PURIFICATION CLEAVE: the blade first, all of it, and then what is left of the blade goes into one small quiet ball */
 karialia:p=>{const R=0xff4a4a,B=0x5aa8ff,Y=KIB.y,A=KIB.a,W=KIB.w,YC=[Y,A,W];
  const sword=(p,az,el,len,flat)=>{p.H=uniHold(p.f,p.G,az,el,len,p.ldt||.016,flat);return p.H;};
  // ten cuts: where he stands (turn, height), and how the blade goes through [el0,el1,az0,az1,flat]
