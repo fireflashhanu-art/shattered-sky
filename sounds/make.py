@@ -75,6 +75,40 @@ def punch(k,w):
         m.put(n,0,.22,.2)                                                                  # rock chips
     x=drive(m.b/np.max(np.abs(m.b)),[2.5,2.8,3.0,3.1][w]); x=hp(x,34); x=lp(x,12500,1)
     return fade(nrm(x,.94),.05)
+# ---------- THE "DOSH": a smack that swoops down in pitch, a hollow knock, old-TV crunch, a quick echo ----------
+STYLE='A'                                       # A classic   B crunchy   C huge
+SW=dict(A=dict(q=3.4,top=2300,bot=360,tau=.030,knock=1.15,thud=.62,drv=3.2,air=7600,echo=.30,room=.42),
+        B=dict(q=2.0,top=3300,bot=560,tau=.034,knock=.55,thud=.55,drv=5.0,air=9000,echo=.20,room=.55),
+        C=dict(q=3.0,top=1900,bot=230,tau=.046,knock=.85,thud=.95,drv=3.0,air=6800,echo=.42,room=.60))
+def chop(k,d,q,top,bot,tau,dk):                 # the voice of it: noise squeezed through a falling mouth
+    n=noise(d); f=glide(d,top*k,bot*k,tau); x=svf(n,f,q)+.22*svf(n,f*1.9,q*1.2)+.45*svf(noise(d),f*.55,1.6)
+    return nrm(drive(nrm(x*(.45+.55*np.minimum(1,T(d)/.012))*dec(d,dk,.0008)),2.6)*dec(d,dk*1.8))
+def knock(k,d,dk):                              # hollow, almost a wooden "tok", under the noise
+    p=ph(glide(d,880*k,255*k,.016)); return nrm(drive(np.sin(p+1.3*np.sin(p*1.51)),2)*dec(d,dk,.0006))
+def plate(x,d,tau,lo,hi):                       # a bright room, only for the tail
+    n=int(d*SR); out=[]
+    for c in range(2):
+        ir=bp(noise(d),lo,hi)*np.exp(-T(d)/tau); ir[:int(.007*SR)]=0; out.append(sg.fftconvolve(x,ir))
+    y=np.stack(out); return y/np.max(np.abs(y))
+def dosh(k,w):
+    S_=SW[STYLE]; k=k*[1.06,.98,.88,.80][w]; dur=[.34,.55,1.15,1.9][w]; m=Mix(dur); g=[1,1.35,1.9,2.4][w]
+    dk=[.044,.062,.095,.13][w]*(1.25 if STYLE=='C' else 1); L=min(dur,.14+.14*w)
+    c=chop(k,L,S_['q'],S_['top'],S_['bot'],S_['tau']*g**.7,dk); kn=knock(k,L,[.026,.036,.055,.075][w])
+    main=c*1.25+kn*.62*S_['knock']
+    m.put(crack(k,2,.003,.004),0,.42); m.put(main*.5,0,1)                                 # "b-" ...
+    lag=[.011,.015,.020,.024][w]; m.put(main,lag,1.15); m.put(crack(k*.7,3,.004,.006),lag,.38)   # ... "-DOSH"
+    m.put(thud(k,[.2,.3,.45,.6][w],[.036,.055,.09,.13][w]),lag*.5,S_['thud']*[.8,1,1.15,1.25][w])
+    m.put(body([260,240,215,195][w]*k,[92,78,62,50][w],[.022,.028,.036,.045][w],[.22,.34,.6,.9][w],[.05,.08,.14,.21][w],3),lag*.5,S_['thud']*[.7,.9,1.05,1.15][w])
+    dry=main; pl=plate(dry,[.16,.3,.8,1.4][w],[.05,.09,.22,.40][w],350,5200); m.put(pl,lag+.008,S_['room']*[.45,.7,1,1.15][w])
+    if w>=1:
+        e=lp(main,3000); m.put(e,lag+.092,S_['echo']*[0,.6,1,1][w],-.55)
+        if w>=2: m.put(lp(e,1900),lag+.184,S_['echo']*.6,.55); m.put(lp(e,1300),lag+.276,S_['echo']*.32,-.3)
+    if w>=2:                                    # the big ones burst: "-GOOOSH"
+        t2=[0,0,.13,.26][w]; m.put(st(lambda:svf(noise(1.1),glide(1.1,2900*k,220,t2*.9),1.0)*dec(1.1,t2*1.25,.004)),lag,[0,0,.75,1.05][w])
+    if w>=3:
+        m.put(body(105*k,30,.12,1.5,.42,2.2),.05,.85); m.put(chop(k*.62,.5,1.6,2600,220,.09,.15),.06,.7)
+    x=drive(m.b/np.max(np.abs(m.b)),S_['drv']); x=hp(x,46); x=lp(x,S_['air'],2); x=x+.35*bp(x,700,2600,1)   # the old-broadcast mid push
+    return fade(nrm(drive(nrm(x),1.3),.95),.05)
 def swish(d,f0,fp,f1,q,low=0,tw=0):
     t=T(d)/d; f=np.where(t<.55,f0*(fp/f0)**(t/.55),fp*(f1/fp)**((t-.55)/.45)); env=np.sin(np.pi*t**.8)**2.2
     m=Mix(d); a=svf(noise(d),f,q)*env; b=svf(noise(d),f*1.6,q*1.4)*env
@@ -188,14 +222,15 @@ def ignite():                                   # a short power flare: Sparking,
     m.put(choir(d,[50,57,62],1)*np.minimum(1,t/.08)*np.exp(-t/.4),0,.35); return fade(nrm(drive(nrm(m.b),2),.92),.25)
 
 S={}
-for i,k in enumerate((1.0,1.13,.9,1.06)): S['hitL%d'%(i+1)]=lambda k=k:punch(k,0)
-for i,k in enumerate((1.0,1.1,.91)): S['hitM%d'%(i+1)]=lambda k=k:punch(k,1)
-for i,k in enumerate((1.0,1.09,.92)): S['hitH%d'%(i+1)]=lambda k=k:punch(k,2)
-for i,k in enumerate((1.0,.92)): S['hitS%d'%(i+1)]=lambda k=k:punch(k,3)
+for i,k in enumerate((1.0,1.13,.9,1.06)): S['hitL%d'%(i+1)]=lambda k=k:dosh(k,0)
+for i,k in enumerate((1.0,1.1,.91)): S['hitM%d'%(i+1)]=lambda k=k:dosh(k,1)
+for i,k in enumerate((1.0,1.09,.92)): S['hitH%d'%(i+1)]=lambda k=k:dosh(k,2)
+for i,k in enumerate((1.0,.92)): S['hitS%d'%(i+1)]=lambda k=k:dosh(k,3)
 S.update(swL=lambda:swish(.15,900,4600,1900,2.6),swL2=lambda:swish(.17,1100,5400,1700,3),swK=lambda:swish(.24,500,2900,700,2.2,.5),swH=lambda:swish(.30,380,3300,420,1.9,.9,.35),
  ki1=lambda:ki(1),ki2=lambda:ki(1.12),ki3=lambda:ki(.9),kiC=kibig,vol1=lambda:vol(1),vol2=lambda:vol(1.12),
  bmV=lambda:boom(0),bmK=lambda:boom(1),bmC=lambda:boom(2),beamGo=beamgo,beamLp=beamloop,beamEnd=beamend,tf1=lambda:transform(False),tf2=lambda:transform(True),ignite=ignite)
 if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1] in SW: STYLE=sys.argv.pop(1)
     only=sys.argv[1:]; js=json.load(open(D+'/sounds.json')) if os.path.exists(D+'/sounds.json') and only else {}
     from scipy.io import wavfile
     for i,(k,f) in enumerate(S.items()):
