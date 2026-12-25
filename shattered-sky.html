@@ -8639,7 +8639,7 @@ function melee(f,heavy,med){
   f.windup=move.wu||(heavy?0.22:med?0.16:(ender?0.15:0.12));
   f.pendingAtk={heavy,med,move,m1i};
   const d=f.pos.distanceTo(f.foe.pos);
-  if(d<7+(move.reach||0)){const dir=f.foe.pos.clone().sub(f.pos).normalize();
+  if(d<7+(move.reach||0)+jFar(f)){const dir=f.foe.pos.clone().sub(f.pos).normalize();
     f.vel.addScaledVector(dir,move.lunge!==undefined?move.lunge:(heavy?10:ender?9:7));}
   const st=MELEE[f.def.id]||'punch';
   if(st==='flurry')f.atkCd*=0.8;
@@ -9342,6 +9342,8 @@ Object.assign(KSHAPE,{
   fist:()=>kPlate([[-.42,-.9],[.42,-.9],[.60,-.25],[.62,.45],[-.62,.45],[-.60,-.25]],.46,0,-.1).concat(...[-.45,-.15,.15,.45].map((x,i)=>kAt(kSpin(4,.21,.36+(i%3?.10:0),.75),x,.42,.12)),kRotZ(kAt(kSpin(4,.19,.42,.62),-.05,-.05,.40),1.25)),
   shell:()=>kPlate([[-.14,-.75],[.14,-.75],[.30,-.45],[.78,.05],[.70,.42],[.48,.40],[.40,.72],[.16,.62],[0,.88],[-.16,.62],[-.40,.72],[-.48,.40],[-.70,.42],[-.78,.05],[-.30,-.45]],.22,0,-.15)
 });
+/* White Dawn's arms go further than the cord does; the hit and the drawing both ask here */
+const jFar=f=>f.def.id==='jiro'&&f.model.parts.skyOn?1.6:0;
 const jIs=f=>!!(f&&f.model&&f.model.parts.jarm);
 /* side 1 = his aR arm, -1 = aL. to: world point · k: how far out, 0..1 · s: size of the fist */
 function jArm(f,side,to,k,s,bend){if(!jIs(f))return;const a=f.model.parts.jarm[side];a.to=(a.to||KV()).copy(to);a.want=k;a.s=s||1;a.bend=bend||0;a.live=2;}
@@ -9383,7 +9385,7 @@ function jBuild(f){const P=f.model.parts,A={};[1,-1].forEach(side=>{const F=jFis
 function jTick(f,dt){const P=f.model.parts;if(!P.hands||f.def.id!=='jiro')return;jSkyTick(f,dt);const SKY=P.skyOn?1.35:1;if(!P.jarm)jBuild(f);
   const S=f.strike,PZ=S&&STRIKE_POSES[S.kind];
   if(PZ&&PZ.st&&f.foe&&S.t<S.T+(S.heavy?.12:.07)+S.rec*.7){const u=(S.t-S.T*.45)/(S.T*.5),b=(S.t-S.T-(S.heavy?.12:.07))/(S.rec*.65),k=u<=0?0:b>0?1-uE(b):uE(Math.min(1,u));
-    if(k>0)(PZ.st2?[1,-1]:[S.hand||1]).forEach(h=>{if(P.jarm[h]&&!P.jarm[h].live){const to=kChest(f.foe,1.5+(PZ.sy||0)),w=kChest(f,1.5),d=to.sub(w),L=d.length(),m=PZ.st+(S.sig?3:0);
+    if(k>0)(PZ.st2?[1,-1]:[S.hand||1]).forEach(h=>{if(P.jarm[h]&&!P.jarm[h].live){const to=kChest(f.foe,1.5+(PZ.sy||0)),w=kChest(f,1.5),d=to.sub(w),L=d.length(),m=PZ.st+jFar(f)+(S.sig?3:0);
       if(PZ.st2)to.addScaledVector(kSide(kFlat(f,f.foe)),h*.28);jArm(f,h,w.add(d.multiplyScalar(Math.min(1,m/Math.max(.1,L)))),k,1+.45*k*(S.heavy?1.35:1)*SKY,PZ.bn?PZ.bn*h:0);}});}
   if(P.skyOn&&PZ&&PZ.st&&S.heavy&&f.foe&&S.t<S.T*.45){const h=S.hand||1,b=kFlat(f,f.foe),q=uE(S.t/(S.T*.3));[h,PZ.st2?-h:0].forEach(h=>h&&P.jarm[h]&&jArm(f,h,kChest(f,1.7).addScaledVector(b,-2.6).addScaledVector(kSide(b),h*.7),q,1+.3*q));}
   const open=f.beamCharge>0||(f.beam&&f.beam.owner===f),z=f.model.group.scale.y||1;let up=false;
@@ -9706,7 +9708,7 @@ const KSTR={
  drakkon:[kSt('Rake'),kSt('Rend'),kSt('Both Claws',{hits:2}),kSt('Tail of Ash',{reach:.8,on:(f,o)=>kBurnOn(f,o,1,.6)}),kSt('Horn'),kSt('Wyrm Rise')],
  miraj:[kSt('Both Hands',{hits:2}),kSt('As Above, So Below'),kSt('Double Image',{side:9}),kSt('Vanishing Point'),kSt('Split Reflection',{hits:2}),kSt('Heat Haze')],
  volta:[kSt('Contact'),kSt('Static'),kSt('Arc'),kSt('Thunderclap',{on:(f,o)=>kStun(o,.6)}),kSt('Ground Wire',{on:(f,o)=>{kZap(kGround(f.pos),kGround(o.pos),0x4aeaff,.14,.16,.4);}}),kSt('Lightning Rod')],
- jiro:[kSt('Hiya',{reach:2.6,lunge:4}),kSt('Over Here',{reach:2.6,lunge:5}),kSt('Long Way Round',{reach:2.2,lunge:5,side:5}),kSt('Both Barrels',{reach:2.4,lunge:6}),kSt('C\'mere',{reach:3,lunge:3,kb:-6}),kSt('Up You Go',{reach:1.6,lunge:9})],
+ jiro:[kSt('Hiya',{reach:5,lunge:4}),kSt('Over Here',{reach:5,lunge:5}),kSt('Long Way Round',{reach:4.6,lunge:5,side:5}),kSt('Both Barrels',{reach:4.8,lunge:6}),kSt('C\'mere',{reach:5.6,lunge:3,kb:-6}),kSt('Up You Go',{reach:3.8,lunge:9})],
  mfusion:[kSt('Hands on Hips'),kSt('No Look'),kSt('Backheel Encore'),kSt('Curtain Call'),kSt('Bicycle, for the Fans'),kSt('Standing Ovation')]
 };
 for(const id in KSTR){const M=MOVES[id],K=KSTR[id];if(!M)continue;M.m1.forEach((m,i)=>Object.assign(m,K[i]));Object.assign(M.med,K[4]);Object.assign(M.heavy,K[5]);}
@@ -10431,24 +10433,24 @@ volta:[
 ],
 /* ===== JIRO — the one nobody came for. He came out by himself, and he is delighted to meet you ===== */
 jiro:[
- {nm:'COME SAY HI',ki:15,cd:3,r:[3,20],d:'One hand crosses the arena, takes them by the collar and brings them back to his forehead',
+ {nm:'COME SAY HI',ki:15,cd:3,r:[3,26],d:'One hand crosses the arena, takes them by the collar and brings them back to his forehead',
   po:['s',[-1.55,-.05,-.05,-.5,.7,-1.6,-.8,.9,.6,.1,.1,.25,.75,0,-.15],{}],T:.10,rec:.7,
-  run(f,foe){f.sigLock=.75;const R=21,far=f.pos.distanceTo(foe.pos)>R;let got=0;
+  run(f,foe){f.sigLock=.75;const R=27,far=f.pos.distanceTo(foe.pos)>R;let got=0;
    kRun(f,.85,(p,dt)=>{if(f.stun>0)return true;const c=kChest(foe),u=(p.t-.06)/.16;if(p.t<.06)return;
     if(!got){const k=uE(u);const e=far?kChest(f).addScaledVector(kFlat(f,foe),R):c;jArm(f,1,e,k,1.5);if(u>=1){if(far||!kHit(f,foe,4,0,IMPACT.medium,{at:f.pos})){f.sigLock=.2;sigWhiff(f,.3);return true;}got=p.t;kHold(foe,.7);kArc(c,kFlat(foe,f),UPV,1.3,0xff8a4a,.2);kBurst('shell',c,4,[0x2ae8c8,0xff8a4a],{size:.16,sp:6,g:4});sfx('swing',{kind:'hook',heavy:true,pos:foe.pos});}return;}
     const q=Math.min(1,(p.t-got)/.22),d=kFlat(foe,f);if(q<1){const r=foe.pos.distanceTo(f.pos);if(r>1.9)foe.pos.addScaledVector(f.pos.clone().sub(foe.pos).normalize(),Math.min(r-1.8,dt*(26+r*5)));foe.vel.set(0,0,0);kStun(foe,.3);jArm(f,1,kChest(foe),1,1.4);if(kEvery(p,.04))spawnGhost(foe,{color:0x2ae8c8,opacity:.35,life:.18});return;}
     if(!p.h){p.h=1;kAct(f,'s1b',.05,1,.25);const h=kChest(foe,2.1);if(kHit(f,foe,11,15,IMPACT.smash))kUp(foe,7);kStars(h,0xff8a4a,10,3);spawnRing(h,0xffffff,{billboard:true,from:.3,grow:4,life:.22});kBurst('shell',h,9,[0x2ae8c8,0xff8a4a,0xfff0d8],{size:.24,sp:11,g:8});shake(.6);f.sigLock=.15;}
     if(p.t-got>.4)return true;});}},
- {nm:'MERRY-GO-ROUND',ki:25,cd:7,r:[0,10],d:'Takes hold with both hands and spins. When he is dizzy enough, he lets go',
+ {nm:'MERRY-GO-ROUND',ki:25,cd:7,r:[0,14],d:'Takes hold with both hands and spins. When he is dizzy enough, he lets go',
   po:['o',[-1.5,.25,0,-1.5,.25,0,-.2,.35,.35,.25,.35,-.20,0,0,-.08],{}],T:.10,rec:1.3,
-  run(f,foe){const R=11;if(f.pos.distanceTo(foe.pos)>R||!kHit(f,foe,3,0,IMPACT.medium,{at:f.pos})){kRun(f,.3,p=>{const s=kSide(kFlat(f,foe));[1,-1].forEach(h=>jArm(f,h,kChest(f).addScaledVector(kFlat(f,foe),R*.8).addScaledVector(s,h*.5),Math.sin(p.t/.3*Math.PI),1.3));});sigWhiff(f,.4);return;}
-   const C=f.pos.clone(),d=kFlat(f,foe),a0=Math.atan2(d.x,d.z),fz=isFZ();f.sigLock=1.35;f.armorT=Math.max(f.armorT||0,1.05);let r=Math.min(8,Math.max(3,foe.pos.distanceTo(f.pos)));
+  run(f,foe){const R=15;if(f.pos.distanceTo(foe.pos)>R||!kHit(f,foe,3,0,IMPACT.medium,{at:f.pos})){kRun(f,.3,p=>{const s=kSide(kFlat(f,foe));[1,-1].forEach(h=>jArm(f,h,kChest(f).addScaledVector(kFlat(f,foe),R*.8).addScaledVector(s,h*.5),Math.sin(p.t/.3*Math.PI),1.3));});sigWhiff(f,.4);return;}
+   const C=f.pos.clone(),d=kFlat(f,foe),a0=Math.atan2(d.x,d.z),fz=isFZ();f.sigLock=1.35;f.armorT=Math.max(f.armorT||0,1.05);let r=Math.min(14,Math.max(3,foe.pos.distanceTo(f.pos)));
    kRun(f,1.4,(p,dt)=>{if(p.t<1.02){const u=p.t/1.02,a=a0+uI(u)*TAU*2.0+u*TAU*1.0;r+=((3.8+u*1.6)-r)*Math.min(1,8*dt);f.pos.x=C.x;f.pos.z=C.z;f.vel.set(0,f.grounded?0:Math.max(0,f.vel.y),0);
      foe.pos.set(C.x+Math.sin(a)*r,C.y+.4+u*2.2,fz?C.z:C.z+Math.cos(a)*r);foe.vel.set(0,0,0);kStun(foe,.4);const s=KV(Math.cos(a),0,-Math.sin(a));[1,-1].forEach(h=>jArm(f,h,kChest(foe).addScaledVector(s,h*.35),1,1.25));
      if(kEvery(p,.05)){spawnGhost(foe,{color:0x2ae8c8,opacity:.4,life:.2});kArc(kChest(f,1.4+u),KV(Math.sin(a),0,Math.cos(a)),KV(-Math.cos(a),.05,Math.sin(a)).negate(),r*.95,p.n++%2?0xff8a4a:0x2ae8c8,.2,{sp:9});}
      if(kEvery2(p,.3))kHit(f,foe,2,0,IMPACT.light,{dodge:false});if(p.t>.6)f._yell=.2;return;}
     if(!p.h){p.h=1;const o=kFlat(f,foe);kAct(f,'m4',.05,1,.35);kStun(foe,.3);if(kHit(f,foe,11,30,IMPACT.super,{dodge:false}))kUp(foe,9);const c=kChest(foe);spawnRing(c,0x2ae8c8,{face:o,from:.6,grow:7,life:.35});spawnStreak(kChest(f),c.clone().addScaledVector(o,7),0xffffff,.5,.2,.8);kBurst('shell',c,12,[0x2ae8c8,0xff8a4a,0xfff0d8],{size:.26,sp:12,dir:o,push:12,g:5});shake(.8);f.sigLock=.3;}});}},
- {nm:'SURPRISE!',ki:25,cd:6,r:[3,26],d:'Punches straight down. A moment later the same fist comes up under your feet, and it has grown',
+ {nm:'SURPRISE!',ki:25,cd:6,r:[3,32],d:'Punches straight down. A moment later the same fist comes up under your feet, and it has grown',
   po:['u',[-.35,.05,-.05,-1.5,.9,-1.2,-.7,1.35,-.2,.25,1.25,.75,.2,0,-.5],{}],T:.14,rec:.75,
   run(f,foe){let at=null;f.sigLock=.8;const m=kMesh('fist',.01,0x2ae8c8,{ink:0x04302c,glow:0x2ae8c8});m.position.set(f.pos.x,-9,f.pos.z);
    const c1=kMesh('cord',.01,0x2ae8c8,{glow:false,ink:0x04302c});c1.position.copy(m.position);const g0=kGround(f.pos).addScaledVector(kFlat(f,foe),.9);scene.add(m,c1);
@@ -10458,9 +10460,9 @@ jiro:[
     if(!at&&p.t>.44){at=kGround(foe.pos,0);spawnRing(at,0xff8a4a,{from:2.4,grow:-1.9,life:.2});}
     if(at&&p.t>.60){const u=uE((p.t-.60)/.12),o=uI((p.t-.95)/.26),h=(5.6*u)*(1-o);m.position.set(at.x,h-1.6,at.z);m.scale.setScalar(2.1);m.rotation.y=.4;c1.position.set(at.x,-.4,at.z);c1.scale.set(.75,Math.max(.01,h-2.4),.75);c1.rotation.y=Math.floor(p.t*24)*.7;
      if(!p.h){p.h=1;shake(1);kBurst('rock',at.clone().setY(.6),12,[0x8a7a52,0x6a5c40,0x2ae8c8],{size:.34,sp:12,up:1.4,g:24,life:1});spawnRing(at.clone().setY(.1),0xffffff,{from:.6,grow:6,life:.35});addCrater(at.x,at.z,1.4);if(kFoeR(foe,at)<2.8&&foe.pos.y<6&&kHit(f,foe,18,2,IMPACT.smash,{at}))kUp(foe,16);}}},{ms:[m,c1]});}},
- {nm:'KNOCKED ALL NIGHT',ki:35,cd:9,r:[0,17],d:'That is how long he knocked on the inside of the pod before he gave up waiting and opened it himself',
+ {nm:'KNOCKED ALL NIGHT',ki:35,cd:9,r:[0,23],d:'That is how long he knocked on the inside of the pod before he gave up waiting and opened it himself',
   po:['c',[-1.5,.1,-.1,-1.5,.1,-.1,-.6,.95,.55,.15,.2,.35,0,0,-.22],{flurry:1}],T:.10,rec:1.3,
-  run(f,foe){f.sigLock=1.45;const R=18.5,N=13,G=.066;let miss=0,hp=0;const P=[];
+  run(f,foe){f.sigLock=1.45;const R=24.5,N=13,G=.066;let miss=0,hp=0;const P=[];
    kRun(f,1.65,(p,dt)=>{if(f.stun>0&&!(f.armorT>0))return true;f.vel.multiplyScalar(Math.pow(.02,dt));if(p.t<.1)return;const t=p.t-.1,i=Math.floor(t/G),c=kChest(foe);
     if(i<N){const q=(t-i*G)/G,h=i%2?-1:1;[h,-h].forEach((s,j)=>{const n=j?i-1:i,a=n*2.4,off=KV(Math.cos(a)*1.1,Math.sin(a*1.7)*.9,Math.sin(a)*1.1);const reach=kChest(f).distanceTo(c)<R;const e=reach?c.clone().add(off.multiplyScalar(j?.8:.35)):kChest(f).addScaledVector(kFlat(f,foe),R);jArm(f,s,e,j?1-q*.75:uE(q*1.6),1.35+(n%3)*.25,s*(n%3-1)*.9);});
      if(p.n<=i&&q>.5){p.n=i+1;f.strike=null;kAct(f,i%2?'m2':'m1',.03,h,.08);const at=c.clone().add(KV(KR(.6),KR(.7),KR(.6)));if(c.distanceTo(kChest(f))<R&&!miss){if(!kHit(f,foe,1.1,i%4===3?1.5:0,IMPACT.light,{dodge:i===0}))miss=i===0||foe.vanishInv>0;else{hp++;kStun(foe,.45);foe.vel.multiplyScalar(.3);spawnStarburst(at,i%2?0xff8a4a:0x2ae8c8,1.4,.12);if(i%2)kBurst('shell',at,2,[0x2ae8c8,0xff8a4a],{size:.17,sp:8,g:5});}}}
@@ -10500,7 +10502,7 @@ mfusion:[
 /* the drawings: one stance for each special */
 for(const id in KSPEC)KSPEC[id].forEach((S,i)=>{const e=S.po,o=e[2]||{};STRIKE_POSES[id+'_s'+(i+1)]={W:kPoseObj(KWIND[e[0]]),E:kPoseObj(e[1]),tr:o.tr,tilt:o.tilt,hop:o.hop||S.hop,spin:0,flip:0,own:1};});
 /* which of his drawings let go of the fist, and how far it may travel */
-[['m1',5.6],['m2',5.6],['m3',5.2],['m4',5.6,1],['md',6],['hv',4.6],['bl',2.4]].forEach(([m,st,two])=>{const z=STRIKE_POSES['jiro_'+m];z.st=st;z.st2=!!two;if(m==='m3')z.bn=1.1;if(m==='hv')z.sy=.4;if(m==='md')z.bn=-.6;});
+[['m1',8.2],['m2',8.2],['m3',7.8],['m4',8,1],['md',8.8],['hv',7],['bl',2.4]].forEach(([m,st,two])=>{const z=STRIKE_POSES['jiro_'+m];z.st=st;z.st2=!!two;if(m==='m3')z.bn=1.1;if(m==='hv')z.sy=.4;if(m==='md')z.bn=-.6;});
 function updateFinishers(dt){
   for(let i=finSeq.length-1;i>=0;i--){
     const p=finSeq[i];
@@ -11055,7 +11057,7 @@ function resolveMelee(f,dt){
       return;
     }
     const mv=a.move||{}, ender=a.m1i===3;
-    if(d<2.8+f.def.size+(mv.reach||0)&&f.foe.vanishInv<=0){
+    if(d<2.8+f.def.size+(mv.reach||0)+jFar(f)&&f.foe.vanishInv<=0){
       // a guarding opponent collapses the rush instead of feeding it
       const blocked=f.foe.guard&&f.foe.stun<=0;
       let dmg=(a.heavy?9:a.med?6.5:4.5)*f.dmgMul()*(mv.dmg||(ender?1.35:1));
@@ -11309,8 +11311,8 @@ const SIGS={
     else sigWhiff(f,0.4);
   },
   /* JIRO — SLINGSHOT RIDE. Both hands go out and take hold; then it is the rest of him that travels. */
-  slingride(f,foe){const R=20,ok=f.pos.distanceTo(foe.pos)<R&&foe.vanishInv<=0;f.sigLock=.6;sigPose(f,'doublepalm',.08,1,.3);let go=0;
-    kRun(f,.75,(p,dt)=>{if(f.stun>0)return true;const c=ok?kChest(foe):kChest(f).addScaledVector(kFlat(f,foe),12),s=kSide(kFlat(f,foe));
+  slingride(f,foe){const R=26,ok=f.pos.distanceTo(foe.pos)<R&&foe.vanishInv<=0;f.sigLock=.6;sigPose(f,'doublepalm',.08,1,.3);let go=0;
+    kRun(f,.75,(p,dt)=>{if(f.stun>0)return true;const c=ok?kChest(foe):kChest(f).addScaledVector(kFlat(f,foe),16),s=kSide(kFlat(f,foe));
       if(p.t<.42&&!p.h)[1,-1].forEach(h=>jArm(f,h,c.clone().addScaledVector(s,h*.4),uE(p.t/.11),1.35));
       if(p.t<.12)return;if(!ok){sigWhiff(f,.4);f.sigLock=.15;return true;}
       const d=foe.pos.distanceTo(f.pos);if(!p.h){if(!go){go=1;f.strike=null;startStrike(f,{t:0,T:.16,kind:'dropkick',hand:1,heavy:true,med:false,rec:.2,fx:true,sig:true});}
