@@ -2922,7 +2922,7 @@ function makeShotMesh(f,size){
   }
   return {m,spin,wavy,grav,trail,orient};
 }
-const profile={shards:0,unlocked:new Set(['kairo','vesk','riala','torg','nyx','oru','unit9']),storyCh:0,maxStage:1,cheatPW:false,cheatAC:false,divineUnlocked:false,ownedSkins:new Set(),equipped:{}};
+const profile={shards:0,unlocked:new Set(['kairo','vesk','riala','torg','nyx','oru','unit9']),storyCh:0,maxStage:1,cheatPW:false,cheatAC:false,divineUnlocked:false,ownedSkins:new Set(['jiro_red']),equipped:{}};
 function stageCap(f){return Math.min(f.def.forms.length-1,profile.maxStage,f.def.id==='jiro'&&!skyOpen()?2:9);}
 /* Jiro's last form is not on the ladder. It wakes up in the middle of chapter 22, and from then on it is his. */
 const SKYF={done:false,t:-1,say:0};
@@ -3634,6 +3634,7 @@ const SKINS={
   {id:'miraj_cyan',nm:'CYAN DREAM',price:260,gi:0x1a8a8a,giD:0x0a4444,trim:0xff9ae8},
   {id:'miraj_onyx',nm:'ONYX VEIL',price:320,gi:0x18141e,giD:0x0a080e,trim:0x2ae0c0}],
  jiro:[
+  {id:'jiro_red',nm:'RED TIDE',price:0,gi:0xd8262e,giD:0x2458c8,trim:0x2fd6c0},
   {id:'jiro_coral',nm:'CORAL REEF',price:240,gi:0xffe9d2,giD:0xd8573e,trim:0x5a1f3c},
   {id:'jiro_night',nm:'NIGHT SWIM',price:320,gi:0x24304e,giD:0x15203a,trim:0x35d8c0}],
  volta:[
