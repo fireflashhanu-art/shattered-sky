@@ -2862,7 +2862,7 @@ const ROSTER=[
   forms:[BASE(0x262a48,0x1f9a90,0x2ae8c8),
     Fm("HIGH TIDE",0x2fc4b4,0x0f6a78,0x5af0dc,1.85,2.8,1.1,false),
     Fm("SUNBREAK",0xff7e5e,0xffe08a,0xffa078,2.5,4.6,1.22,true),
-    Fm("OPEN SKY",0xe6fcff,0x2ae8c8,0x9ffcf0,3.28,6.8,1.33,true)]}
+    Object.assign(Fm("OPEN SKY",0x19b8e8,0xffc24a,0x58dcff,7.2,6.8,1.33,true),{sky:true})]}
 ];
 // the secret fighter takes the last slot on the select screen
 ROSTER.push(ROSTER.splice(ROSTER.findIndex(c=>c.id==='mfusion'),1)[0]);
@@ -2923,7 +2923,14 @@ function makeShotMesh(f,size){
   return {m,spin,wavy,grav,trail,orient};
 }
 const profile={shards:0,unlocked:new Set(['kairo','vesk','riala','torg','nyx','oru','unit9']),storyCh:0,maxStage:1,cheatPW:false,cheatAC:false,divineUnlocked:false,ownedSkins:new Set(),equipped:{}};
-function stageCap(f){return Math.min(f.def.forms.length-1,profile.maxStage);}
+function stageCap(f){return Math.min(f.def.forms.length-1,profile.maxStage,f.def.id==='jiro'&&!skyOpen()?2:9);}
+/* Jiro's last form is not on the ladder. It wakes up in the middle of chapter 22, and from then on it is his. */
+const SKYF={done:false,t:-1,say:0};
+/* the one evening he isn't smiling */
+const graveNow=()=>fightMode==='story'&&!!curChapter&&!!curChapter.grave;
+const skyHere=()=>fightMode==='story'&&!!curChapter&&!!curChapter.sky;
+const skyWon=()=>{if(!profile.sky){try{profile.sky=localStorage.getItem('ss_sky')==='1';}catch(e){}}return !!profile.sky||profile.storyCh>=22;};
+const skyOpen=()=>skyHere()?SKYF.done:skyWon();
 
 // ============ FX ============
 const sprTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
@@ -5157,9 +5164,38 @@ const JIRO_HAIR=(()=>{const R0=(az,el)=>[.150*Math.sin(az)*Math.cos(el),.205+.16
 /* ---- JIRO, SCULPTED ----
    Kairo's little brother. Same bones, his own clothes, and arms that let go of him:
    when he punches, the fist leaves on a cord of rift light and comes back. */
-ANIME_BODY.jiro=def=>{const m=sculptBody(def,{full:JIRO_SCULPT,lite:JIRO_LITE,hair:JIRO_HAIR,mats:p=>({
+ANIME_BODY.jiro=def=>{let MM;const m=sculptBody(def,{full:JIRO_SCULPT,lite:JIRO_LITE,hair:JIRO_HAIR,mats:p=>(MM={
   vest:toon(p.gi,'cloth'),trim2:toon(p.trim,'cloth'),sash:toon(p.trim,'cloth'),sashD:toon(shadeHex(p.trim,.74),'cloth'),trou:toon(p.giD,'cloth'),cuffM:toon(shadeHex(p.giD,1.55),'cloth'),
-  band:toon(0xe9e2d2,'cloth'),sandal:toon(0x6b4424,'cloth'),white2:toon(0xf6f1e2,'cloth'),bootD:toon(0x4a2e18,'cloth')})});m.parts.face.smiler=1;return m;};
+  band:toon(0xe9e2d2,'cloth'),sandal:toon(0x6b4424,'cloth'),white2:toon(0xf6f1e2,'cloth'),bootD:toon(0x4a2e18,'cloth')})});m.parts.face.smiler=1;m.parts.skyM=MM;return m;};
+/* ---- OPEN SKY ----
+   The first morning he ever saw, the minute he got the lid open. Dawn is what he wears: night blue on top, sunrise
+   underneath, gold where the sun gets in. Behind him hangs the lid itself, in the pieces he broke it into. */
+const skyShapes=()=>KSHAPE.kite||Object.assign(KSHAPE,{
+  lidA:()=>kPlate([[-.30,-.13],[-.20,.10],[-.05,.17],[.19,.11],[.27,-.12],[.06,-.05]],.075,0,-.02),
+  lidB:()=>kPlate([[-.27,-.12],[-.21,.13],[.02,.08],[.13,.24],[.22,.07],[.28,-.13],[-.02,-.06]],.075,0,-.02),
+  beamS:()=>kPlate([[-.035,0],[.035,0],[0,.5]],.03,0,.15),
+  kite:()=>kPlate([[0,-.62],[.36,.10],[0,.40],[-.36,.10]],.12,0,0),
+  tail:()=>kPlate([[-.05,-.5],[.05,-.5],[.05,.5],[-.05,.5]],.05,0,0)
+});
+const SKY_WEAR={vest:[0x5a38c0],trou:[0x178aa0],trim2:[0xffbe3c],sash:[0x7feede],sashD:[0x35a8a6],cuffM:[0xffbe3c],band:[0x7feede],white2:[0xffe3a0],sandal:[0x3a2a6a]};
+function jSkyBuild(P){skyShapes();const G=new THREE.Group(),halo=new THREE.Group(),tails=[];G.position.set(0,1.30,-.40);G.rotation.x=-.10;G.add(halo);const own=m=>{m.traverse(q=>{q.userData.noInk=true;q.frustumCulled=false;});return m;};
+  for(let i=0;i<8;i++){if(i===5)continue;const a=i/8*TAU+.2,m=own(kMesh(i%2?'lidB':'lidA',1.12,i%3===1?0x1fb6c8:0xffbe3c,{glow:false,ink:0x141a4a})),r=.76+(i%3)*.05;m.position.set(Math.sin(a)*r,Math.cos(a)*r,(i%2)*.03);m.rotation.z=-a;m.rotation.x=.18;m.userData.a=a;m.userData.r=r;halo.add(m);
+    const s=own(kMesh('beamS',.62,0xfff0b0,{glow:false,ink:false}));s.position.set(Math.sin(a+.38)*.92,Math.cos(a+.38)*.92,-.02);s.rotation.z=-(a+.38);halo.add(s);}
+  // two kite tails off the back of the sash
+  [1,-1].forEach(h=>{let par=new THREE.Group();par.position.set(h*.13,-.62,.20);G.add(par);const T=[];for(let i=0;i<5;i++){const j=new THREE.Group();j.position.y=i?-.235:0;const c=own(kMesh('tail',.24,0xffe3a0,{glow:false,ink:0x141a4a}));c.position.y=-.12;const k=own(kMesh('kite',.20-i*.022,[0xffbe3c,0x1fb6c8,0xf4694a][(i+(h>0?0:1))%3],{glow:false,ink:0x141a4a}));k.position.y=-.2;j.add(c,k);par.add(j);T.push(j);par=j;}tails.push({h,T});});
+  P.body.add(G);
+  // colours: the drawn tones of each cloth, before and after
+  const K=['uBase','uShadow','uDeep'],W=[];for(const k in SKY_WEAR){const m=P.skyM[k];if(!m||!m.uniforms||W.some(w=>w.m===m))continue;const t=toon(SKY_WEAR[k][0],'cloth'),u=t.uniforms;W.push({m,a:K.map(q=>m.uniforms[q].value.clone()),b:K.map(q=>u[q].value.clone())});}
+  const gold=toon(0xffb52e,'hair');if(gold.uniforms.uLift)gold.uniforms.uLift.value=.86;P.celMats.push(gold);const core=[];P.hairCore.traverse(o=>{if(o.isMesh&&o.material===P.hairM)core.push(o);});
+  P.sky={G,halo,tails,W,K,gold,core,t:Math.random()*9};}
+function jSky(P,on){if(!P.skyM||(!on&&!P.sky))return;if(!P.sky)jSkyBuild(P);const S=P.sky;P.skyOn=on;S.G.visible=on;S.W.forEach(w=>S.K.forEach((q,i)=>w.m.uniforms[q].value.copy((on?w.b:w.a)[i])));S.core.forEach(o=>o.material=on?S.gold:P.hairM);
+  if(on&&P.hairLoM&&P.hairLoM.uniforms){const t=toon(0x2436b4,'hair').uniforms;S.K.concat('uHairHi').forEach(q=>P.hairLoM.uniforms[q]&&P.hairLoM.uniforms[q].value.copy(t[q].value));}
+  if(!on)P.body.scale.set(1,1,1);jSkyPose(P,0);}
+function jSkyPose(P,k){const S=P.sky,t=S.t;S.halo.rotation.z=t*.35;S.halo.children.forEach(m=>{if(m.userData.r){const r=m.userData.r+Math.sin(t*2.2+m.userData.a*2)*.03+k*.16;m.position.x=Math.sin(m.userData.a)*r;m.position.y=Math.cos(m.userData.a)*r;}});
+  S.tails.forEach(({h,T})=>T.forEach((j,i)=>{j.rotation.z=h*((i?.10:.62)+Math.sin(t*3.4-i*.8+h)*.16);j.rotation.x=(i?.06:.55)+Math.sin(t*2.6-i*.7)*.13+k*.25;}));}
+function jSkyTick(f,dt){const P=f.model.parts;if(!P.skyOn)return;const S=P.sky,B=P.body.scale;S.t+=dt;const st=f.strike?1:0,mv=Math.min(1,f.vel.length()/22);S.k=(S.k||0)+((st?1:mv*.6)-(S.k||0))*Math.min(1,dt*10);
+  // he can't stand still: everything about him has a bounce in it
+  const y=1+Math.sin(S.t*7.5)*.018+(st?Math.sin(Math.min(1,f.strike.t/.12)*Math.PI)*.07:0)-(f.stun>0?.05*Math.abs(Math.sin(S.t*22)):0);B.set(1/Math.sqrt(y),y,1/Math.sqrt(y));jSkyPose(P,S.k);}
 /* ---- RIALA ----
    War prince: heavier than Kairo through the chest and shoulders, armoured
    where Kairo is wrapped. Crimson breastplate over a dark undersuit, silver
@@ -7531,7 +7567,7 @@ class Fighter{
     // With high-tier forms a single super could erase a full health bar outright.
     // Cap any one hit at 55% of max HP so big forms hit hard but leave counterplay.
     dmg=Math.min(dmg,this.maxhp*0.55);
-    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);
+    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);
     if(isFZ())from.comboDmg=(from.combo>0?from.comboDmg:0)+dmg;
     else if(from&&from!==this)from.comboDmg=(from.combo>0?(from.comboDmg||0):0)+dmg;
     // EGO: a clean hit on Riala in Ego-Filled Zenith makes him stronger (a beam counts once)
@@ -7653,6 +7689,7 @@ function applyForm(f,idx){
   f.model.parts.eyeM.color.set(F.eyes);
   f.model.parts.hair.scale.set(F.scale,F.scale*(F.scale>1.4?1.5:1),F.scale);
   rootHair(f.model.parts.hair);
+  if(f.def.id==='jiro')jSky(f.model.parts,!!F.sky);
   setStern(f.model.parts,F.divine4||F.divine5);
   applyBuild(f,F);
   if(idx!==0&&idx!==1)return;          // a portrait model, not a fighter on the HUD
@@ -9322,11 +9359,11 @@ function jBuild(f){const P=f.model.parts,A={};[1,-1].forEach(side=>{const F=jFis
     const fist=new THREE.Group(),m=new THREE.Mesh(F.g,P.skinM),ink=new THREE.Mesh(F.h,kMat(0x120c10,'ink')),cord=kMesh('cord',1,0x2ae8c8,{glow:false,ink:0x04302c}),core=new THREE.Mesh(kGet('cord'),kMat(0xf2fffb)),cuff=kMesh('hex',.13,0xffffff,{ink:0x04302c,glow:false}),rings=[0,1,2].map(i=>kMesh('hex',.12,i%2?0xffffff:0xff8a4a,{glow:false,ink:0x04302c}));
     fist.add(m,ink);const all=[fist,cord,core,cuff,...rings];all.forEach(o=>{o.visible=false;o.traverse(q=>{q.frustumCulled=false;q.userData.noInk=true;});f.model.group.add(o);});
     A[side]={side,F,fist,cord,core,cuff,rings,all,k:0,live:0,want:0,s:1,bend:0,t:0};});P.jarm=A;}
-function jTick(f,dt){const P=f.model.parts;if(!P.hands||f.def.id!=='jiro')return;if(!P.jarm)jBuild(f);
+function jTick(f,dt){const P=f.model.parts;if(!P.hands||f.def.id!=='jiro')return;jSkyTick(f,dt);const SKY=P.skyOn?1.35:1;if(!P.jarm)jBuild(f);
   const S=f.strike,PZ=S&&STRIKE_POSES[S.kind];
   if(PZ&&PZ.st&&f.foe&&S.t<S.T+(S.heavy?.12:.07)+S.rec*.7){const u=(S.t-S.T*.45)/(S.T*.5),b=(S.t-S.T-(S.heavy?.12:.07))/(S.rec*.65),k=u<=0?0:b>0?1-uE(b):uE(Math.min(1,u));
     if(k>0)(PZ.st2?[1,-1]:[S.hand||1]).forEach(h=>{if(P.jarm[h]&&!P.jarm[h].live){const to=kChest(f.foe,1.5+(PZ.sy||0)),w=kChest(f,1.5),d=to.sub(w),L=d.length(),m=PZ.st+(S.sig?3:0);
-      if(PZ.st2)to.addScaledVector(kSide(kFlat(f,f.foe)),h*.28);jArm(f,h,w.add(d.multiplyScalar(Math.min(1,m/Math.max(.1,L)))),k,1+.45*k*(S.heavy?1.35:1),PZ.bn?PZ.bn*h:0);}});}
+      if(PZ.st2)to.addScaledVector(kSide(kFlat(f,f.foe)),h*.28);jArm(f,h,w.add(d.multiplyScalar(Math.min(1,m/Math.max(.1,L)))),k,1+.45*k*(S.heavy?1.35:1)*SKY,PZ.bn?PZ.bn*h:0);}});}
   const open=f.beamCharge>0||(f.beam&&f.beam.owner===f),z=f.model.group.scale.y||1;let up=false;
   [1,-1].forEach(side=>{const a=P.jarm[side];if(!a)return;a.t+=dt;
     if(a.live>0){a.live--;a.k=a.want;}else a.k=Math.max(0,a.k-dt*9);
@@ -12057,25 +12094,52 @@ volta:p=>[uIntro('ch',{ang:.35,h:-.2,roll:.1}),
  {d:.95,on:p=>{uBg(p,1,p.c1,p.c2);uP(p,p.foe,0,20,0);p.n=0;},cam:(p,k,t)=>uC(p,6.4,22.6-k,6.4-k*2,0,21.4,0,54,-.2+k*.4),
   tick:(p,k,dt,t)=>{if(uEvery(p,.07)){const a=p.n++*2.2,c=kChest(p.foe),x=uV(p,Math.cos(a)*9,21.5+KR(6),Math.sin(a)*9),y=c.clone().multiplyScalar(2).sub(x);kZap(x,c,p.n%2?p.c1:0xffe24a,.55,.16,1.2);kZap(c,y,0xffffff,.45,.16,1.2);uP(p,p.f,Math.cos(a)*2.4,20,Math.sin(a)*2.4);uPose(p,p.f,['m1','m3','md','m2'][p.n%4],.02,1,p.n%2?1:-1);spawnGhost(p.f,{color:p.c1,opacity:.6,life:.2});uHit(p,.42/13,IMPACT.super);kBurst('node',c,2,[0x6af2ff,0xffffff],{size:.25,sp:16,g:0});shake(.35);}}},
  uPillar({w:5.6,q:.58,tick:(p,k,dt,t)=>{if(uEvery(p,.05,'v')&&t<1.4)for(let i=0;i<3;i++)kZap(uV(p,KR(16),46,KR(16)),uV(p,KR(5),0,KR(5)),i%2?p.c1:0xffe24a,.7,.12,3);}}),uAfter('ch',{turn:.85})],
-/* JIRO — BIG BROTHER, WATCH THIS! : one arm pulled back as far as it goes. Then the other one. Then he lets go of both */
-jiro:p=>{const CO=0xff8a4a,pull=(p,k,y)=>[1,-1].forEach(h=>jArm(p.f,h,uV(p,-2-k*25,1.7+(y||0)+k*(h>0?2.6:-.4),h*(.8+k*1.6)*-1),1,1.7+k*3.2));return [uIntro('ch',{ang:.5,h:-.06,roll:.10,dist:1.75,up:-.14}),
- {d:1.25,on:p=>{uBg(p,4,0x061019,0x123a48);uP(p,p.f,0,20,0);uP(p,p.foe,60,20,0);uPose(p,p.f,'pull',.3,1);uAura(p,p.f,0);sfx('ultcharge');p.f._yell=0;},
-  cam:(p,k,t)=>{const e=uS(t/1.1);return uC(p,3.4-e*10,20.8+e*.9,5.2+e*13.5,-.6-e*10.5,21.7+e*.6,0,50+e*4,.14-e*.20);},
-  tick:(p,k,dt,t)=>{const e=uE(t/1.0);pull(p,e*(1+Math.sin(t*46)*.012*k),20);if(uEvery(p,.05)){[1,-1].forEach(h=>{const q=jHand(p.f,h);spawnStreak(q,q.clone().addScaledVector(p.fw,-6),h>0?p.c1:CO,.4,.16,.8);});uRing(p,uV(p,-2-Math.random()*8,21.6,0),p.fw,.6,3.4,Math.random()<.5?0xffffff:p.c1,.24);}shake(.08+k*.3);if(t>.85)p.f._yell=.3;}},
+/* JIRO — BIG BROTHER, WATCH THIS! : both arms go right round the world and take hold of each other. Then he lets go */
+jiro:p=>{const F=p.f.def.forms[p.f.stage]||{},SK=!!F.sky,CO=SK?0xffc24a:0xff8a4a,CD=SK?0xe0561c:0xc03a10,HOT=SK?0xfff3c4:0xbafff2;if(SK){p.c1=0x38c8ff;p.c2=0x2433a0;}
+ const pull=(p,k,y)=>[1,-1].forEach(h=>jArm(p.f,h,uV(p,-2-k*25,1.7+(y||0)+k*(h>0?2.6:-.4),h*(.8+k*1.6)*-1),1,1.7+k*3.2));
+ const N=30,R=46,Q=52,big=(p,at,dir,s)=>{if(!p.bf){p.bf=uAdd(p,'fist',1,SK?0xffb02e:0x2ae8c8,{ink:0x0a1030});p.bg=[0,1,2].map(i=>uAdd(p,'hex',1,i%2?CO:p.c1,{ink:p.c2}));}const v=s>.01;p.bf.visible=v;p.bf.position.copy(at);p.bf.quaternion.setFromUnitVectors(UPV,dir);p.bf.rotateY(.5);p.bf.scale.setScalar(Math.max(.01,s));
+  p.bg.forEach((m,i)=>{m.visible=v;m.position.copy(at).addScaledVector(dir,-s*(1.5+i*.8));m.quaternion.setFromUnitVectors(KV(0,0,1),dir);m.rotateZ(p.t*(i%2?-7:6));m.scale.setScalar(Math.max(.01,s*(.95-i*.16)));});},
+  bigOff=p=>{if(p.bf){p.bf.visible=false;p.bg.forEach(m=>m.visible=false);}},
+  ringAt=(a,h,r)=>KV(Math.sin(a)*r*h,Math.cos(a)*r,Math.sin(a)*7);   // the way each arm goes: out over the edge and down
+ return [uIntro('ch',{ang:.5,h:-.06,roll:.10,dist:1.75,up:-.14}),
+ {d:.95,on:p=>{uBg(p,4,0x061019,0x123a48);uP(p,p.f,0,20,0);uP(p,p.foe,60,20,0);uPose(p,p.f,'pull',.2,1);uAura(p,p.f,0);sfx('ultcharge');p.f._yell=0;},
+  cam:(p,k,t)=>{const e=uS(t/.85);return uC(p,3.4-e*10,20.8+e*.9,5.2+e*13.5,-.6-e*10.5,21.7+e*.6,0,50+e*4,.14-e*.20);},
+  tick:(p,k,dt,t)=>{const e=uE(t/.8);pull(p,e*(1+Math.sin(t*46)*.012*k),20);if(uEvery(p,.05)){[1,-1].forEach(h=>{const q=jHand(p.f,h);spawnStreak(q,q.clone().addScaledVector(p.fw,-6),h>0?p.c1:CO,.4,.16,.8);});uRing(p,uV(p,-2-Math.random()*8,21.6,0),p.fw,.6,3.4,Math.random()<.5?0xffffff:p.c1,.24);}shake(.08+k*.3);if(t>.6)p.f._yell=.3;}},
+ // from space: two cords of light running round the whole planet, and two fists that meet underneath it
+ {d:1.7,on:p=>{uBg(p,3,p.c1,p.c2);uAura(p,p.f,0);uP(p,p.f,-300,0,0);uP(p,p.foe,-300,0,4);const m=U.planet,u=m.material.uniforms;m.visible=true;m.scale.setScalar(R);m.position.set(0,0,0);m.rotation.set(.2,.4,.1);u.uCr.value=0;u.uCut.value=0;u.uLand.value.set(0x3a9a6a);u.uSea.value.set(0x1f7aa8);sfx('swing',{kind:'spin',heavy:true});
+   p.cd=[];[1,-1].forEach(h=>{for(let i=0;i<N;i++){const a=ringAt(i/N*Math.PI,h,Q),b=ringAt((i+1.06)/N*Math.PI,h,Q),d=b.clone().sub(a),L=d.length(),c=uAdd(p,'cord',1,h>0?p.c1:CO,{ink:0x04142c}),w=uAdd(p,'cord',1,0xffffff,{ink:false});d.normalize();
+     [c,w].forEach((q,j)=>{q.position.copy(a);q.quaternion.setFromUnitVectors(UPV,d);q.rotateY(i*.9);q.scale.set(j?1.3:2.9,L,j?1.3:2.9);q.visible=false;});p.cd.push([i/N,c,w]);}});
+   p.cf=[1,-1].map(h=>uAdd(p,'fist',10,h>0?p.c1:CO,{ink:0x04142c}));},
+  cam:(p,k,t)=>{const e=uS(t/1.7);return [KV(-26+e*30,34-e*70,164-e*56),KV(0,6-e*36,0),46,.20-e*.26];},
+  at:[[1.16,p=>{const c=KV(0,-Q,3);sfx('ultblast');uImpact(1);uFlare(p,c,70,CO,.6);uRing(p,c,null,3,60,0xffffff,.5);uRing(p,c,null,3,42,p.c1,.6);shake(1);}]],
+  tick:(p,k,dt,t)=>{const g=uS(t/1.16);U.planet.rotation.y+=dt*.12;p.cd.forEach(([u,c,w])=>{const on=u<g;c.visible=w.visible=on;if(on){c.rotateY(dt*5);w.rotateY(-dt*4);}});
+   p.cf.forEach((m,i)=>{const h=i?-1:1,a=ringAt(Math.min(.985,g)*Math.PI,h,Q),b=ringAt(Math.min(1.01,g+.02)*Math.PI,h,Q);m.visible=true;m.position.copy(a);m.quaternion.setFromUnitVectors(UPV,b.sub(a).normalize());m.scale.setScalar(10*(t>1.16?1.25+Math.sin(t*60)*.05:1));});
+   if(t<1.16&&uEvery(p,.09))p.cf.forEach((m,i)=>uRing(p,m.position.clone(),null,6,17,i?CO:p.c1,.3));if(t>1.16)shake(.25);},
+  off:p=>{U.planet.visible=false;p.cd.forEach(([u,c,w])=>c.visible=w.visible=false);p.cf.forEach(m=>m.visible=false);}},
  {d:.55,on:p=>{uBg(p,1,p.c1,p.c2);uP(p,p.f,-34,20,0);uP(p,p.foe,40,20,0);uPose(p,p.f,'m4',.12,1);uAura(p,p.f,0);uFlash(.8);sfx('swing',{kind:'hook',heavy:true});p.f._yell=1;},
   cam:(p,k)=>{const x=-34+uI(k)*36;return uC(p,x+3.4-k*2.0,20.5,5.6+k*2.6,x-1.6+k*2.6,21.6,0,62,-.16);},
-  tick:(p,k,dt,t)=>{uP(p,p.f,-34+uI(k)*36,20,0);[1,-1].forEach(h=>jArm(p.f,h,uV(p,-34+uI(k)*36-10*(1-k)+uI(k)*9,21.9+(1-k)*2,-h*(1.0+(1-k)*3)),1,2.6));if(uEvery(p,.03)){const q=kChest(p.f);spawnStreak(q.clone().addScaledVector(p.fw,-9).add(KV(KR(1.6),KR(1.6),KR(1.6))),q,Math.random()<.5?0xffffff:p.c1,.2,.16,.9);}shake(.3);}},
- {d:1.35,on:p=>{uBg(p,1,p.c1,p.c2);uP(p,p.f,-9,20,0);uP(p,p.foe,60,20,0);uAura(p,p.f,1.6,6,p.c1,p.c2);uPose(p,p.f,'m4',.08,1);p.f._yell=1.4;},
-  cam:(p,k,t)=>{const g=uS((t-.42)/.5);return uC(p,-5.4+g*4.5,20.9+g*2.6,6.2+g*9.0,-6.8+g*13,21.7,0,54+g*8,-.12+g*.06);},
-  at:[[.14,p=>{sfx('ultblast');uImpact(.9);[1,-1].forEach(h=>{const q=uV(p,-5.2,21.7,-h*1.7);uRing(p,q,p.fw,.4,7,0xffffff,.35);uFlare(p,q,8,h>0?p.c1:CO,.35);});shake(.5);}],[.52,p=>{const q=uV(p,5,21.7,0);sfx('ultblast');uImpact(1);uFlare(p,q,26,p.c1,.6);uRing(p,q,p.fw,1,20,0xffffff,.5);uRing(p,q,p.fw,1,14,CO,.65);shake(1);}]],
-  tick:(p,k,dt,t)=>{[1,-1].forEach(h=>jArm(p.f,h,uV(p,-5.4,21.7,-h*1.7),1,1.9));if(t<.14)return;const g=uE((t-.14)/.34),M=uV(p,5,21.7,0);
-   [1,-1].forEach((h,i)=>{const a=uV(p,-5.0,21.7,-h*1.7);uBeam(p,i,a,a.clone().lerp(M,Math.max(.05,g)),.85,h>0?p.c1:CO,h>0?p.c2:0xc03a10,16);});
-   if(t>.50){const b=uE((t-.50)/.22);uBeam(p,2,uV(p,4.4,21.7,0),uV(p,5+b*70,21.7,0),2.6*(.4+b*.6),0xbafff2,p.c1,20);if(uEvery(p,.045))uRing(p,uV(p,6+Math.random()*30,21.7,0),p.fw,2.6,6.4,[0xffffff,p.c1,CO][(Math.random()*3)|0],.28);}shake(.3);},off:()=>uBeamOff()},
- {d:.75,on:p=>{uBg(p,2,p.c1,p.c2,{ax:p.fw.clone().negate()});uP(p,p.f,-60,20,0);uP(p,p.foe,0,20,0);uAura(p,p.f,0);uFlash(.7);},
-  cam:(p,k)=>uC(p,4.6+k*2.6,20.4+k*.6,4.4+k*1.6,-1,21.8,0,54,.16),
-  tick:(p,k,dt,t)=>{const w=1.9+uI(k)*2.0;uBeam(p,0,uV(p,-36,22.6,-1.4),uV(p,-1.6+uI(k)*5.5,21.7,-.3),w,0xbafff2,p.c1,24);[1,-1].forEach((h,i)=>uBeam(p,i+1,uV(p,-36,22.6+Math.sin(t*22)*h*w,-1.4+Math.cos(t*22)*h*w),uV(p,-2,21.7+Math.sin(t*22+1)*h*w*.7,-.3+Math.cos(t*22+1)*h*w*.7),.4,h>0?p.c1:CO,h>0?p.c2:0xc03a10,20));
-   p.foe.pos.copy(uV(p,k*.8+KR(.07),20+KR(.05),.35+KR(.07)));if(uEvery(p,.10)){uHit(p,.42/7,IMPACT.super);const c=kChest(p.foe);uSpark(p,c,3);kBurst('shell',c,3,[p.c1,CO,0xfff0d8],{size:.35,sp:16,dir:p.fw,push:14,g:0});}shake(.4);},off:()=>uBeamOff()},
- uOrbit({hit:.42,r:20,q:.58,ry:1.6,land:0x3a9a6a,sea:0x1f7aa8}),uAfter('vo',{turn:.75,on:p=>{kBurst('shell',uV(p,-6,4,1),14,[p.c1,CO,0xfff0d8],{size:.24,sp:6,up:1,g:4,life:1.6});if(p.f===P1||p.foe===P1)setTimeout(()=>{if(mode==='fight')showMsg('DID YOU SEE THAT?!',900);},150);}})];},
+  tick:(p,k,dt,t)=>{uP(p,p.f,-34+uI(k)*36,20,0);[1,-1].forEach(h=>jArm(p.f,h,uV(p,-34+uI(k)*36-10*(1-k)+uI(k)*9,21.9+(1-k)*2,-h*(1.0+(1-k)*3)),1,2.6));if(uEvery(p,.03)){const q=kChest(p.f);spawnStreak(q.clone().addScaledVector(p.fw,-9).add(KV(KR(1.6),KR(1.6),KR(1.6))),q,Math.random()<.5?0xffffff:Math.random()<.5?CO:p.c1,.2,.16,.9);}shake(.3);}},
+ // two beams wind together, and what they make is one fist
+ {d:1.45,on:p=>{uBg(p,1,p.c1,p.c2);uP(p,p.f,-9,20,0);uP(p,p.foe,90,20,0);uAura(p,p.f,1.6,6,p.c1,p.c2);uPose(p,p.f,'m4',.08,1);p.f._yell=1.4;},
+  cam:(p,k,t)=>{const g=uS((t-.40)/.6);return uC(p,-5.4+g*(11+uI((t-.5)/.95)*46),20.9+g*3.0,6.2+g*10,-6.8+g*(13+uI((t-.5)/.95)*56),21.7+g*.4,0,54+g*8,-.12+g*.06);},
+  at:[[.14,p=>{sfx('ultblast');uImpact(.9);[1,-1].forEach(h=>{const q=uV(p,-5.2,21.7,-h*1.7);uRing(p,q,p.fw,.4,7,0xffffff,.35);uFlare(p,q,8,h>0?p.c1:CO,.35);});shake(.5);}],[.52,p=>{const q=uV(p,6,21.7,0);sfx('ultblast');uImpact(1);uFlare(p,q,16,p.c1,.3);uRing(p,q,p.fw,1,24,0xffffff,.5);uRing(p,q,p.fw,1,17,CO,.65);shake(1);}]],
+  tick:(p,k,dt,t)=>{[1,-1].forEach(h=>jArm(p.f,h,uV(p,-5.4,21.7,-h*1.7),1,1.9));if(t<.14)return;const g=uE((t-.14)/.34),z=Math.max(0,t-.5),x=6+uI(z/.95)*62+z*9,M=uV(p,x,21.7,0);
+   [1,-1].forEach((h,i)=>{const a=uV(p,-5.0,21.7,-h*1.7),tw=z>0?1:0;uBeam(p,i,a,a.clone().lerp(uV(p,6,21.7,0),Math.max(.05,g)),.85,h>0?p.c1:CO,h>0?p.c2:CD,16);});
+   if(z>0){const b=uE(z/.2);uBeam(p,2,uV(p,5.2,21.7,0),uV(p,x-4.5,21.7,0),1.6*(.4+b*.6),HOT,p.c1,20);[1,-1].forEach((h,i)=>{const a=t*13+(i?Math.PI:0),r=2.6;uBeam(p,3+i,uV(p,5.2,21.7+Math.sin(a)*r*.5,Math.cos(a)*r*.5),uV(p,x-2,21.7+Math.sin(a+2)*r,Math.cos(a+2)*r),.5,h>0?p.c1:CO,h>0?p.c2:CD,22);});
+    big(p,M,p.fw,5.2*(b*1.15-(b>.9?.15*uE((z-.2)/.2):0)));if(uEvery(p,.045))uRing(p,uV(p,x-3-Math.random()*8,21.7,0),p.fw,3.2,8.5,[0xffffff,p.c1,CO][(Math.random()*3)|0],.28);}shake(.3);},off:p=>{uBeamOff();bigOff(p);}},
+ // what the other one sees
+ {d:.95,on:p=>{uBg(p,2,p.c1,p.c2,{ax:p.fw.clone().negate()});uP(p,p.f,-90,20,0);uP(p,p.foe,0,20,0);uAura(p,p.f,0);},
+  cam:(p,k,t)=>{const e=uE((t-.56)/.35);return uC(p,4.4+e*4,21.0+e*.8,3.0+e*4.2,-10+e*8,21.9,0,58,.16-k*.1);},
+  at:[[.56,p=>{uHit(p,.18,IMPACT.super);uImpact(1);sfx('ultblast');const c=kChest(p.foe);uFlare(p,c,9,CO,.3);uRing(p,c,p.fw,1,14,0xffffff,.4);kBurst('shell',c,14,[p.c1,CO,0xfff0d8],{size:.5,sp:22,g:0});shake(1);uStop(p,.10);}]],
+  tick:(p,k,dt,t)=>{const u=uI(t/.56),x=t<.56?-46+uS(t/.56)*39:-7+(t-.56)*11;big(p,uV(p,x,21.6,-.2),p.fw,6.0);uBeam(p,0,uV(p,-90,22.4,-1),uV(p,x-6,21.6,-.2),2.0,HOT,p.c1,24);if(t<.56)p.foe.pos.copy(uV(p,KR(.03),20,0));else p.foe.pos.copy(uV(p,(t-.56)*9.5+KR(.06),20+KR(.05),KR(.06)));
+   if(uEvery(p,.05))uRing(p,uV(p,x-5,21.6,-.2),p.fw,6,13,Math.random()<.5?p.c1:CO,.25);shake(.15+u*.4);},off:p=>{uBeamOff();bigOff(p);}},
+ {d:.6,on:p=>{uBg(p,2,CO,p.c2,{ax:p.fw.clone().negate()});uP(p,p.f,-60,20,0);uP(p,p.foe,0,20,0);uFlash(.7);},
+  cam:(p,k)=>uC(p,4.6+k*2.6,20.4+k*.6,4.4+k*1.6,-1,21.8,0,54,-.14),
+  tick:(p,k,dt,t)=>{const w=1.9+uI(k)*2.4;uBeam(p,0,uV(p,-36,22.6,-1.4),uV(p,-1.6+uI(k)*5.5,21.7,-.3),w,HOT,p.c1,24);[1,-1].forEach((h,i)=>uBeam(p,i+1,uV(p,-36,22.6+Math.sin(t*22)*h*w,-1.4+Math.cos(t*22)*h*w),uV(p,-2,21.7+Math.sin(t*22+1)*h*w*.7,-.3+Math.cos(t*22+1)*h*w*.7),.4,h>0?p.c1:CO,h>0?p.c2:CD,20));
+   p.foe.pos.copy(uV(p,k*.8+KR(.07),20+KR(.05),.35+KR(.07)));if(uEvery(p,.10)){uHit(p,.24/6,IMPACT.super);const c=kChest(p.foe);uSpark(p,c,3);kBurst('shell',c,3,[p.c1,CO,0xfff0d8],{size:.35,sp:16,dir:p.fw,push:14,g:0});}shake(.4);},off:()=>uBeamOff()},
+ uOrbit({hit:.52,r:20,q:.58,ry:1.6,land:0x3a9a6a,sea:0x1f7aa8,at:[[.62,p=>{uBlast(p,p.hp.clone().addScaledVector(p.hd,4),15,2.2,CO,CD,{hot:1,g:.5,j:.55});uRing(p,p.hp,null,8,95,CO,1.1);uFlare(p,p.hp,70,CO,1.0);}]],
+  tick:(p,k,dt,t)=>{if(t<.52){const u=uI(t/.52);big(p,p.hp.clone().addScaledVector(p.hd,13+(1-u)*60),p.hd.clone().negate(),15);uBeam(p,0,p.hp.clone().addScaledVector(p.hd,170),p.hp.clone().addScaledVector(p.hd,26+(1-u)*60),4.6,HOT,p.c1,20);}else{bigOff(p);uBeamOff(0);if(uEvery(p,.16)&&t<1.4)uRing(p,p.hp,p.hd,6,34+Math.random()*40,[CO,0xffffff,p.c1][(Math.random()*3)|0],.7);}}}),
+ uAfter('vo',{d:1.35,turn:.75,on:p=>{[0,1,2].forEach(i=>uRing(p,uV(p,14,2,-8),null,4+i*3,30+i*14,[CO,0xff8a5a,p.c1][i],1.0+i*.15));uFlare(p,uV(p,14,5,-8),14,CO,.8);kBurst('shell',uV(p,-6,4,1),18,[p.c1,CO,0xfff0d8],{size:.24,sp:6,up:1,g:4,life:1.6});if(p.f===P1||p.foe===P1)setTimeout(()=>{if(mode==='fight')showMsg('DID YOU SEE THAT?!',900);},150);}})];},
 /* MYSTERIOUS FUSION — SHOWSTOPPER: there is a curtain, obviously */
 mfusion:p=>{const M=0xff4ac0;return [
  {d:1.15,on:p=>{uBg(p,4,0x14040e,0x2a0818);uP(p,p.f,0,0,0);uP(p,p.foe,30,0,0);uPose(p,p.f,'ch',.2,1);p.K=[-1,1].map(s=>{const m=uAdd(p,'curtain',2.6,0xc02850,{ink:0x2a0612});m.userData.s=s;return m;});uCard(p);sfx('ultcharge');uFlash(.8);p.L=new THREE.Mesh(U.discG,uBasic(0xfff0c8,.9));p.L.scale.setScalar(2.4);p.L.rotation.x=-1.57;p.L.position.copy(uV(p,0,.06,0));uFx(p,p.L,1.15,()=>{});},
@@ -15682,7 +15746,7 @@ function animateFace(f,dt){
   X.open.visible=!closed;X.shut.visible=closed;
   X.shout.visible=!!yell;X.calm.visible=!yell;if(X.fury){X.fury.visible=!!yell;X.brow.visible=!yell;}
   /* He smiles because he enjoys a fight: not in the story's scenes, and not once he is losing. */
-  if(X.glad){const g=!yell&&!ko&&(fightMode!=='story'||f.def.id==='jiro')&&f.hp>f.maxhp*.35;X.glad.visible=g;if(g)X.calm.visible=X.brow.visible=false;}
+  if(X.glad){const g=!yell&&!ko&&(fightMode!=='story'||f.def.id==='jiro')&&!graveNow()&&(f.hp>f.maxhp*.35||f.model.parts.skyOn);X.glad.visible=g;if(g)X.calm.visible=X.brow.visible=false;}
 }
 // coat tails and war skirts: they drag behind him, lift on a fall and settle
 function animateCloth(f,dt){
@@ -16038,11 +16102,12 @@ $('cheatSubmit').onclick=applyCheat;
 /* Story progress survives a reload: the chapter reached is saved, and on load
    everything it earns is rebuilt — form stages, fighters who joined, and the
    post-story unlocks and divine path. */
-function storySave(){try{localStorage.setItem('ss_story',String(profile.storyCh));localStorage.setItem('ss_storyV','2');}catch(e){}}
+function storySave(){try{localStorage.setItem('ss_story',String(profile.storyCh));localStorage.setItem('ss_storyV','3');}catch(e){}}
 function storyRestore(){
   let n=0;try{n=parseInt(localStorage.getItem('ss_story')||'0',10)||0;
-    /* Two chapters were added (10 and 21). A save from before them keeps its place in the story. */
-    if(n&&localStorage.getItem('ss_storyV')!=='2'){n=Math.min(25,n);n+=n<10?0:n<20?1:2;localStorage.setItem('ss_story',String(n));localStorage.setItem('ss_storyV','2');}}catch(e){}
+    /* The story has been put in a new order twice. A save from before either one keeps its place in it. */
+    const v=localStorage.getItem('ss_storyV');
+    if(n&&v!=='3'){if(v!=='2'){n=Math.min(25,n);n+=n<10?0:n<20?1:2;}n=Math.min(27,n);n+=n<5?0:n<10?1:n<17?0:1;localStorage.setItem('ss_story',String(n));localStorage.setItem('ss_storyV','3');}}catch(e){}
   n=Math.max(0,Math.min(STORY.length,n));if(!n)return;
   profile.storyCh=n;
   for(let i=1;i<=n;i++){
@@ -16867,7 +16932,7 @@ function allFormsMastered(def){
 // how far up this character's own ladder the player has actually got
 function formsUnlocked(def){
   const baseLen=BASE_FORM_COUNT[def.id]||def.forms.length;
-  return Math.max(1,Math.min(baseLen,profile.maxStage+1));
+  return Math.max(1,Math.min(baseLen,profile.maxStage+1,def.id==='jiro'&&!skyWon()?3:99));
 }
 function formOptionsFor(def){
   /* Only the character's real tree — never a form temporarily injected
@@ -17390,7 +17455,7 @@ function openShop(){
   show('shop');
 }
 
-// ============ STORY — 27 CHAPTERS / 4 SAGAS ============
+// ============ STORY — 28 CHAPTERS / 4 SAGAS ============
 // milestones: clearing ch4 -> form cap 2, ch8 -> 3, ch11 -> 4
 const STORY=[
  // ================= SAGA I : THE INHERITANCE =================
@@ -17406,23 +17471,24 @@ const STORY=[
  {saga:'SAGA I — THE INHERITANCE',title:'Chapter 4  The Prince at the Border',play:'riala',foe:'kairo',st:0,time:'dusk',aggr:0.95,hp:0.95,pStage:1,fStage:1,
   lines:[],outro:[]},
 
- {saga:'SAGA I — THE INHERITANCE',title:'Chapter 5  The Hollow Comes Down',play:'kairo',foe:'vesk',st:0,time:'dusk',aggr:1.0,hp:1.0,pStage:1,fStage:1,
+ /* The other pod. He turns up early, and from here on he is in it with the rest of them. */
+ {saga:'SAGA I — THE INHERITANCE',title:'Chapter 5  The Second Crater',grant:['jiro'],play:'kairo',foe:'jiro',st:0,time:'day',aggr:0.95,hp:1.0,pStage:1,fStage:1,
+  lines:[],outro:[]},
+
+ {saga:'SAGA I — THE INHERITANCE',title:'Chapter 6  The Hollow Comes Down',play:'kairo',foe:'vesk',st:0,time:'dusk',aggr:1.0,hp:1.0,pStage:1,fStage:1,
   lines:[],outro:[]},
 
  // ================= SAGA II : THE ROAD OUT =================
- {saga:'SAGA II — THE ROAD OUT',title:'Chapter 6  The Low Pass',play:'torg',foe:'kairo',st:2,time:'day',aggr:1.0,hp:1.1,pStage:1,fStage:1,
+ {saga:'SAGA II — THE ROAD OUT',title:'Chapter 7  The Low Pass',play:'torg',foe:'kairo',st:2,time:'day',aggr:1.0,hp:1.1,pStage:1,fStage:1,
   lines:[],outro:[]},
 
- {saga:'SAGA II — THE ROAD OUT',title:'Chapter 7  Nyx Does Not Miss',play:'nyx',foe:'riala',st:3,time:'night',aggr:1.1,hp:1.05,pStage:1,fStage:1,
+ {saga:'SAGA II — THE ROAD OUT',title:'Chapter 8  Nyx Does Not Miss',play:'nyx',foe:'riala',st:3,time:'night',aggr:1.1,hp:1.05,pStage:1,fStage:1,
   lines:[],outro:[]},
 
- {saga:'SAGA II — THE ROAD OUT',title:'Chapter 8  The Mirror Road',grant:['miraj'],play:'kairo',foe:'miraj',st:3,time:'night',aggr:1.15,hp:1.05,pStage:2,fStage:2,
+ {saga:'SAGA II — THE ROAD OUT',title:'Chapter 9  The Mirror Road',grant:['miraj'],play:'kairo',foe:'miraj',st:3,time:'night',aggr:1.15,hp:1.05,pStage:2,fStage:2,
   lines:[],outro:[]},
 
- {saga:'SAGA II — THE ROAD OUT',title:'Chapter 9  Volta at the Relay',grant:['volta','zephyra'],play:'zephyra',foe:'volta',st:3,time:'night',aggr:1.15,hp:1.05,pStage:2,fStage:2,
-  lines:[],outro:[]},
-
- {saga:'SAGA II — THE ROAD OUT',title:'Chapter 10  The Second Crater',grant:['jiro'],play:'kairo',foe:'jiro',st:0,time:'day',aggr:1.1,hp:1.05,pStage:2,fStage:2,
+ {saga:'SAGA II — THE ROAD OUT',title:'Chapter 10  Volta at the Relay',grant:['volta','zephyra'],play:'zephyra',foe:'volta',st:3,time:'night',aggr:1.15,hp:1.05,pStage:2,fStage:2,
   lines:[],outro:[]},
 
  /* VANE arrives here: a courier who is late on purpose, because the one
@@ -17451,36 +17517,40 @@ const STORY=[
  {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 16  The Root Speaks',grant:['syth'],play:'riala',foe:'syth',st:2,time:'night',aggr:1.45,hp:1.35,pStage:3,fStage:0,
   lines:[],outro:[]},
 
- {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 17  Vesk Chooses, Finally',play:'vesk',foe:'kairosyth',st:0,time:'night',aggr:1.4,hp:1.3,pStage:2,fStage:2,
+ /* The town is gone, and the two who go back to look at it are the boy who had just found it and the man who came to empty it. */
+ {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 17  Somebody Is Knocking',play:'jiro',foe:'vesk',grave:true,st:0,time:'dusk',aggr:1.35,hp:1.2,pStage:2,fStage:2,
   lines:[],outro:[]},
 
- {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 18  Everything Riala Has',play:'riala',foe:'kairosyth',st:3,time:'night',aggr:1.5,hp:1.35,pStage:3,fStage:2,
+ {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 18  Vesk Chooses, Finally',play:'vesk',foe:'kairosyth',st:0,time:'night',aggr:1.4,hp:1.3,pStage:2,fStage:2,
+  lines:[],outro:[]},
+
+ {saga:'SAGA III — THE WRONG KAIRO',title:'Chapter 19  Everything Riala Has',play:'riala',foe:'kairosyth',st:3,time:'night',aggr:1.5,hp:1.35,pStage:3,fStage:2,
   lines:[],outro:[]},
 
  // ================= SAGA IV : THE PERFECT WORLD =================
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 19  The Gardener\'s Last Morning',grant:['kaelum'],play:'kaelum',foe:'kairosyth',st:3,time:'dusk',aggr:1.55,hp:1.4,pStage:3,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 20  The Gardener\'s Last Morning',grant:['kaelum'],play:'kaelum',foe:'kairosyth',st:3,time:'dusk',aggr:1.55,hp:1.4,pStage:3,fStage:2,
   lines:[],outro:[]},
 
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 20  What Is Left Standing',play:'nyx',foe:'kairosyth',st:2,time:'night',aggr:1.6,hp:1.45,pStage:3,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 21  What Is Left Standing',play:'nyx',foe:'kairosyth',st:2,time:'night',aggr:1.6,hp:1.45,pStage:3,fStage:2,
   lines:[],outro:[]},
 
  /* He cannot win this one, and he knows it. He goes to talk to the boy inside. */
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 21  Nobody Came for Me Either',play:'jiro',foe:'kairosyth',st:0,time:'dusk',aggr:1.6,hp:1.45,pStage:3,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 22  Nobody Came for Me Either',play:'jiro',foe:'kairosyth',sky:true,st:0,time:'dusk',aggr:1.6,hp:1.45,pStage:2,fStage:2,
   lines:[],outro:[]},
 
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 22  The Fence at Halden Reach',play:'oru',foe:'kairosyth',st:0,time:'night',aggr:1.65,hp:1.5,pStage:3,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 23  The Fence at Halden Reach',play:'oru',foe:'kairosyth',st:0,time:'night',aggr:1.65,hp:1.5,pStage:3,fStage:2,
   lines:[],outro:[]},
 
  /* The second Syth chapter, and the one that explains him: he is not angry.
     He has done the arithmetic and come to the wrong answer, and he is met by
     the one character in the story who does arithmetic for a living. */
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 23  What the Garden Was For',play:'unit9',foe:'syth',st:0,time:'night',aggr:1.7,hp:1.5,pStage:3,fStage:0,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 24  What the Garden Was For',play:'unit9',foe:'syth',st:0,time:'night',aggr:1.7,hp:1.5,pStage:3,fStage:0,
   lines:[],outro:[]},
 
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 24  Two Into One',play:'karialia',foe:'kairosyth',st:0,time:'night',aggr:1.7,hp:1.6,pStage:0,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 25  Two Into One',play:'karialia',foe:'kairosyth',st:0,time:'night',aggr:1.7,hp:1.6,pStage:0,fStage:2,
   lines:[],outro:[]},
 
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 25  The Perfect World',play:'karialia',foe:'sythabsolute',st:0,time:'night',aggr:1.85,hp:1.9,pStage:1,fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 26  The Perfect World',play:'karialia',foe:'sythabsolute',st:0,time:'night',aggr:1.85,hp:1.9,pStage:1,fStage:2,
   lines:[],outro:[]},
 
  /* The fusion fails, and the story has to go on without it. What is left is
@@ -17488,13 +17558,13 @@ const STORY=[
     answer cannot be more power of the same kind. Absorbing the blast is not
     a power-up, it is a refusal: he stops trying to out-hit the god and
     starts trying to not be where the god is. That is the whole form. */
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 26  The Drift',play:'kairo',foe:'sythabsolute',st:0,time:'night',aggr:1.9,hp:1.9,pStage:0,pSpecial:'ac4',fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 27  The Drift',play:'kairo',foe:'sythabsolute',st:0,time:'night',aggr:1.9,hp:1.9,pStage:0,pSpecial:'ac4',fStage:2,
   lines:[],outro:[]},
 
  /* And the last one. He does not find a bigger form; he gets better at the
     one he has, mid-fight, which is the only kind of growth this character
     has ever had. */
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 27  Mastered',play:'kairo',foe:'sythabsolute',st:0,time:'night',aggr:2.0,hp:2.0,pStage:0,pSpecial:'ac5',fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 28  Mastered',play:'kairo',foe:'sythabsolute',st:0,time:'night',aggr:2.0,hp:2.0,pStage:0,pSpecial:'ac5',fStage:2,
   lines:[],outro:[]}
 ];
 /* THE SCRIPT. One entry per chapter: lines [who, what they say, {p: how they stand, b: what happens}],
@@ -17546,44 +17616,73 @@ const SCRIPT=[
  barks:[['foe',.6,'riala','Who taught you to block? A scarecrow?'],['me',.35,'kairo','For a prince, you go down pretty easy.']],
  outro:['Riala won. It didn\'t make him feel any better.','"The light\'s yours," he said, sitting down on what was left of the fence. "I was hoping it wouldn\'t be. I came all this way to hate you, and you\'re just... some guy."']},
 /* 5 */ {lines:[
+ ['NARRATOR','A week later, something else fell on Halden Reach. It missed the town, the pond and the fence. It landed right beside the old crater, and made a new one.'],
+ ['RIALA','Tell me that isn\'t another one of you.',{p:'point'}],
+ ['JIRO','I\'m okay! I meant to do that! ...Which one of you is Kairo?',{p:'raise'}],
+ ['KAIRO','That\'s me. Who are you?',{p:'lean'}],
+ ['JIRO','Jiro! I heard about you on the radio! I held on to the outside of a mail ship for two days. My hands won\'t open.',{p:'look'}],
+ ['RIALA','That was the scout robot. It was telling an ARMY about him.',{p:'open'}],
+ ['JIRO','It said there was a boy who fell out of the sky in a little round pod.',{p:'palm'}],
+ ['JIRO','So did I.',{p:'thumb'}],
+ ['KAIRO','...What?',{p:'lean'}],
+ ['JIRO','Mine got stuck in the rift. It came out years late, on a beach with nobody on it. I knocked on the lid all night. Then I figured I\'d better do it myself.',{p:'shrug'}],
+ ['ORU','There were two lights, that night. I counted two. I told myself I was tired.',{p:'behind'}],
+ ['JIRO','There was a word scratched inside the lid. It said SECOND. And I thought, well, then somewhere there\'s got to be a first.',{p:'chin'}],
+ ['KAIRO','I\'ve got a brother.',{p:'look'}],
+ ['JIRO','I\'VE got a brother!',{p:'raise'}],
+ ['RIALA','I\'ve hated one of them for three years, and now there are TWO.',{p:'fold'}],
+ ['JIRO','Do you want to fight? I\'ve never had anybody big enough to try it on.',{p:'crack'}],
+ ['KAIRO','You have no idea how much I want to.',{p:'crack'}]],
+ barks:[['foe',0.65,'jiro','Was that your REAL punch? Do it again!'],['foe',0.3,'kairo','Elbow in. Somebody taught me that.'],['me',0.35,'jiro','Are you okay? You\'d tell me, right?']],
+ outro:['They fought until it was too dark to see, because neither of them wanted to be the one who stopped.','Jiro ate four dinners. He asked about everything: the pond, the fence, the hip. He never once asked why nobody had come for him. "You didn\'t know," he said. "And it opens from the inside."','Kairo gave him the bed and lay awake on the floor. For sixteen years he\'d thought he was the only one.']},
+/* 6 */ {lines:[
  ['VESK','Nice valley. Shame about it.',{p:'behind'}],
  ['KAIRO','Who are you?'],
  ['VESK','General Vesk, Hollow Court. We empty worlds. This is number ten. You\'ll want to pack.',{p:'behind'}],
+ ['JIRO','Hi! Did you come for dinner?',{p:'raise'}],
+ ['VESK','...Who is this?',{p:'lean'}],
+ ['KAIRO','My little brother. We met on Tuesday.',{p:'thumb'}],
  ['KAIRO','There\'s nothing here worth taking.'],
  ['VESK','There never is. They send me anyway. I stopped asking around number four.',{p:'shrug'}],
  ['ORU','Get behind me, boy.',{p:'palm'}],
  ['KAIRO','No. You\'ve stood in front of me long enough.',{p:'clench'}],
  ['VESK','Oh, good. One with a spine. They always make the day go faster.',{p:'crack'}]],
- barks:[['foe',.6,'vesk','Hm. The file said you fix fences.'],['foe',.25,'vesk','I may have skipped a page of the file.']],
+ barks:[['foe',.6,'vesk','Hm. The file said you fix fences.'],['foe',.25,'vesk','I may have skipped a page of the file.'],['foe',0.42,'jiro','GET HIM! ...Sorry! Get him POLITELY!']],
  outro:['The valley was still there in the morning. So was Vesk, for a minute or two, looking at it.','Nine worlds, and this was the first one that had ever made him leave. He caught himself hoping it wouldn\'t be the last.']},
-/* 6 */ {lines:[
+/* 7 */ {lines:[
  ['TORG','Toll.',{p:'fold'}],
  ['KAIRO','How much?'],
  ['TORG','How much you got?'],
  ['KAIRO','A sandwich. Half a sandwich.',{p:'scratch'}],
  ['TORG','No.'],
  ['RIALA','I am a PRINCE. I do not get turned away by a boulder with eyebrows.',{p:'point'}],
+ ['JIRO','I could just throw us over! I\'ve got the arms for it!',{p:'raise'}],
+ ['RIALA','You are never throwing me anywhere.',{p:'point'}],
  ['TORG','Boulder heard that one before. Ninety years. Boulder still here.',{p:'fold'}],
  ['KAIRO','How about a fight? A good one. When\'s the last time you had a good one?',{p:'crack'}],
  ['TORG','...Ninety years.',{p:'chin'}],
  ['TORG','Keep the sandwich.',{p:'crack'}]],
  barks:[['foe',.6,'torg','HA! Again! Do that one again!'],['foe',.25,'torg','Good fight. Good, good fight.']],
  outro:['Torg won, and loved every second of it. It put him in such a good mood that he let them through anyway.','He walked them to the top himself. "Sky goes bad, you come get me," he said. "I\'m not busy."','He ate the sandwich.']},
-/* 7 */ {lines:[
+/* 8 */ {lines:[
  ['NYX','Riala of the Ninth House. Someone paid a lot of money to have you killed.',{p:'fold'}],
  ['RIALA','How much?',{p:'chin'}],
  ['NYX','Forty thousand.'],
  ['RIALA','Forty?! I\'m worth at least a hundred!',{p:'open'}],
  ['KAIRO','Is that really the part we\'re upset about?',{p:'shrug'}],
  ['NYX','For what it\'s worth, I also thought it was low.',{p:'shrug'}],
+ ['JIRO','I\'ve got two shells and a really good button. How much of him can I buy back?',{p:'palm'}],
+ ['NYX','Keep the button, kid.',{p:'shrug'}],
  ['RIALA','Stay back, Kairo. He came all this way. It would be rude not to.',{p:'crack'}],
  ['NYX','I like this one. I\'ll make it quick.',{p:'thumb'}]],
  barks:[['foe',.55,'riala','Forty thousand, and you brought the SMALL knives?'],['foe',.25,'nyx','All right. A hundred. Easily a hundred.']],
  outro:['Nyx got through his guard twice, and Riala was still standing. That had never happened before.','"Who hired you?" Riala asked, from the floor.','Nyx checked the contract. Then he checked it again. "It\'s signed by your father," he said. "Four days ago."']},
-/* 8 */ {lines:[
+/* 9 */ {lines:[
  ['MIRAJ','Careful. You\'re standing in six places at once.',{p:'palm'}],
  ['KAIRO','...Which one\'s me?',{p:'scratch'}],
  ['MIRAJ','The one asking stupid questions. So, all of them.',{p:'shrug'}],
+ ['JIRO','There\'s SIX of me in this one! ...Hi! Hi! Hi! Hi! Hi!',{p:'raise'}],
+ ['RIALA','No. Absolutely not. Break that mirror.',{p:'point'}],
  ['RIALA','I\'m looking for my father.'],
  ['MIRAJ','I know. I\'ve seen how that goes. You should turn around.',{p:'behind'}],
  ['RIALA','Show me.',{p:'clench'}],
@@ -17592,7 +17691,7 @@ const SCRIPT=[
  ['MIRAJ','Fair? Sweetheart. There are six of me.',{p:'laugh'}]],
  barks:[['foe',.6,'miraj','Wrong one! Wrong one! ...Okay, lucky guess.'],['foe',.25,'kairo','Found you.']],
  outro:['Somewhere in that fight the second seal broke, and Kairo\'s hair went white as ash. None of the six Mirajes laughed at that.','So the mirror showed them. Not Riala\'s father. Halden Reach, empty and burning, with one person standing in the crater.','It was Kairo. He was smiling. "That\'s not the future," said Miraj. "That\'s another world. And he\'s already on his way here."']},
-/* 9 */ {lines:[
+/* 10 */ {lines:[
  ['VOLTA','Relay\'s closed.',{p:'fold'}],
  ['ZEPHYRA','Then open it. Nine worlds need a warning.',{p:'hip'}],
  ['VOLTA','Last time I opened it, something came back down the wire. It knew my name.',{p:'behind'}],
@@ -17601,32 +17700,14 @@ const SCRIPT=[
  ['ZEPHYRA','Everybody else is. So you can open that door, or I can use you to open it.',{p:'crack'}],
  ['VOLTA','You know what? I\'ve been alone up here ten years. I could use the exercise.',{p:'crack'}]],
  barks:[['foe',.6,'zephyra','Ten years of practice, and that\'s your jab?'],['foe',.25,'volta','Okay! Okay, the door\'s not even locked!']],
- outro:['The door wasn\'t even locked. Volta just hadn\'t wanted to be the one to open it.','The warning went out to nine worlds. Six wrote back. One of them just said: "ON MY WAY! WHO\'S KAIRO?"','Another one of the six had been dead for eleven years. All it said was: "Soon."']},
-/* 10 */ {lines:[
- ['NARRATOR','Two days later, something fell on Halden Reach. It missed the town, the pond and the fence. It landed right beside the old crater, and made a new one.'],
- ['RIALA','Tell me that isn\'t another one of you.',{p:'point'}],
- ['JIRO','I\'m okay! I meant to do that! ...Which one of you is Kairo?',{p:'raise'}],
- ['KAIRO','That\'s me. Who are you?',{p:'lean'}],
- ['JIRO','Jiro! I got your message! I held on to the outside of a mail ship for two days. My hands won\'t open.',{p:'look'}],
- ['RIALA','The message was a warning. It said to stay AWAY.',{p:'open'}],
- ['JIRO','It said watch out for a boy who fell out of the sky in a little round pod.',{p:'palm'}],
- ['JIRO','So did I.',{p:'thumb'}],
- ['KAIRO','...What?',{p:'lean'}],
- ['JIRO','Mine got stuck in the rift. It came out years late, on a beach with nobody on it. I knocked on the lid all night. Then I figured I\'d better do it myself.',{p:'shrug'}],
- ['ORU','There were two lights, that night. I counted two. I told myself I was tired.',{p:'behind'}],
- ['JIRO','There was a word scratched inside the lid. It said SECOND. And I thought, well, then somewhere there\'s got to be a first.',{p:'chin'}],
- ['KAIRO','I\'ve got a brother.',{p:'look'}],
- ['JIRO','I\'VE got a brother!',{p:'raise'}],
- ['RIALA','There are two of them. This is the worst day of my life.',{p:'fold'}],
- ['JIRO','Do you want to fight? I\'ve never had anybody big enough to try it on.',{p:'crack'}],
- ['KAIRO','You have no idea how much I want to.',{p:'crack'}]],
- barks:[['foe',0.65,'jiro','Was that your REAL punch? Do it again!'],['foe',0.3,'kairo','Elbow in. Somebody taught me that.'],['me',0.35,'jiro','Are you okay? You\'d tell me, right?']],
- outro:['They fought until it was too dark to see, because neither of them wanted to be the one who stopped.','Jiro ate four dinners. He asked about everything: the pond, the fence, the hip. He never once asked why nobody had come for him. "You didn\'t know," he said. "And it opens from the inside."','Kairo gave him the bed and lay awake on the floor. For sixteen years he\'d thought he was the only one.']},
+ outro:['The door wasn\'t even locked. Volta just hadn\'t wanted to be the one to open it.','The warning went out to nine worlds. Six wrote back. Five of them said the same thing: "How long have we got?"','The sixth had been dead for eleven years. All it said was: "Soon."']},
 /* 11 */ {lines:[
  ['NYX','You\'re eleven hours late.',{p:'fold'}],
  ['VANE','I\'m exactly on time. You were being followed for nine of those hours. You\'re not anymore.',{p:'watch'}],
  ['NYX','I wasn\'t being followed.'],
  ['VANE','See? That\'s how good they were.',{p:'shrug'}],
+ ['NYX','A kid called Jiro says hello. He rode here on the outside of your ship.'],
+ ['VANE','I know. He left handprints in my door. DEEP ones.',{p:'chin'}],
  ['NYX','Give me the letter.',{p:'palm'}],
  ['VANE','It isn\'t addressed to you.',{p:'behind'}],
  ['NYX','I\'m an assassin, Vane.'],
@@ -17636,6 +17717,9 @@ const SCRIPT=[
 /* 12 */ {lines:[
  ['DRAKKON','You\'ve got some nerve showing your face here.',{p:'fold'}],
  ['RIALA','Hello, Drakkon. You look terrible.',{p:'hip'}],
+ ['JIRO','Riala! Your friend is on FIRE!',{p:'point'}],
+ ['DRAKKON','I KNOW I\'m on fire!',{p:'open'}],
+ ['JIRO','Okay! Just checking!',{p:'thumb'}],
  ['DRAKKON','I burned for your father for three days! I held that gate for THREE DAYS, and he never came back!',{p:'point'}],
  ['RIALA','He never came back for me either.'],
  ['DRAKKON','...',{p:'behind'}],
@@ -17644,7 +17728,7 @@ const SCRIPT=[
  barks:[['foe',.6,'riala','Are you slower, or did I just grow up?'],['foe',.25,'drakkon','There it is. THERE\'S your father\'s right hook.']],
  outro:['They went through two walls and most of a roof. Riala won, barely, and pulled him up by the arm. In that family, it\'s practically a hug.','"When we find it, I go first," said Drakkon.','"You go first," said Riala. He meant it, too.']},
 /* 13 */ {lines:[
- ['KAIRO','Oru. Get everyone off the road.',{p:'palm'}],
+ ['KAIRO','Oru. Get everyone off the road. Jiro first.',{p:'palm'}],
  ['ORU','Boy... that\'s you.',{p:'lean'}],
  ['KAIRO SYTH','It was. I\'m borrowing it. It fits a little tight in the shoulders.',{p:'look',b:'walkin'}],
  ['KAIRO','Who are you?',{p:'clench'}],
@@ -17654,7 +17738,7 @@ const SCRIPT=[
  ['KAIRO SYTH','I\'ve buried four hundred and nine of you. This is world four hundred and ten. I\'d like to be done by supper.',{p:'look'}],
  ['KAIRO','Then you\'re going to bed hungry.',{p:'crack'}]],
  barks:[['foe',.65,'kairosyth','The last one of you cried. You\'re doing well.'],['foe',.3,'kairosyth','...That one hurt. How interesting.']],
- outro:['Kairo hit him harder than all the other four hundred and nine put together. Syth looked down at the bruise, delighted.','Then he stopped playing, and it was over in a breath.','He left Kairo alive in the road. "Don\'t get up," he said. "I have to go and see a tree about something."']},
+ outro:['Kairo hit him harder than all the other four hundred and nine put together. Syth looked down at the bruise, delighted.','Then he stopped playing, and it was over in a breath.','He left Kairo alive in the road. "Don\'t get up," he said. "I have to go and see a tree about something."','Jiro found him before anybody else did. For once he didn\'t say anything. He just put one long arm all the way around him, and carried him home.']},
 /* 14 */ {lines:[
  ['GRIB','There! Under the big root! SMELL that?',{p:'point'}],
  ['NYX','I smell a tree.',{p:'fold'}],
@@ -17667,6 +17751,8 @@ const SCRIPT=[
  barks:[['foe',.65,'grib','I bit him! NYX, I BIT HIM!'],['foe',.3,'kairosyth','Stop. Biting. Me.']],
  outro:['Nobody was going to stop him that night. But Grib slowed him down, bit him twice, and got out with the name of the thing under the root.','"It\'s Syth," he panted. "The thing in the tree is called Syth. They\'re BOTH called Syth!"']},
 /* 15 */ {lines:[
+ ['RIALA','Where\'s Jiro?'],
+ ['KAIRO','Taking Torg a sandwich. I made sure it was a really long way.',{p:'look'}],
  ['RIALA','We\'re too late. There are two of them.',{p:'clench'}],
  ['KAIRO SYTH','Kairo. Come and meet myself.',{p:'open'}],
  ['SYTH','He\'s shorter than you described.',{p:'finger'}],
@@ -17689,16 +17775,30 @@ const SCRIPT=[
  barks:[['foe',.65,'syth','Oh. That\'s pain. I\'d forgotten it.'],['foe',.3,'riala','You\'re bleeding, old man. Tidy THAT.']],
  outro:['It hurt him. Nothing had hurt him in nine thousand years, and he stood up to have a proper look at who\'d done it.','Riala limped out on one leg, leaning on Grib. "He isn\'t a monster," he said. "That\'s the worst part. He thinks he\'s helping."']},
 /* 17 */ {lines:[
+ ['NARRATOR','Halden Reach, the next evening. Nobody else could stand to go back. Jiro went to see if anybody had left a light on.'],
+ ['JIRO','Hey! Put that down! That\'s the Halvards\' fence!',{p:'point'}],
+ ['VESK','I know whose fence it is. I\'m the one who came here to flatten it.',{p:'behind'}],
+ ['JIRO','You\'re the guy my brother beat up!',{p:'lean'}],
+ ['VESK','There are other ways to say that.',{p:'shrug'}],
+ ['JIRO','Did you come to take their stuff?',{p:'clench'}],
+ ['VESK','There\'s nothing left to take. I just... wanted it to still be standing.',{p:'look'}],
+ ['JIRO','Everybody here gave me dinner. Every house. I hadn\'t finished learning their names.',{p:'look'}],
+ ['JIRO','I\'m really, really sad. And you\'re really, really big.',{p:'crack'}],
+ ['VESK','That\'s the most honest reason anyone has ever given me. All right, kid. Come on.',{p:'crack'}]],
+ barks:[['foe',0.65,'vesk','You hit like your brother. From further away.'],['me',0.4,'vesk','Don\'t stop. I\'d rather be here than in my own head.'],['foe',0.25,'jiro','Wait. ...Do you hear that?']],
+ outro:['It was coming from under the old mill. Somebody was knocking.','Jiro knew that sound. He\'d made it himself once, all night, in the dark. "I\'M HERE!" he shouted at the ground. "I HEAR YOU! KEEP KNOCKING!"','They dug for nine hours: a boy with ridiculous arms, and a general who had emptied nine worlds and never once filled one.','Four hundred and eleven people climbed out of that cellar. Unit-9 had to start again from one. It has never sounded so happy to do anything twice.']},
+/* 18 */ {lines:[
  ['KAIRO SYTH','General Vesk. At last, somebody who understands the job.',{p:'open'}],
  ['VESK','I thought so too. Nine worlds. I told myself it was orders.',{p:'behind'}],
  ['KAIRO SYTH','And it was.'],
- ['VESK','I went back to that valley last week. After you\'d been. I wanted to see that stupid fence.'],
- ['VESK','I ended up fixing it.',{p:'look'}],
+ ['VESK','I went back to that valley, after you\'d been. A boy with ridiculous arms made me dig for nine hours.'],
+ ['KAIRO SYTH','Dig? For what?',{p:'lean'}],
+ ['VESK','Four hundred and eleven of them. Alive. Then I fixed the fence.',{p:'look'}],
  ['KAIRO SYTH','You\'re not going to beat me, General.',{p:'behind'}],
  ['VESK','No. But I\'ve been a coward in nine worlds. I\'d like to see how the other thing feels.',{p:'crack'}]],
  barks:[['foe',.6,'vesk','Huh. Feels pretty good, actually.'],['me',.3,'vesk','Still standing. Write that down, machine.']],
  outro:['He lasted four minutes and fifty seconds. Nobody had ever lasted three.','He fell facing forward. Unit-9 wrote the time down and drew a small box around it.']},
-/* 18 */ {lines:[
+/* 19 */ {lines:[
  ['RIALA','Three years ago you opened a hole in the sky over my home.',{p:'point'}],
  ['KAIRO SYTH','Did I? I open so many.',{p:'look'}],
  ['RIALA','My father walked into it.'],
@@ -17710,8 +17810,8 @@ const SCRIPT=[
  ['KAIRO','Riala, wait. Not on your own.',{p:'palm'}],
  ['RIALA','He got one hit in. I\'m going to get two.',{p:'crack'}]],
  barks:[['foe',.7,'riala','That\'s one.'],['foe',.45,'riala','And THAT\'S two. Everything after this is a tip.'],['foe',.2,'kairosyth','Enough.']],
- outro:['He got more than two. He got so many that the thing with Kairo\'s face finally stopped smiling.','Then its hair went red, and the air went pink, and it put Riala through a mountain.','"Divine Rose," it said, looking over its own hands. "I was saving that."']},
-/* 19 */ {lines:[
+ outro:['He got more than two. He got so many that the thing with Kairo\'s face finally stopped smiling.','Then its hair went red, and the air went pink, and it put Riala through a mountain.','"Divine Rose," it said, looking over its own hands. "I was saving that."','Jiro was on the far side of the mountain with both arms out as far as they would go. He caught him. "Got you!" he said.','"You are NEVER," said Riala, "throwing me ANYWHERE," and passed out.']},
+/* 20 */ {lines:[
  ['KAELUM','You have been living in MY tree. Drinking MY garden. Without so much as a note.',{p:'point'}],
  ['KAIRO SYTH','For nine thousand years. You walked past every morning.',{p:'behind'}],
  ['KAELUM','I say hello to that tree!',{p:'open'}],
@@ -17722,16 +17822,18 @@ const SCRIPT=[
  ['KAELUM','Nothing. I kept the letter. He was the only good gardener I ever had. Now hold still. You\'re a weed.',{p:'crack'}]],
  barks:[['foe',.6,'kaelum','Kneel. I won\'t ask twice. ...I have never had to ask twice.'],['foe',.25,'kairosyth','You should have come down from that throne sooner.']],
  outro:['For ninety seconds the Pale Emperor was everything the songs said he was. Then the second Syth joined in.','He died in his orchard with dirt on his hands. "Tell the boy it isn\'t a weapon," he said. "The light. Tell him to ask what it\'s for."']},
-/* 20 */ {lines:[
+/* 21 */ {lines:[
  ['TORG','Sky went bad. I came.',{p:'fold'}],
  ['VOLTA','Relay\'s live. Seven worlds are watching this. No pressure.',{p:'thumb'}],
  ['DRAKKON','I go first. He promised.',{p:'crack'}],
  ['NYX','Nobody\'s even paying me for this. I\'d like that on the record.',{p:'shrug'}],
+ ['ZEPHYRA','Where\'s the little one? He wanted to come.'],
+ ['NYX','I told him he was the surprise.',{p:'thumb'}],
  ['KAIRO SYTH','All of you at once? How thoughtful. I\'ve got a full afternoon.',{p:'open'}],
  ['NYX','He talks a lot for somebody standing right where I want him.',{p:'thumb'}]],
  barks:[['foe',.65,'torg','Good hit! Hit him again!'],['foe',.3,'nyx','I don\'t miss.']],
  outro:['Drakkon went first. He\'d been promised.','Torg held the line for eleven minutes. Zephyra kept the relay open with a broken arm, so that seven worlds could see that somebody had stood up.','And Nyx didn\'t miss. One clean cut, right across that stolen cheek. A god had to stop and wipe off the blood.']},
-/* 21 */ {lines:[
+/* 22 */ {lines:[
  ['KAIRO SYTH','I don\'t know you. I\'ve done this four hundred and ten times, and you have never been in it.',{p:'look'}],
  ['JIRO','Hi! I\'m Jiro.',{p:'raise'}],
  ['KAIRO SYTH','That face. ...There was a second pod.',{p:'lean'}],
@@ -17744,9 +17846,9 @@ const SCRIPT=[
  ['JIRO','I know. I\'d have said yes, too. So I\'m not mad at him.',{p:'look'}],
  ['KAIRO SYTH','He is gone.',{p:'clench'}],
  ['JIRO','Then you won\'t mind if I talk to him while we fight.',{p:'crack'}]],
- barks:[['foe',0.65,'jiro','Hey, you in there! He\'s dropping his left!'],['foe',0.3,'kairosyth','Why are you SMILING?'],['me',0.35,'jiro','Still here! I\'m really good at still here!']],
- outro:['He couldn\'t win. He\'d known that before he started. So near the end he stopped hitting, and took hold of that stolen hand with both of his.','"It opens from the inside," he said. He wasn\'t talking to the god.','Syth threw him over two hills. Then he stood in the road for a long time, looking at the hand. It was shaking, and he couldn\'t make it stop.']},
-/* 22 */ {lines:[
+ barks:[['foe',0.8,'jiro','Hey, you in there! He\'s dropping his left!'],['foe',0.38,'kairosyth','Why are you still LAUGHING?'],['foe',0.2,'jiro','Because LOOK at it! It\'s morning!'],['me',0.3,'jiro','Still here! I\'m really good at still here!']],
+ outro:['For eleven minutes the sky over Halden Reach was wide open, and a god kept getting hit by somebody who was laughing.','Then Jiro ran out of sky. He\'d known he would. So he stopped hitting, and took hold of that stolen hand with both of his. "It opens from the inside," he said. He wasn\'t talking to the god.','Syth threw him over two hills. Then he stood in the road for a long time, looking at the hand. It was shaking, and he couldn\'t make it stop.']},
+/* 23 */ {lines:[
  ['ORU','You\'re looking for the crater. It\'s up past the fence.',{p:'behind'}],
  ['KAIRO SYTH','I know where it is. I\'ve stood in it in four hundred and ten worlds.',{p:'look'}],
  ['ORU','The boy you\'re wearing. In his world, did I come?',{p:'chin'}],
@@ -17754,11 +17856,13 @@ const SCRIPT=[
  ['ORU','...Then I\'m sorry, son. I should have climbed down.',{p:'palm'}],
  ['KAIRO SYTH','He can\'t hear you.',{p:'clench'}],
  ['ORU','Then why is your hand shaking?',{p:'behind'}],
+ ['KAIRO SYTH','...That boy held on to it.',{p:'look'}],
+ ['ORU','He does that.',{p:'chin'}],
  ['KAIRO SYTH','You have a bad hip and a tea set, old man. What exactly are you going to do?',{p:'point'}],
  ['ORU','What I should have done the first time. Come here.',{p:'crack'}]],
  barks:[['foe',.65,'oru','Elbow in. Nobody ever taught you that, did they? In. There.'],['foe',.3,'kairosyth','How are you still STANDING?'],['me',.3,'oru','Bad hip. Good knee.']],
  outro:['Oru lasted longer than anyone. Nobody had expected that, least of all Oru.','Kairo found him leaning against the fence. It was broken again, and he was laughing about it.','"It isn\'t a weapon, boy," he said. "Ask what it\'s for." And then, because he was Oru: "And you\'re late."']},
-/* 23 */ {lines:[
+/* 24 */ {lines:[
  ['SYTH','You\'re the machine that counts them.',{p:'finger'}],
  ['UNIT-9','I AM. FOUR HUNDRED AND ELEVEN SURVIVORS. ALL ACCOUNTED FOR.',{p:'watch'}],
  ['SYTH','Then you understand. The number always ends at zero. I\'m saving everyone some time.',{p:'palm'}],
@@ -17769,13 +17873,15 @@ const SCRIPT=[
  ['UNIT-9','YES. I CALCULATED THAT THIS MORNING. THEN I CAME ANYWAY. I AM STILL LOOKING FOR THE ERROR.',{p:'crack'}]],
  barks:[['foe',.65,'unit9','THIS IS FOR THE SOUP.'],['foe',.3,'syth','Why won\'t you simply stop?'],['me',.3,'unit9','BECAUSE GERALD IS WATCHING.']],
  outro:['Unit-9 never found the error. It lost, exactly as calculated, and counted out loud all the way down.','"Four hundred and eleven. Four hundred and eleven."','Two ridges away, Kairo and Riala heard it. They looked at each other, and started running.']},
-/* 24 */ {place:{kairo:[-4.7,1.0],riala:[-2.7,-1.0]},hide:'P1',lines:[
+/* 25 */ {place:{kairo:[-4.7,1.0],riala:[-2.7,-1.0]},hide:'P1',lines:[
  ['KAIRO SYTH','Two left. A farm boy and a prince with no kingdom. I almost feel bad.',{p:'behind'}],
  ['RIALA','We can\'t beat them.',{p:'clench'}],
  ['KAIRO','Nope.',{p:'scratch'}],
  ['RIALA','One at a time, I mean.'],
  ['KAIRO','...Okay, I\'m listening.',{p:'lean'}],
- ['RIALA','Your light. It isn\'t for breaking things. Every time it woke up, you were standing in front of somebody.',{p:'palm'}],
+ ['RIALA','Your brother stopped that thing cold, for a whole minute. Do you know how?',{p:'point'}],
+ ['KAIRO','He held its hand.',{p:'look'}],
+ ['RIALA','It\'s the same with your light. It isn\'t for breaking things. Every time it woke up, you were standing in front of somebody.',{p:'palm'}],
  ['KAIRO','So it\'s for holding on to people.'],
  ['RIALA','Give me your hand before I think about how embarrassing this is.',{p:'palm'}],
  ['KAIRO','Hang on. If this works, who gets to drive?',{p:'reach'}],
@@ -17794,7 +17900,7 @@ const SCRIPT=[
  ['KARIALIA','Come on, parasite. Free hit. It\'ll be the first thing you ever earned.',{p:'come'}]],
  barks:[['foe',.86,'karialia','Four hundred and nine wins, and THAT\'S your punch? Who were you fighting, toddlers?'],['foe',.66,'karialia','Kairo does that move better. Kairo falls OVER when he does that move.'],['foe',.5,'kairosyth','Stop TALKING!'],['foe',.46,'karialia','Why? It\'s the only conversation you\'ve had in nine thousand years.'],['foe',.32,'karialia','You block like you\'ve got somewhere better to be. You don\'t. Nobody invited you.'],['foe',.16,'karialia','Go get your brother. Tell him you fell down the stairs.'],['me',.35,'karialia','Ow. Okay. Even a stolen clock is right twice a day.']],
  outro:['For the first time in four hundred and ten worlds, the thing with Kairo\'s face was on one knee.','"Take your time," said Karialia, checking his nails. "I\'d hate for you to say I didn\'t give you a chance."','Up on the ridge, the other Syth stopped smiling, and started to walk down.']},
-/* 25 */ {place:{syth:[4.9,-1.3],kairosyth:[2.9,1.0]},hide:'P2',lines:[
+/* 26 */ {place:{syth:[4.9,-1.3],kairosyth:[2.9,1.0]},hide:'P2',lines:[
  ['KARIALIA','Oh good, he told on me. Is this the brother, or did you lose a fight with a hedge?',{p:'hip'}],
  ['SYTH','They fused.',{p:'finger'}],
  ['KAIRO SYTH','He called me a tapeworm.',{p:'clench'}],
@@ -17817,7 +17923,7 @@ const SCRIPT=[
  ['KARIALIA','It\'s Karialia. One K. Write it down, because it\'s going on your gravestone, and it\'s going on there BIGGER than yours.',{p:'come'}]],
  barks:[['foe',.88,'karialia','So is the green half slower, or just embarrassed to be seen with you?'],['foe',.70,'karialia','Two gods in there, and not ONE of you can block?'],['foe',.54,'sythabsolute','SILENCE!'],['foe',.50,'karialia','You\'re half plant. I\'ve lost arguments to better salads.'],['foe',.34,'karialia','Perfect world? You can\'t even do a perfect PUNCH.'],['foe',.16,'karialia','Somebody call the tree. He\'s moving back in with his mother.'],['me',.35,'karialia','Lucky shot. Frame it. It\'s the only thing you\'ve ever made.']],
  outro:['For fifty seconds, a god got beaten up by somebody who wouldn\'t stop making fun of him.','"And another thing," said Karialia, and then the light came apart.','Kairo and Riala hit the ground forty feet from each other. Ten seconds early.','"...I really thought we had that," said Riala. Syth Absolute wasn\'t laughing. He raised one hand.']},
-/* 26 */ {base:true,place:{riala:[-7.2,-2.6]},lines:[
+/* 27 */ {base:true,place:{riala:[-7.2,-2.6]},lines:[
  ['SYTH ABSOLUTE','NO MORE JOKES?',{p:'behind'}],
  ['KAIRO','He was the funny one.',{p:'kneel'}],
  ['RIALA','We were BOTH the funny one.',{p:'kneel'}],
@@ -17832,7 +17938,7 @@ const SCRIPT=[
  ['KAIRO','You\'re about to swing with your left, by the way.',{p:'thumb'}]],
  barks:[['foe',.7,'sythabsolute','HOLD STILL!'],['foe',.67,'kairo','You first.'],['foe',.35,'riala','He\'s swinging at where you WERE! Keep going!']],
  outro:['They called it the drift, afterwards. He didn\'t hit any harder. He just wasn\'t there when it landed.','A god threw everything he had for four minutes and hit nothing but air.','But standing in the quiet costs something, and Kairo was running out of it.']},
-/* 27 */ {pre:'ac4',place:{riala:[-7.2,-2.6]},lines:[
+/* 28 */ {pre:'ac4',place:{riala:[-7.2,-2.6],jiro:[-7.4,2.2]},lines:[
  ['SYTH ABSOLUTE','YOU\'RE SLOWING DOWN. YOU CAN\'T KEEP THAT UP.',{p:'point'}],
  ['KAIRO','Yeah. I keep trying to hold on to it.',{p:'look'}],
  ['RIALA','Then don\'t HOLD it, you idiot! When have you ever thought before doing anything?!',{p:'point'}],
@@ -17840,17 +17946,21 @@ const SCRIPT=[
  ['NARRATOR','',{b:'master',auto:4.6}],
  ['SYTH ABSOLUTE','WHY DO YOU KEEP GETTING UP?! THEY\'RE GONE! THERE\'S NOTHING LEFT HERE TO PROTECT!',{p:'open'}],
  ['KAIRO','There\'s four hundred and eleven people. There\'s Riala. There\'s my little brother. There\'s Gerald.',{p:'rest'}],
+ ['SYTH ABSOLUTE','THE LITTLE ONE? WE THREW HIM OVER TWO HILLS.',{p:'behind'}],
+ ['JIRO','It was THREE! I counted! I\'m okay! What did I miss?',{p:'raise'}],
+ ['RIALA','Everything. We were one person for a while. It was awful. I looked fantastic.',{p:'fold'}],
  ['SYTH ABSOLUTE','WHO IS GERALD?!',{p:'clench'}],
  ['KAIRO','See? That\'s your whole problem.',{p:'look'}],
  ['KAIRO','And there\'s one more. The boy you\'re wearing. I heard him crying in that crater, the night before all this.',{p:'palm'}],
+ ['JIRO','He squeezed back, Kairo! When I held on. He squeezed BACK!',{p:'clench'}],
  ['SYTH ABSOLUTE','THERE IS NOBODY IN HERE!',{p:'point'}],
  ['KAIRO','Hang on, kid. I\'m coming down.',{p:'crack'}]],
- barks:[['foe',.7,'sythabsolute','STOP MOVING!'],['foe',.67,'kairo','I\'m barely moving. You\'re just loud.'],['foe',.3,'riala','That\'s for my father! ...Kairo, tell him that\'s for my father!'],['foe',.27,'kairo','That\'s for his father.'],['foe',.12,'kairo','Hold on, kid. Nearly there.']],
- outro:['When the light went out, the god was gone. There was only a boy lying in the crater. He was sixteen, and he had Kairo\'s face.','"Did somebody come?" he asked.','"Yeah," said Kairo. He climbed down and took his hand. "Sorry we\'re late." He held on until the boy fell asleep, and for a long time after that.','Riala waited at the edge and looked at the sky, where the door had been. "All right, Father," he said. "I\'m letting go now." Then he reached down and pulled Kairo out.','"We\'d have done it quicker fused," he said. "We\'d have been unbearable," said Kairo. "We\'d have been GREAT," said Riala.','Then Jiro came over the hill with one arm in a sling, and fell the last ten feet. "I\'m okay!" he said. He looked at the sleeping boy for a while. "Is he my brother too?" "Yeah," said Kairo. "I think he is." "I\'ve got so MANY now," said Jiro.','Unit-9 came at dawn and counted everyone twice, just because it could. Four hundred and eleven. Gerald waved.','The Halvards\' fence was broken again. Kairo went to get his hammer.']}
+ barks:[['foe',.7,'sythabsolute','STOP MOVING!'],['foe',.67,'kairo','I\'m barely moving. You\'re just loud.'],['foe',.3,'riala','That\'s for my father! ...Kairo, tell him that\'s for my father!'],['foe',.27,'kairo','That\'s for his father.'],['foe',.12,'kairo','Hold on, kid. Nearly there.'],['foe',0.5,'jiro','THAT\'S MY BIG BROTHER! EVERYBODY LOOK!']],
+ outro:['When the light went out, the god was gone. There was only a boy lying in the crater. He was sixteen, and he had Kairo\'s face.','"Did somebody come?" he asked.','"Yeah," said Kairo. He climbed down and took his hand. "Sorry we\'re late." He held on until the boy fell asleep, and for a long time after that.','Riala waited at the edge and looked at the sky, where the door had been. "All right, Father," he said. "I\'m letting go now." Then he reached down and pulled Kairo out.','"We\'d have done it quicker fused," he said. "We\'d have been unbearable," said Kairo. "We\'d have been GREAT," said Riala.','Jiro climbed down next, with one arm in a sling, and fell the last ten feet. "I\'m okay!" he said. He looked at the sleeping boy for a while. "Is he my brother too?" "Yeah," said Kairo. "I think he is." "I\'ve got so MANY now," said Jiro.','Unit-9 came at dawn and counted everyone twice, just because it could. Four hundred and eleven. Gerald waved.','The Halvards\' fence was broken again. Kairo went to get his hammer.']}
 ];
 SCRIPT.forEach((s,i)=>{const c=STORY[i];c.lines=s.lines;c.outro=s.outro;c.barks=s.barks||null;c.place=s.place;c.hide=s.hide;c.pre=s.pre;c.base=s.base;});
 
-const MILESTONES={4:2,8:3,14:4,19:4,23:4,27:5};
+const MILESTONES={4:2,9:3,14:4,20:4,24:4,28:5};
 // ---- DIVINE PATH: earned by clearing the campaign, not by cheat codes ----
 /* DIVINE ROSE — Zenith's architecture in rose light.
    Same crystalline shards, same shimmer, same divine carriage; red hair over
@@ -18349,7 +18459,7 @@ function actFace(m,talk,dt){
   const X=m&&m.parts&&m.parts.face;if(!X||X.sternOn||!X.open)return;const A=m._act||(m._act={w:0,t:0});
   A.bl=(A.bl===undefined?1+Math.random()*3:A.bl)-dt;if(A.bl<-.11)A.bl=1.6+Math.random()*3;
   const hard=A.name==='roar'||A.name==='up',o=hard||(talk&&Math.sin((A.t||0)*19)+Math.sin((A.t||0)*31)*.6>.05);
-  X.open.visible=A.bl>=0;X.shut.visible=A.bl<0;if(X.shout)X.shout.visible=o;if(X.calm)X.calm.visible=!o;if(X.glad){const g=!o&&!X.sternOn&&X.smiler;X.glad.visible=g;if(g)X.calm.visible=false;if(!X.sternOn)X.brow.visible=!g;}
+  X.open.visible=A.bl>=0;X.shut.visible=A.bl<0;if(X.shout)X.shout.visible=o;if(X.calm)X.calm.visible=!o;if(X.glad){const g=!o&&!X.sternOn&&X.smiler&&!graveNow();X.glad.visible=g;if(g)X.calm.visible=false;if(!X.sternOn)X.brow.visible=!g;}
 }
 /* everyone on the set: who they are, the model, whether they are a fighter */
 function castOf(who){const d=cineDefFor(who);if(!d)return null;const a=CINE.actors.find(a=>a.id===d.id);if(a)return a.model;return P1&&P1.def.id===d.id?P1.model:P2&&P2.def.id===d.id?P2.model:null;}
@@ -18611,7 +18721,7 @@ function proRocks(p,t,dt){if(p.R)p.R.forEach((m,i)=>{m.position.y=THREE.MathUtil
    =================================================================== */
 const STORY_DRAIN=.4,REGAIN_KI=25;
 const drainMul=()=>fightMode==='story'?STORY_DRAIN:1;
-function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};}
+function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};SKYF.done=false;SKYF.t=-1;SKYF.say=0;}
 function rememberForm(f){f._lastForm=fightMode==='story'&&f.stage>0?{stage:f.stage,form:f._cheatForm?Object.assign({},f._cheatForm):null,ego:f.egoMul||1}:null;}
 function regainForm(f){
   const L=f._lastForm;if(!L||fightMode!=='story'||f.stage>0||f._cheatForm)return false;
@@ -18625,7 +18735,22 @@ function regainForm(f){
 const BARK={i:0,t:0,said:{}};
 function barkStop(){if(BARK.t>0){BARK.t=0;$('coach').classList.remove('on','bark');}}
 function barkLoad(c){new Set((c.barks||[]).map(b=>b[2])).forEach(id=>{try{const d=byId(id);if(!PORTRAIT_CACHE.get(d.id+'|default|bust'))renderFighterImage(d,null,'bust');}catch(e){}});}   // drawn now, not mid-fight
+/* nobody goes down before the sky opens */
+function skyFloor(f){if(skyHere()&&!SKYF.done&&mode==='fight')f.hp=Math.max(f.hp,f.maxhp*(f===P1?.18:.42));}
+const SKY_SAY=[[0,'kairosyth','Nobody is coming for you, little one.'],[2.5,'jiro','I know! So I opened it MYSELF!']];
+function skyTick(dt){
+  if(!skyHere()||SKYF.done||over||!P1||!P2||UC.on||CINE.tf||mode!=='fight')return;
+  if(SKYF.t<0){if(P1.hp>P1.maxhp*.45&&P2.hp>P2.maxhp*.62)return;SKYF.t=0;barkStop();}
+  SKYF.t+=dt;const S=SKY_SAY[SKYF.say];if(S&&SKYF.t>=S[0]){SKYF.say++;BARK.t=2.45;coachSay(S[1],S[2],'');$('coach').classList.add('bark');}
+  if(SKYF.t<4.0||P1.beam||P1.beamCharge>0)return;
+  SKYF.done=true;profile.sky=true;try{localStorage.setItem('ss_sky','1');}catch(e){}
+  if(P1._cheatForm){const n=BASE_FORM_COUNT.jiro||P1.def.forms.length;while(P1.def.forms.length>n)P1.def.forms.pop();P1._cheatForm=null;}
+  P1.stun=0;P1.stage=3;applyForm(P1,0);P1._lastForm=null;P1.ki=100;P1.spirit=100;P1.hp=Math.min(P1.maxhp,Math.max(P1.hp,P1.maxhp*.6));P1.vanishInv=Math.max(P1.vanishInv||0,1.6);
+  const d=P2.pos.clone().sub(P1.pos);d.y=0;d.normalize();P2.stun=Math.max(P2.stun||0,.9);P2.vel.addScaledVector(d,16);
+  showMsg('OPEN SKY!',2200);transformFX(P1,P1.def.forms[3],3);const c=kChest(P1);kBurst('shell',c,22,[0xffbe3c,0x1fb6c8,0xf4694a],{size:.36,sp:15,up:1,g:5,life:1.4});[0xffbe3c,0xf4694a,0x58dcff].forEach((q,i)=>spawnRing(c,q,{billboard:true,from:.5+i*.4,grow:9+i*4,life:.6+i*.15}));
+}
 function barkTick(dt){
+  skyTick(dt);
   if(P2&&P2._tfHold>0)P2._tfHold-=dt;   // the foe lets the fight begin before powering up
   if(BARK.t>0){BARK.t-=dt;if(BARK.t<=0)$('coach').classList.remove('on','bark');}
   if(fightMode!=='story'||COACH.on||!curChapter||!curChapter.barks||over||UC.on||CINE.tf||BARK.t>.01)return;
