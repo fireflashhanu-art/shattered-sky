@@ -2857,12 +2857,12 @@ const ROSTER=[
     Fm("TEMPEST PRIME",0xffffff,0x0080ff,0xd8fbff,3.38,7,1.42,true)]}
 ,
  /* JIRO — the second pod. Nobody saw it land. He opened it from the inside and has been looking for the first one ever since. */
- {id:'jiro',nm:'JIRO',role:'THE SECOND SON',pal:{skin:0xe6b083,gi:0xf1eee8,giD:0x1f8a86,trim:0x1c2a66,hair:0x262a48,eyes:0x1f9a90},hairStyle:'spike',size:.93,blast:0x4af0d4,stats:{hp:.95,atk:1.0,spd:1.08,kig:1.05},trait:'swift',price:900,
+ {id:'jiro',nm:'JIRO',role:'THE SECOND SON',pal:{skin:0xe6b083,gi:0xc4262c,giD:0x2458c0,trim:0xf1ece0,hair:0x262a48,eyes:0x1f9a90},hairStyle:'spike',size:.93,blast:0x4af0d4,stats:{hp:.95,atk:1.0,spd:1.08,kig:1.05},trait:'swift',price:900,
   volleyName:'SIX HANDS UP',burstName:'BIG CLAP',ultName:'BIG BROTHER, WATCH THIS!',ultStyle:'beam',
   forms:[BASE(0x262a48,0x1f9a90,0x2ae8c8),
     Fm("HIGH TIDE",0x2fc4b4,0x0f6a78,0x5af0dc,1.85,2.8,1.1,false),
     Fm("SUNBREAK",0xff7e5e,0xffe08a,0xffa078,2.5,4.6,1.22,true),
-    Object.assign(Fm("OPEN SKY",0x19b8e8,0xffc24a,0x58dcff,7.2,6.8,1.33,true),{sky:true})]}
+    Object.assign(Fm("OPEN SKY",0xf6f7fc,0xffc24a,0x58dcff,7.2,6.8,1.33,true),{sky:true})]}
 ];
 // the secret fighter takes the last slot on the select screen
 ROSTER.push(ROSTER.splice(ROSTER.findIndex(c=>c.id==='mfusion'),1)[0]);
@@ -2922,12 +2922,12 @@ function makeShotMesh(f,size){
   }
   return {m,spin,wavy,grav,trail,orient};
 }
-const profile={shards:0,unlocked:new Set(['kairo','vesk','riala','torg','nyx','oru','unit9']),storyCh:0,maxStage:1,cheatPW:false,cheatAC:false,divineUnlocked:false,ownedSkins:new Set(['jiro_red']),equipped:{}};
+const profile={shards:0,unlocked:new Set(['kairo','vesk','riala','torg','nyx','oru','unit9']),storyCh:0,maxStage:1,cheatPW:false,cheatAC:false,divineUnlocked:false,ownedSkins:new Set(['jiro_red','jiro_shore']),equipped:{}};
 function stageCap(f){return Math.min(f.def.forms.length-1,profile.maxStage,f.def.id==='jiro'&&!skyOpen()?2:9);}
 /* Jiro's last form is not on the ladder. It wakes up in the middle of chapter 22, and from then on it is his. */
-const SKYF={done:false,t:-1,say:0};
+const SKYF={done:false,t:-1,sad:0};
 /* the one evening he isn't smiling */
-const graveNow=()=>fightMode==='story'&&!!curChapter&&!!curChapter.grave;
+const graveNow=()=>fightMode==='story'&&!!curChapter&&(!!curChapter.grave||!!SKYF.sad);
 const skyHere=()=>fightMode==='story'&&!!curChapter&&!!curChapter.sky;
 const skyWon=()=>{if(!profile.sky){try{profile.sky=localStorage.getItem('ss_sky')==='1';}catch(e){}}return !!profile.sky||profile.storyCh>=22;};
 const skyOpen=()=>skyHere()?SKYF.done:skyWon();
@@ -3635,6 +3635,7 @@ const SKINS={
   {id:'miraj_onyx',nm:'ONYX VEIL',price:320,gi:0x18141e,giD:0x0a080e,trim:0x2ae0c0}],
  jiro:[
   {id:'jiro_red',nm:'RED TIDE',price:0,gi:0xd8262e,giD:0x2458c8,trim:0x2fd6c0},
+  {id:'jiro_shore',nm:'FIRST SHORE',price:0,gi:0xf1eee8,giD:0x1f8a86,trim:0x1c2a66},
   {id:'jiro_coral',nm:'CORAL REEF',price:240,gi:0xffe9d2,giD:0xd8573e,trim:0x5a1f3c},
   {id:'jiro_night',nm:'NIGHT SWIM',price:320,gi:0x24304e,giD:0x15203a,trim:0x35d8c0}],
  volta:[
@@ -5165,12 +5166,12 @@ const JIRO_HAIR=(()=>{const R0=(az,el)=>[.150*Math.sin(az)*Math.cos(el),.205+.16
 /* ---- JIRO, SCULPTED ----
    Kairo's little brother. Same bones, his own clothes, and arms that let go of him:
    when he punches, the fist leaves on a cord of rift light and comes back. */
-ANIME_BODY.jiro=def=>{let MM;const m=sculptBody(def,{full:JIRO_SCULPT,lite:JIRO_LITE,hair:JIRO_HAIR,mats:p=>(MM={
+ANIME_BODY.jiro=def=>{let MM;const m=sculptBody(def,{full:JIRO_SCULPT,lite:JIRO_LITE,hair:JIRO_HAIR,pick:h=>h.k==='chest'?'under':h.m,mats:p=>(MM={under:toon(shadeHex(p.giD,.30),'cloth'),
   vest:toon(p.gi,'cloth'),trim2:toon(p.trim,'cloth'),sash:toon(p.trim,'cloth'),sashD:toon(shadeHex(p.trim,.74),'cloth'),trou:toon(p.giD,'cloth'),cuffM:toon(shadeHex(p.giD,1.55),'cloth'),
-  band:toon(0xe9e2d2,'cloth'),sandal:toon(0x6b4424,'cloth'),white2:toon(0xf6f1e2,'cloth'),bootD:toon(0x4a2e18,'cloth')})});m.parts.face.smiler=1;m.parts.skyM=MM;return m;};
+  band:toon(0xe9e2d2,'cloth'),sandal:toon(0x6b4424,'cloth'),white2:toon(0xf6f1e2,'cloth'),bootD:toon(0x4a2e18,'cloth')})});m.parts.face.smiler=1;m.parts.skyM=MM;{const u=m.parts.hairLoM.uniforms;m.parts.low0=['uShadow','uDeep','uHairHi'].filter(q=>u[q]).map(q=>u[q].value.clone());}return m;};
 /* ---- OPEN SKY ----
-   The first morning he ever saw, the minute he got the lid open. Dawn is what he wears: night blue on top, sunrise
-   underneath, gold where the sun gets in. Behind him hangs the lid itself, in the pieces he broke it into. */
+   The first morning he ever saw, the minute he got the lid open. His hair goes white, and the lid itself goes
+   round and round him, in the pieces he broke it into. He keeps on whatever he was wearing. */
 const skyShapes=()=>KSHAPE.kite||Object.assign(KSHAPE,{
   lidA:()=>kPlate([[-.30,-.13],[-.20,.10],[-.05,.17],[.19,.11],[.27,-.12],[.06,-.05]],.075,0,-.02),
   lidB:()=>kPlate([[-.27,-.12],[-.21,.13],[.02,.08],[.13,.24],[.22,.07],[.28,-.13],[-.02,-.06]],.075,0,-.02),
@@ -5178,21 +5179,22 @@ const skyShapes=()=>KSHAPE.kite||Object.assign(KSHAPE,{
   kite:()=>kPlate([[0,-.62],[.36,.10],[0,.40],[-.36,.10]],.12,0,0),
   tail:()=>kPlate([[-.05,-.5],[.05,-.5],[.05,.5],[-.05,.5]],.05,0,0)
 });
-const SKY_WEAR={vest:[0x5a38c0],trou:[0x178aa0],trim2:[0xffbe3c],sash:[0x7feede],sashD:[0x35a8a6],cuffM:[0xffbe3c],band:[0x7feede],white2:[0xffe3a0],sandal:[0x3a2a6a]};
 function jSkyBuild(P){skyShapes();const G=new THREE.Group(),halo=new THREE.Group(),tails=[];G.position.set(0,1.30,-.40);G.rotation.x=-.10;G.add(halo);const own=m=>{m.traverse(q=>{q.userData.noInk=true;q.frustumCulled=false;});return m;};
-  for(let i=0;i<8;i++){if(i===5)continue;const a=i/8*TAU+.2,m=own(kMesh(i%2?'lidB':'lidA',1.12,i%3===1?0x1fb6c8:0xffbe3c,{glow:false,ink:0x141a4a})),r=.76+(i%3)*.05;m.position.set(Math.sin(a)*r,Math.cos(a)*r,(i%2)*.03);m.rotation.z=-a;m.rotation.x=.18;m.userData.a=a;m.userData.r=r;halo.add(m);
-    const s=own(kMesh('beamS',.62,0xfff0b0,{glow:false,ink:false}));s.position.set(Math.sin(a+.38)*.92,Math.cos(a+.38)*.92,-.02);s.rotation.z=-(a+.38);halo.add(s);}
+  // the pieces of the lid, white and grey, going round him like small moons
+  halo.position.set(0,-.36,.40);halo.rotation.set(.20,0,.16);const orb=new THREE.Group();halo.add(orb);
+  for(let i=0;i<9;i++){const a=i/9*TAU,m=own(kMesh(i%2?'lidB':'lidA',.86+(i%3)*.12,[0xf6f7fc,0x5c6474,0xb4bac8][i%3],{glow:false,ink:0x1a1e34})),h=new THREE.Group();h.rotation.y=a;m.position.set(0,0,1.26);m.rotation.set(-.15,.25,(i%2?1:-1)*.22);h.add(m);
+    const s=own(kMesh('kite',.085,i%2?0xffffff:0x8f97a8,{glow:false,ink:0x1a1e34}));s.position.set(.40,(i%2?1:-1)*.19,1.10);h.add(s);h.userData={m,a,s};orb.add(h);}
   // two kite tails off the back of the sash
-  [1,-1].forEach(h=>{let par=new THREE.Group();par.position.set(h*.13,-.62,.20);G.add(par);const T=[];for(let i=0;i<5;i++){const j=new THREE.Group();j.position.y=i?-.235:0;const c=own(kMesh('tail',.24,0xffe3a0,{glow:false,ink:0x141a4a}));c.position.y=-.12;const k=own(kMesh('kite',.20-i*.022,[0xffbe3c,0x1fb6c8,0xf4694a][(i+(h>0?0:1))%3],{glow:false,ink:0x141a4a}));k.position.y=-.2;j.add(c,k);par.add(j);T.push(j);par=j;}tails.push({h,T});});
+  [1,-1].forEach(h=>{let par=new THREE.Group();par.position.set(h*.13,-.62,.20);G.add(par);const T=[];for(let i=0;i<5;i++){const j=new THREE.Group();j.position.y=i?-.235:0;const c=own(kMesh('tail',.24,0xf6f7fc,{glow:false,ink:0x1a1e34}));c.position.y=-.12;const k=own(kMesh('kite',.20-i*.022,[0xffffff,0x8f97a8,0xc9ced9][(i+(h>0?0:1))%3],{glow:false,ink:0x1a1e34}));k.position.y=-.2;j.add(c,k);par.add(j);T.push(j);par=j;}tails.push({h,T});});
   P.body.add(G);
-  // colours: the drawn tones of each cloth, before and after
-  const K=['uBase','uShadow','uDeep'],W=[];for(const k in SKY_WEAR){const m=P.skyM[k];if(!m||!m.uniforms||W.some(w=>w.m===m))continue;const t=toon(SKY_WEAR[k][0],'cloth'),u=t.uniforms;W.push({m,a:K.map(q=>m.uniforms[q].value.clone()),b:K.map(q=>u[q].value.clone())});}
-  const gold=toon(0xffb52e,'hair');if(gold.uniforms.uLift)gold.uniforms.uLift.value=.86;P.celMats.push(gold);const core=[];P.hairCore.traverse(o=>{if(o.isMesh&&o.material===P.hairM)core.push(o);});
-  P.sky={G,halo,tails,W,K,gold,core,t:Math.random()*9};}
-function jSky(P,on){if(!P.skyM||(!on&&!P.sky))return;if(!P.sky)jSkyBuild(P);const S=P.sky;P.skyOn=on;S.G.visible=on;S.W.forEach(w=>S.K.forEach((q,i)=>w.m.uniforms[q].value.copy((on?w.b:w.a)[i])));S.core.forEach(o=>o.material=on?S.gold:P.hairM);
-  if(on&&P.hairLoM&&P.hairLoM.uniforms){const t=toon(0x2436b4,'hair').uniforms;S.K.concat('uHairHi').forEach(q=>P.hairLoM.uniforms[q]&&P.hairLoM.uniforms[q].value.copy(t[q].value));}
+  const U=P.hairLoM.uniforms,HK=['uShadow','uDeep','uHairHi'].filter(q=>U[q]);
+  P.sky={G,halo,orb,tails,HK,t:Math.random()*9};}
+function jSky(P,on){if(!P.skyM||(!on&&!P.sky))return;if(!P.sky)jSkyBuild(P);const S=P.sky;P.skyOn=on;S.G.visible=on;const L=P.hairLoM.uniforms;
+  if(on)[P.hairM,P.hairLoM].forEach(m=>m.uniforms.uRim&&m.uniforms.uRim.value.set(0xffffff));
+  // every last lock of it is white, underneath as well; and it goes back to what it was afterwards
+  if(on){const t=toon(0xf6f7fc,'hair').uniforms;S.HK.concat('uBase').forEach(q=>L[q].value.copy(t[q].value));}else S.HK.forEach((q,i)=>L[q].value.copy(P.low0[i]));
   if(!on)P.body.scale.set(1,1,1);jSkyPose(P,0);}
-function jSkyPose(P,k){const S=P.sky,t=S.t;S.halo.rotation.z=t*.35;S.halo.children.forEach(m=>{if(m.userData.r){const r=m.userData.r+Math.sin(t*2.2+m.userData.a*2)*.03+k*.16;m.position.x=Math.sin(m.userData.a)*r;m.position.y=Math.cos(m.userData.a)*r;}});
+function jSkyPose(P,k){const S=P.sky,t=S.t;S.orb.rotation.y=t*.9;S.orb.children.forEach(h=>{const {m,a,s}=h.userData;m.position.z=1.26+k*.28;s.position.z=1.24+k*.40;m.position.y=Math.sin(t*2.2+a*2)*.09;s.rotation.y=t*2+a;});
   S.tails.forEach(({h,T})=>T.forEach((j,i)=>{j.rotation.z=h*((i?.10:.62)+Math.sin(t*3.4-i*.8+h)*.16);j.rotation.x=(i?.06:.55)+Math.sin(t*2.6-i*.7)*.13+k*.25;}));}
 function jSkyTick(f,dt){const P=f.model.parts;if(!P.skyOn)return;const S=P.sky,B=P.body.scale;S.t+=dt;const st=f.strike?1:0,mv=Math.min(1,f.vel.length()/22);S.k=(S.k||0)+((st?1:mv*.6)-(S.k||0))*Math.min(1,dt*10);
   // he can't stand still: everything about him has a bounce in it
@@ -18619,7 +18621,7 @@ const PRO={on:false,i:-1,t:0,n:0,L:null,ms:[],kid:1,
   /* after the fight code has had its say, the actors get theirs */
   pose(dt){[P1,P2].forEach(f=>{const g=f.model.group;g.position.set(f.pos.x,f.pos.y+(f._fy||0),f.pos.z);g.rotation.set(0,f._ry||0,0);
       if(f===P1){const s=this.kid*(f.def.size||1);g.scale.set(s,s,s);if(f.model.parts.head)f.model.parts.head.scale.setScalar(1+(1-this.kid)*.62);}
-      const tk=dlgTalking()&&DLG.m===f.model;g.position.y-=actTick(f.model,dt,tk);actFace(f.model,tk,dt);});},
+      const tk=dlgTalking()&&DLG.m===f.model;g.position.y-=actTick(f.model,dt,tk);actFace(f.model,tk,dt);if(f.model.parts.skyOn){f.strike=null;jSkyTick(f,dt);}});},
   finish(){if(!this.on)return;this.end();proSeen();cineFinish();},
   end(){if(!this.on)return;this.on=false;this.wipe();proAura(0);if(P1&&P1.model&&P1.model.parts.head)P1.model.parts.head.scale.setScalar(1);dialogActive=false;DLG.on=false;$('dialogBox').style.display='none';$('cineCard').classList.remove('on');cineGrade(null);$('cineFade').style.transition='none';$('cineFade').style.opacity=0;}
 };
@@ -18722,7 +18724,7 @@ function proRocks(p,t,dt){if(p.R)p.R.forEach((m,i)=>{m.position.y=THREE.MathUtil
    =================================================================== */
 const STORY_DRAIN=.4,REGAIN_KI=25;
 const drainMul=()=>fightMode==='story'?STORY_DRAIN:1;
-function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};SKYF.done=false;SKYF.t=-1;SKYF.say=0;}
+function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};SKYF.done=false;SKYF.t=-1;SKYF.sad=0;}
 function rememberForm(f){f._lastForm=fightMode==='story'&&f.stage>0?{stage:f.stage,form:f._cheatForm?Object.assign({},f._cheatForm):null,ego:f.egoMul||1}:null;}
 function regainForm(f){
   const L=f._lastForm;if(!L||fightMode!=='story'||f.stage>0||f._cheatForm)return false;
@@ -18732,23 +18734,64 @@ function regainForm(f){
   else f.stage=L.stage;
   applyForm(f,f===P1?0:1);const F=f.def.forms[f.stage];if(L.form&&L.form.ego)egoLabel(f);showMsg('BACK TO '+F.name+'!',1400);transformFX(f,F,f.stage);return true;
 }
+/* ===================================================================
+   THE SKY OPENS. The fight stops, he goes back to the night in the pod, and this time we see how he got out.
+   Plays by itself like the prologue: Enter moves on, Esc skips to the end of it.
+   =================================================================== */
+const skyVoid=(m,a,b)=>uBg({fw:V3(0,0,1),sd:V3(1,0,0),o:V3()},m,a,b,{ax:V3(0,0,1)});
+function skyBlue(k){const L=[['uTop',0x1f5fc8],['uMid',0x7cc8fa],['uLow',0xe4f4ff],['uClA',0xffffff],['uClB',0xc2d6ee]];L.forEach(([q,c])=>{const u=skyUni[q];if(!u.value._from||k===0)u.value._from=u.value.clone();u.value.copy(u.value._from).lerp(new THREE.Color(c),k);});}
+function skyPod(p){skyShapes();p.pod=[];for(let r=0;r<3;r++)for(let i=0;i<7-r*2;i++){const n=7-r*2,a=(i+.5-n/2)*(.52+r*.10),e=.12+r*.52,R=2.7,m=p.add(i%2?'lidB':'lidA',3.1,[0x2b3350,0x3a4468,0x222a44][(i+r)%3],Math.sin(a)*R*Math.cos(e),.5+Math.sin(e)*R,-Math.cos(a)*R*Math.cos(e)*.8,{glow:false,ink:0x05070f});m.lookAt(0,1.0,0);m.rotateZ(i*1.3+r);m.userData.v=m.position.clone().sub(V3(0,.8,0)).normalize();p.pod.push(m);}
+  p.crk=[];[[-.5,2.7,-1.5,.5],[.35,2.9,-1.4,-.4],[.0,3.0,-1.3,1.9],[-.95,2.2,-1.6,1.1],[.95,2.3,-1.6,-1.2],[-.15,2.35,-1.8,-2.6],[.6,1.9,-1.9,2.5]].forEach(q=>{const m=p.add('beamS',2.3,0xffffff,q[0],q[1],q[2],{glow:0x8fd4ff,gs:1.2,ink:false});m.rotation.z=q[3];m.visible=false;p.crk.push(m);});}
+const skyKnock=n=>{for(let i=0;i<n;i++)setTimeout(()=>{if(PRO.on)sfx('guard',{vol:.9});},i*210);};
+const skyCrack=(p,n)=>{for(let i=0;i<p.crk.length;i++)p.crk[i].visible=i<n;shake(.5+n*.08);sfx('boom',{vol:.7});sfx('impactframe',{major:false});cineFade('#dff2ff',.55,0,240);kBurst('shard',V3(0,2.6,-.6),8+n,[0xffffff,0x9aa4b8,0x8fd4ff],{size:.12,sp:6,g:8,life:1});};
+const SKY_SHOTS=()=>[
+ {d:3.2,say:['KAIRO SYTH','Four hundred and ten worlds, and not one of them had room for you.'],on:p=>{SKYF.sad=1;cineFade('#000',1,0,500);cineGrade('blood');CINE.amb='ash';p.form(2);p.put(P1,-1.5,0,Math.PI/2,'kneel',0);p.put(P2,1.9,0,-Math.PI/2,'behind',0);},cam:()=>{cineShot(V3(-3.6,.55,2.5),V3(-3.2,.65,2.1),V3(1.2,1.9,0),V3(1.4,2.05,0),46,3.4);cRoll(.08);}},
+ {d:3.0,say:['KAIRO SYTH','Nobody is coming for you, little one.'],cam:()=>{cineShot(V3(.55,1.75,1.0),V3(.35,1.7,.85),V3(-1.4,1.45,0),V3(-1.45,1.4,0),34,3.2);},at:[[1.9,()=>cineFade('#000',0,1,900)]]},
+ // the pod, from the inside
+ {d:3.4,say:['JIRO','Hello? ...Is anybody out there?'],on:p=>{skyVoid(4,0x03050d,0x080d20);cineGrade('night');CINE.amb=null;p.kid=.62;p.form(0);skyPod(p);p.put(P1,0,0,0,'kneel',0);p.put(P2,60,60,0,'rest');cineFade('#000',1,0,900);skyKnock(3);},cam:()=>{cineShot(V3(.9,1.5,5.0),V3(.5,1.35,4.0),V3(0,1.35,-.4),V3(0,1.3,-.4),44,3.6);},at:[[1.7,()=>skyKnock(3)]]},
+ {d:2.6,say:['NARRATOR','He knocked all night. Nobody came.'],on:p=>actSet(P1.model,'look'),cam:()=>{cineShot(V3(-.75,1.5,1.75),V3(-.6,1.45,1.5),V3(0,1.42,0),null,36,2.8);}},
+ {d:3.1,say:['JIRO','Okay. Then I\'ll do it MYSELF!'],on:p=>{actSet(P1.model,'clench');},cam:()=>{cineShot(V3(1.6,.35,2.9),V3(1.3,.3,2.5),V3(0,1.75,-.5),V3(0,2.0,-.6),54,3.2);cRoll(-.10);},
+  at:[[.75,p=>{actSet(P1.model,'raise',.0001);skyCrack(p,2);}],[1.15,()=>actSet(P1.model,'clench',.0001)],[1.45,p=>{actSet(P1.model,'raise',.0001);skyCrack(p,4);}],[1.85,()=>actSet(P1.model,'clench',.0001)],[2.15,p=>{actSet(P1.model,'up',.0001);skyCrack(p,7);}]],tick:(p,t)=>{if(t>.7)shakeAmt=Math.max(shakeAmt,.02+t*.015);}},
+ {d:2.3,on:p=>{SKYF.sad=0;skyVoid(2,0xffffff,0x4ab4f6);sfx('boom');sfx('transform',{big:true,prio:true});cineFade('#fff',1,0,420);shake(1.2);p.crk.forEach(m=>m.visible=false);p.pod.forEach((m,i)=>{m.material=kMat([0xf6f7fc,0x8f97a8,0xc9ced9][i%3]);});actSet(P1.model,'up',.0001);kBurst('shard',V3(0,2,-.5),30,[0xffffff,0xb4bac8,0x8fd4ff],{size:.3,sp:16,up:.4,g:3,life:1.6});},
+  cam:()=>{cineShot(V3(.6,.5,3.4),V3(.9,.7,6.2),V3(0,1.7,0),V3(0,2.1,0),56,2.2);},tick:(p,t,dt)=>{p.pod.forEach((m,i)=>{m.position.addScaledVector(m.userData.v,dt*(13*Math.exp(-t*1.5)+1.2));m.rotateX(dt*(2+i%3));m.rotateZ(dt*1.6);});},at:[[1.95,()=>cineFade('#fff',0,1,300)]]},
+ // and back
+ {d:2.6,say:['KAIRO SYTH','...Why are you LAUGHING?'],on:p=>{skyVoid(-1);p.pod.forEach(m=>m.visible=false);p.kid=1;p.form(2);cineGrade('blood');CINE.amb='ash';p.put(P1,-1.7,0,Math.PI/2,'laugh',0);p.put(P2,1.9,0,-Math.PI/2,'lean',0);cineFade('#fff',1,0,700);},cam:()=>{cineShot(V3(-3.5,2.3,1.5),V3(-3.2,2.25,1.35),V3(1.4,1.95,0),null,42,2.8);}},
+ {d:2.7,say:['JIRO','Because it opens from the INSIDE!'],on:p=>{actSet(P1.model,'crack');},cam:()=>{cineShot(V3(.4,1.95,1.5),V3(-.1,2.0,1.15),V3(-1.7,1.95,0),null,36,2.8);}},
+ ...proTurn({n:3,nm:'OPEN SKY',sub:'THE LID COMES OFF',big:1,rate:1.08,cols:[0xffffff,0x9fd8ff,0xb4bac8],a1:0xffffff,a2:0x58b8ff,ry:Math.PI/2,pose:'open',chip:'shard',flick:(p,v)=>p.form(v?3:2),
+  on:p=>{p.form(2);p.put(P2,4.6,0,-Math.PI/2,'lean',0);skyBlue(0);cineGrade('storm');for(let i=0;i<4;i++)kZap(V3(KR(20),30,-24+KR(8)),V3(KR(14),12,-26),0xffffff,.8,.5,2);},
+  burst:p=>{p.sk=0;cineGrade('day');CINE.amb='star';sfx('boom');for(let i=0;i<9;i++)kZap(V3(0,24,-40),V3(Math.cos(i*2.4)*(22+i*3),24+Math.sin(i*2.4)*16,-40),i%2?0xffffff:0x9fd8ff,.7,1.0,2.4);kBurst('shard',V3(P1.pos.x,2,0),34,[0xffffff,0x8f97a8,0xc9ced9],{size:.36,sp:19,up:.7,g:5,life:1.7});actSet(P2.model,'fall');},
+  tick:(p,t,dt,k)=>{if(k===0&&kEvery2C(p,.42,t)){kZap(V3(KR(26),32,-26),V3(KR(26),10+Math.random()*8,-28),0xffffff,.5,.35,2);}if(k){p.sk=Math.min(1,(p.sk||0)+dt*.75);skyBlue(uS(p.sk));P2.pos.x=Math.min(6.5,P2.pos.x+dt*3*Math.max(0,1-t));}}}),
+ {d:2.4,say:['KAIRO SYTH','What... ARE you?'],on:p=>{p.put(P2,3.4,0,-Math.PI/2,'kneel',0);p.put(P1,-1.7,0,Math.PI/2,'open',0);},cam:()=>{cineShot(V3(-3.7,2.5,1.7),V3(-3.4,2.4,1.5),V3(2.4,1.7,0),null,44,2.6);}},
+ {d:3.2,say:['JIRO','I\'m Jiro! I\'m his little brother! LOOK at it, it\'s MORNING!'],on:p=>{actSet(P1.model,'up');},cam:()=>{cineShot(V3(1.5,.7,2.3),V3(1.1,.8,2.0),V3(-1.7,2.1,0),V3(-1.7,2.25,0),50,3.4);cRoll(-.06);}}
+];
+function skyFilm(done){
+  try{uBuild();}catch(e){}const A=P1.pos.clone(),B=P2.pos.clone(),h=[P1.hp,P2.hp,P1.ki,P2.ki,P1.spirit,P2.spirit];
+  [P1,P2].forEach(f=>{f.vel.set(0,0,0);f.stun=0;f.strike=null;f.pendingAtk=null;f._multi=null;f.sigLock=0;f.charging=false;f.guard=false;});for(const k in keys)keys[k]=false;barkStop();
+  CINE.on=true;CINE.outro=false;CINE.phase='pro';CINE.home=null;CINE.t=0;CINE.amb=null;CINE.props=[];CINE.orb=null;dialogActive=true;dialogQueue=[];dialogNext=null;
+  CINE.done=()=>{uBg({fw:V3(0,0,1),o:V3()},-1);SKYF.sad=0;PRO.kid=1;[P1,P2].forEach((f,i)=>{f.pos.copy(i?B:A);f.vel.set(0,0,0);f._fy=0;f.hp=h[i];f.ki=h[2+i];f.spirit=h[4+i];});P2.model.group.scale.setScalar(P2.def.size||1);applyBuild(P2,P2.def.forms[P2.stage]);
+    skyBlue(1);$('hud').style.display='block';mode='fight';last=performance.now();done();};
+  cineBars(true);$('hud').style.display='none';$('cineSkip').style.display='block';
+  PRO.on=true;PRO.i=-1;PRO.ms=[];PRO.kid=1;PRO.L=SKY_SHOTS();PRO.next();
+}
 /* ---- mid-fight talk ---- */
 const BARK={i:0,t:0,said:{}};
 function barkStop(){if(BARK.t>0){BARK.t=0;$('coach').classList.remove('on','bark');}}
 function barkLoad(c){new Set((c.barks||[]).map(b=>b[2])).forEach(id=>{try{const d=byId(id);if(!PORTRAIT_CACHE.get(d.id+'|default|bust'))renderFighterImage(d,null,'bust');}catch(e){}});}   // drawn now, not mid-fight
 /* nobody goes down before the sky opens */
 function skyFloor(f){if(skyHere()&&!SKYF.done&&mode==='fight')f.hp=Math.max(f.hp,f.maxhp*(f===P1?.18:.42));}
-const SKY_SAY=[[0,'kairosyth','Nobody is coming for you, little one.'],[2.5,'jiro','I know! So I opened it MYSELF!']];
 function skyTick(dt){
   if(!skyHere()||SKYF.done||over||!P1||!P2||UC.on||CINE.tf||mode!=='fight')return;
-  if(SKYF.t<0){if(P1.hp>P1.maxhp*.45&&P2.hp>P2.maxhp*.62)return;SKYF.t=0;barkStop();}
-  SKYF.t+=dt;const S=SKY_SAY[SKYF.say];if(S&&SKYF.t>=S[0]){SKYF.say++;BARK.t=2.45;coachSay(S[1],S[2],'');$('coach').classList.add('bark');}
-  if(SKYF.t<4.0||P1.beam||P1.beamCharge>0)return;
-  SKYF.done=true;profile.sky=true;try{localStorage.setItem('ss_sky','1');}catch(e){}
+  if(SKYF.t<0){if(P1.hp>P1.maxhp*.45&&P2.hp>P2.maxhp*.62)return;SKYF.t=0;}
+  // let the hit that did it land first
+  SKYF.t+=dt;if(SKYF.t<.8||((P1.beam||P2.beam||P1.beamCharge>0||P2.beamCharge>0)&&SKYF.t<4))return;
+  SKYF.done=true;if(cineAllowed())skyFilm(()=>skyWake(true));else skyWake(false);
+}
+function skyWake(film){
+  profile.sky=true;try{localStorage.setItem('ss_sky','1');}catch(e){}
   if(P1._cheatForm){const n=BASE_FORM_COUNT.jiro||P1.def.forms.length;while(P1.def.forms.length>n)P1.def.forms.pop();P1._cheatForm=null;}
   P1.stun=0;P1.stage=3;applyForm(P1,0);P1._lastForm=null;P1.ki=100;P1.spirit=100;P1.hp=Math.min(P1.maxhp,Math.max(P1.hp,P1.maxhp*.6));P1.vanishInv=Math.max(P1.vanishInv||0,1.6);
   const d=P2.pos.clone().sub(P1.pos);d.y=0;d.normalize();P2.stun=Math.max(P2.stun||0,.9);P2.vel.addScaledVector(d,16);
-  showMsg('OPEN SKY!',2200);transformFX(P1,P1.def.forms[3],3);const c=kChest(P1);kBurst('shell',c,22,[0xffbe3c,0x1fb6c8,0xf4694a],{size:.36,sp:15,up:1,g:5,life:1.4});[0xffbe3c,0xf4694a,0x58dcff].forEach((q,i)=>spawnRing(c,q,{billboard:true,from:.5+i*.4,grow:9+i*4,life:.6+i*.15}));
+  showMsg('OPEN SKY!',2200);if(film){CINE.seen.add('jiro|OPEN SKY');cineFlash('#fff',300);shake(.6);}else transformFX(P1,P1.def.forms[3],3);const c=kChest(P1);kBurst('shell',c,22,[0xffffff,0x8f97a8,0xffbe3c],{size:.36,sp:15,up:1,g:5,life:1.4});[0xffbe3c,0xf4694a,0x58dcff].forEach((q,i)=>spawnRing(c,q,{billboard:true,from:.5+i*.4,grow:9+i*4,life:.6+i*.15}));
 }
 function barkTick(dt){
   skyTick(dt);
