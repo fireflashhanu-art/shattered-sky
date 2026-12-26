@@ -61,6 +61,15 @@
   #sigHud{position:absolute;left:50%;top:140px;transform:translateX(-50%) skewX(-10deg);padding:3px 12px;
     font-size:11px;font-weight:900;letter-spacing:2px;color:#9aa4b8;background:rgba(8,10,18,.72);border:2px solid #2a3244;
     pointer-events:none;z-index:5;opacity:0;transition:opacity .2s;white-space:nowrap}
+  #bossBar{display:none;position:absolute;top:14px;right:2%;width:54%}
+  #hud.boss #bossBar{display:block}#hud.boss #p2bars,#hud.boss #ladder{display:none}
+  #bossTop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}#bossNm{font-size:clamp(15px,1.7vw,24px);font-weight:900;font-style:italic;letter-spacing:.12em;color:#fff;text-shadow:0 2px 0 #000,0 0 14px #ff2a6a}
+  #bossSub{font-size:clamp(10px,1vw,14px);font-weight:900;letter-spacing:.2em;color:#ff9ac0;text-shadow:0 2px 0 #000}
+  .bbHp{position:relative;height:20px;background:#1a060f;border:2px solid #05020a;transform:skewX(-14deg);overflow:hidden;box-shadow:0 0 0 1px #ff2a6a55}.bbHp i{position:absolute;left:0;top:0;bottom:0}#bossGh{background:#fff;transition:width .7s ease-out .15s}#bossHp{background:linear-gradient(#ff7aa6,#d0164e 55%,#8a0c34)}
+  .bbHp u{position:absolute;top:0;bottom:0;width:4px;background:#05020a}
+  .bbBk{position:relative;height:8px;width:62%;margin-top:4px;background:#12141c;border:2px solid #05020a;transform:skewX(-14deg)}.bbBk i{position:absolute;left:0;top:0;bottom:0;background:#ffd54a}.bbBk em{position:absolute;left:calc(100% + 10px);top:-5px;font-size:11px;font-weight:900;letter-spacing:.18em;color:#ffd54a;text-shadow:0 1px 0 #000}
+  #hud.bossDown .bbBk i{background:#fff;animation:csPulse1 .3s ease-in-out infinite}#hud.bossDown .bbHp{box-shadow:0 0 18px 3px #ffd54a}
+  #bossStill{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding-top:30vh;font-size:clamp(34px,6vw,84px);font-weight:900;font-style:italic;letter-spacing:.14em;color:#dff2ff;text-shadow:0 0 26px #2a8aff,0 4px 0 #05060f;background:radial-gradient(closest-side,transparent 40%,rgba(4,2,14,.72));pointer-events:none}#bossStill.on{display:flex}
   .duoOnly{display:none}body.duo .duoOnly{display:inline-block}
   body.duo #controls,body.duo #sigHud,body.duo #chain,body.duo #spHud{display:none!important}
   .duoSp{position:absolute;bottom:16px;display:flex;flex-direction:column;gap:3px;width:min(232px,25vw);pointer-events:none;z-index:5;opacity:.8}
@@ -526,6 +535,8 @@
     <div class="skillrow" id="sk2" style="text-align:right"></div>
   </div>
   <div id="ladder"></div>
+  <div id="bossBar"><div id="bossTop"><b id="bossNm"></b><span id="bossSub"></span></div><div class="bbHp"><i id="bossGh"></i><i id="bossHp"></i><u style="left:33%"></u><u style="left:66%"></u></div><div class="bbBk"><i id="bossBk"></i><em>BREAK</em></div></div>
+  <div id="bossStill"></div>
   <div id="fztimer" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#fff;text-shadow:0 0 12px #ffb020,3px 3px 0 #000;display:none">99</div>
   <div id="fzpips" style="position:absolute;top:54px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap"></div>
   <div id="tagbar" style="display:none"></div>
@@ -7557,6 +7568,7 @@ class Fighter{
   }
   gainSpirit(n){this.spirit=Math.min(100,this.spirit+n);}
   takeHit(dmg,from,kb,fx){
+    if(BOSS.on)dmg=bossHurt(this,from,dmg,fx);
     // ---- DRIFT PARRY: anything landing inside the window is turned aside ----
     if(this.parryT>0&&from&&from!==this&&from.pos){parrySuccess(this,from);return;}
     if(!isFZ()&&from&&from!==this&&!(fx&&fx.noScale))dmg*=comboScale(from,fx);
@@ -7602,7 +7614,7 @@ class Fighter{
     // With high-tier forms a single super could erase a full health bar outright.
     // Cap any one hit at 55% of max HP so big forms hit hard but leave counterplay.
     dmg=Math.min(dmg,this.maxhp*0.55);
-    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);
+    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);bossFloor(this);
     if(isFZ())from.comboDmg=(from.combo>0?from.comboDmg:0)+dmg;
     else if(from&&from!==this)from.comboDmg=(from.combo>0?(from.comboDmg||0):0)+dmg;
     // EGO: a clean hit on Riala in Ego-Filled Zenith makes him stronger (a beam counts once)
@@ -12875,6 +12887,7 @@ function updateShots(dt){
 
 // ============ AI ============
 function updateAI(dt){
+  if(BOSS.on&&P2&&!struggle&&bossAI(dt))return;
   const f=P2;if(!f||f.stun>0||struggle)return;
   if(fightMode==='practice'&&TUT.active){f.guard=false;f.movingInput=false;return;}
   if(fightMode==='practice'&&TRAIN.dummy!=='fight'){
@@ -12936,7 +12949,7 @@ function updateAI(dt){
     // unleash the signature ultimate when the bar is full and the shot is clean
     if(!isFZ()&&f.spirit>=100&&f.ultCd<=0&&f.ki>=40&&d>6&&d<32&&aiAggr>=0.85&&f.stage>=stageCap(f)&&Math.random()<0.35)signatureUltimate(f);
     // burn health for power once there is nothing left to climb
-    if(aiAggr>=1.0&&f.overdrive<=0&&f.spirit>=60&&canOverdrive(f)&&f.hp>f.maxhp*0.45&&Math.random()<0.25)toggleOverdrive(f);
+    if(aiAggr>=1.0&&!BOSS.on&&f.overdrive<=0&&f.spirit>=60&&canOverdrive(f)&&f.hp>f.maxhp*0.45&&Math.random()<0.25)toggleOverdrive(f);
     if(f.overdrive>0&&f.hp<f.maxhp*0.22)f.overdrive=0;
     if(f.stun>0&&f.skill>=2&&aiAggr>=1.15&&Math.random()<0.4)revengeCounter(f);
     // FighterBattle tech
@@ -15042,6 +15055,7 @@ function physics(f,idx,dt){
     }
     shake(0.012*tier);
     }
+    if(f.ki<=0&&BOSS.on)f.ki=1;
     if(f.ki<=0&&!f.lockedForm)dropForm(f);
     if(f.ki<=0&&f.lockedForm)f.ki=1; // a locked form is held, not lost
   }
@@ -16005,7 +16019,7 @@ function updateCamera(dt){
      large fighters and bulked-up forms get more room. */
   const near=1-THREE.MathUtils.smoothstep(gap,2,9);
   const bulk=Math.max(1,(P1.model&&P1.model.group&&P1.model.group.scale.y)||P1.def.size||1);  // group scale already includes size and form
-  const back=dist*0.55+near*0.6*bulk, side=2.2+near*3.4*bulk, rise=2.4+near*0.9*bulk;
+  const bk=bossCam(dt),back=dist*0.55+near*0.6*bulk+bk*5, side=2.2+near*3.4*bulk, rise=2.4+near*0.9*bulk+bk*4.2;
   const target=P1.pos.clone().add(new THREE.Vector3(0,rise,0)).addScaledVector(dir,back).add(new THREE.Vector3(dir.z,0,-dir.x).multiplyScalar(side));
   // aim slightly past the middle, toward the foe, when they're on top of each other
   mid.lerp(P2.pos.clone().add(new THREE.Vector3(0,1.6,0)),near*0.3);
@@ -16041,7 +16055,7 @@ function show(id){
   setTimeout(()=>{try{updateScrollHint();}catch(e){}},0);
   overlays.forEach(o=>$(o).style.display='none');
   if(id)$(id).style.display='flex';
-  if(id==='menu'){try{duoOff();}catch(e){}try{menuRefresh();}catch(e){}}
+  if(id==='menu'){try{duoOff();BOSS.check=0;}catch(e){}try{menuRefresh();}catch(e){}}
   $('hud').style.display=(id===null)?'block':'none';
   if(id!==null){$('lbT').classList.remove('on');$('lbB').classList.remove('on');}
   else if(isFZ()){$('lbT').classList.add('on');$('lbB').classList.add('on');}
@@ -17532,6 +17546,7 @@ function openShop(){
 
 // ============ STORY — 28 CHAPTERS / 4 SAGAS ============
 // milestones: clearing ch4 -> form cap 2, ch8 -> 3, ch11 -> 4
+const BOSS_HP=7.5;   // the last fight is the long one
 const STORY=[
  // ================= SAGA I : THE INHERITANCE =================
  {saga:'SAGA I — THE INHERITANCE',title:'Chapter 1  The Boy Who Was Left',grant:['grib'],play:'kairo',foe:'grib',st:0,time:'day',aggr:0.6,hp:0.95,pStage:0,fStage:0,
@@ -17639,7 +17654,7 @@ const STORY=[
  /* And the last one. He does not find a bigger form; he gets better at the
     one he has, mid-fight, which is the only kind of growth this character
     has ever had. */
- {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 28  Mastered',play:'kairo',foe:'sythabsolute',st:0,time:'night',aggr:2.0,hp:2.0,pStage:0,pSpecial:'ac5',fStage:2,
+ {saga:'SAGA IV — THE PERFECT WORLD',title:'Chapter 28  Mastered',play:'kairo',foe:'sythabsolute',boss:true,st:0,time:'night',aggr:1.4,hp:BOSS_HP,pStage:0,pSpecial:'ac5',fStage:2,
   lines:[],outro:[]}
 ];
 /* THE SCRIPT. One entry per chapter: lines [who, what they say, {p: how they stand, b: what happens}],
@@ -18796,7 +18811,7 @@ function proRocks(p,t,dt){if(p.R)p.R.forEach((m,i)=>{m.position.y=THREE.MathUtil
    =================================================================== */
 const STORY_DRAIN=.4,REGAIN_KI=25;
 const drainMul=()=>fightMode==='story'?STORY_DRAIN:1;
-function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};SKYF.done=false;SKYF.t=-1;SKYF.sad=0;}
+function storyReady(){[P1,P2].forEach(f=>{if(!f)return;f.ki=100;f.spirit=100;f._lastForm=null;});P2.ultCd=Math.max(P2.ultCd||0,9);P2.sparkCd=Math.max(P2.sparkCd||0,6);P2._tfHold=5;if(curChapter===STORY[0])P2.spirit=60;BARK.i=0;BARK.t=0;BARK.said={};SKYF.done=false;SKYF.t=-1;SKYF.sad=0;bossStart();}
 function rememberForm(f){f._lastForm=fightMode==='story'&&f.stage>0?{stage:f.stage,form:f._cheatForm?Object.assign({},f._cheatForm):null,ego:f.egoMul||1}:null;}
 function regainForm(f){
   const L=f._lastForm;if(!L||fightMode!=='story'||f.stage>0||f._cheatForm)return false;
@@ -18866,13 +18881,231 @@ function skyWake(film){
   showMsg('WHITE DAWN!',2200);if(film){CINE.seen.add('jiro|WHITE DAWN');cineFlash('#fff',300);shake(.6);}else transformFX(P1,P1.def.forms[3],3);const c=kChest(P1);kBurst('shell',c,22,[0xffffff,0x8f97a8,0xffbe3c],{size:.36,sp:15,up:1,g:5,life:1.4});[0xffbe3c,0xf4694a,0x58dcff].forEach((q,i)=>spawnRing(c,q,{billboard:true,from:.5+i*.4,grow:9+i*4,life:.6+i*.15}));
 }
 function barkTick(dt){
-  skyTick(dt);
+  skyTick(dt);bossTick(dt);
   if(P2&&P2._tfHold>0)P2._tfHold-=dt;   // the foe lets the fight begin before powering up
   if(BARK.t>0){BARK.t-=dt;if(BARK.t<=0)$('coach').classList.remove('on','bark');}
   if(fightMode!=='story'||COACH.on||!curChapter||!curChapter.barks||over||UC.on||CINE.tf||BARK.t>.01)return;
   const i=curChapter.barks.findIndex((b,i)=>{if(BARK.said[i])return false;const f=b[0]==='foe'?P2:P1;return f.hp>0&&f.hp<f.maxhp*b[1];});
   if(i<0)return;const b=curChapter.barks[i];BARK.said[i]=1;BARK.t=2.2+b[3].length*.03;coachSay(b[2],b[3],'');$('coach').classList.add('bark');
 }
+/* ===================================================================
+   THE LAST FIGHT — chapter 28, and only chapter 28.
+   Three phases and a finish. Between his ordinary fighting he uses big moves
+   with a warning drawn on the ground first: everything that can hurt is
+   shown before it does. Every hit fills his BREAK bar; full, he is down and
+   open. Lose, and you go again from the phase you reached.
+   Nothing here changes the rules of any other fight.
+   =================================================================== */
+const BOSS={on:false,ph:0,check:0,cd:0,act:null,fx:[],brk:0,brkT:0,down:0,open:0,en:0,enCd:0,seen:{},deck:[],shift:-1,end:0,last:'',mats:{}};
+const bossHere=()=>fightMode==='story'&&!!curChapter&&!!curChapter.boss;
+const BGATE=[1,.66,.33,.05],BR=0xff2a6a,BR2=0xffa0c4,BSAFE=0x6fc8ff;
+const BNAME=['','THE SCATTERED GOD','THE GARDEN CLOSES','THE SKY COMES DOWN','NOTHING LEFT'];
+const BSKY=[null,null,[0x1c0416,0x7a1230,0xe0503a,0xff8a7a,0x5a1026],[0x020208,0x1a0a34,0xb01a5a,0xf0e4ff,0x3a1450]];
+/* ---------- warnings and shapes ---------- */
+const bMat=(c,op)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false});
+const BG={};
+function bGeo(k){if(BG[k])return BG[k];let g;
+  if(k==='disc'){g=new THREE.CircleGeometry(1,10);g.rotateX(-Math.PI/2);}
+  else if(k==='rim'){g=new THREE.RingGeometry(.9,1,10,1);g.rotateX(-Math.PI/2);}
+  else if(k==='wave'){g=new THREE.CylinderGeometry(1,1,1,40,1,true);}
+  else if(k==='col'){g=new THREE.CylinderGeometry(.62,1,1,10,1,true);g.translate(0,.5,0);}
+  else if(k==='lane'){g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);}
+  else if(k==='wall'){const P=[],n=13;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,w=1/n,h=.62+.38*((i*7)%5)/4;[[a,0],[b,0],[a+w*.62,h*.55],[a,0],[a+w*.62,h*.55],[a-w*.08,h*.5],[a-w*.08,h*.5],[a+w*.62,h*.55],[a+w*1.02,h]].forEach(q=>P.push(q[0],q[1],0));}
+    g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));}
+  return BG[k]=g;}
+function bAdd(k,c,op){const m=new THREE.Mesh(bGeo(k),bMat(c,op));m.renderOrder=3;scene.add(m);return m;}
+/* one running piece: tick(p,dt) returns true to end it early */
+function bRun(life,tick,ms,end){const p={t:0,life,tick,ms:ms||[],end};BOSS.fx.push(p);return p;}
+function bDrop(p){p.ms.forEach(m=>{scene.remove(m);if(m.isMesh&&Object.values(BG).includes(m.geometry))m.material.dispose();});p.ms.length=0;if(p.end)p.end();}
+function bossClear(){BOSS.fx.splice(0).forEach(bDrop);BOSS.act=null;const e=$('bossStill');if(e)e.classList.remove('on');}
+/* a hit from the big moves, as a share of the player's own health so it means the same in every form.
+   Dodges, sways, vanishes and parries all beat it; guard takes most of it; o.big goes through guard */
+function bHit(share,kb,o){o=o||{};
+  if(!P1||P1.vanishInv>0||P1.hp<=0||over||UC.on||CINE.on||BOSS.shift>=0)return false;
+  const g=P1.guard;if(o.big)P1.guard=false;
+  P1.takeHit(share*P1.maxhp*P1.durMul(),P2,kb||6,{w:o.w||IMPACT.smash,color:BR,noScale:true,tok:'BOSS'});
+  if(o.big)P1.guard=g;
+  P1.stun=Math.min(P1.stun,.45);P1.vanishInv=Math.max(P1.vanishInv,.55);BOSS.hits=(BOSS.hits||0)+1;return true;}
+const bCry=(t,ms)=>showMsg(t,ms||1100);
+/* the first time each one comes, somebody shouts what to do */
+const BHINT={pillars:['riala','KEEP MOVING! The ground\'s going to bloom right where you stand!'],cuts:['riala','Get off the LINE, Kairo! Sideways!'],
+ waves:['jiro','JUMP, KAIRO! JUMP!','ascend'],garden:['jiro','There\'s a GAP! The blue bit! Go through the BLUE BIT!'],wheel:['riala','Go round with it! Or go OVER it, you can FLY!'],
+ sky:['jiro','He\'s dropping the SKY! RUN!'],still:['riala','Stop fighting it! STAND STILL!'],enough:['riala','Don\'t get greedy! He\'ll throw you off!']};
+function bHint(k){if(BOSS.seen[k])return;BOSS.seen[k]=1;const h=BHINT[k];if(!h)return;const key=h[2]?(PAD.connected?'RIGHT STICK':keyLabel(BINDS[h[2]]))+' UP':'';BARK.t=2.6+h[1].length*.02;coachSay(h[0],h[1],key);$('coach').classList.add('bark');}
+/* ---------- the big moves ---------- */
+function bPillar(x,z,r,wait,share){
+  const d=bAdd('disc',BR,.20),q=bAdd('rim',BR2,.95),f=bAdd('disc',BR,.38),c=bAdd('col',BR,.0),w=bAdd('col',0xffffff,.0);
+  [d,q,f].forEach((m,i)=>{m.position.set(x,.09+i*.02,z);m.scale.set(r,1,r);});c.position.set(x,0,z);w.position.set(x,0,z);c.visible=w.visible=false;let hit=0,b=0;
+  return bRun(wait+.55,(p,dt)=>{const k=p.t/wait;
+    if(k<1){f.scale.set(r*k,1,r*k);q.rotation.y=p.t*1.5;q.material.opacity=k>.7?(Math.sin(p.t*50)>0?1:.35):.95;return;}
+    if(!b){b=1;d.visible=f.visible=q.visible=false;c.visible=w.visible=true;sfx('blast',{charged:true,pos:c.position,vol:.8});shake(.35);
+      kBurst('petal',KV(x,1,z),12,[BR,BR2,0xffffff],{size:.42,sp:12,up:1.4,g:5,life:1.1,d:.4});kBurst('rock',KV(x,.3,z),5,[0x4a3038,0x2a1a20],{size:.3,sp:9,up:1.4,g:20,life:.8});kRise(P2,'bloom',KV(x,.1,z),1.5,BR,{h:1.4,stay:.2,glow:BR});}
+    const u=(p.t-wait)/.55,s=Math.max(0,1-u*u);c.scale.set(r*.92*s+.05,34,r*.92*s+.05);w.scale.set(r*.5*s+.02,36,r*.5*s+.02);c.material.opacity=.78*s;w.material.opacity=.95*s;
+    if(!hit&&u<.5&&Math.hypot(P1.pos.x-x,P1.pos.z-z)<r+.3){hit=1;if(bHit(share,3))P1.vel.y+=13;}
+  },[d,q,f,c,w]);}
+function bAim(lead){const v=P1.vel,k=Math.random()*lead;return KV(P1.pos.x+v.x*k,0,P1.pos.z+v.z*k);}
+const BMOVES={
+ pillars(ph){const n=[0,4,6,7][ph],gap=[0,.62,.5,.44][ph],w=[0,.95,.85,.78][ph];let i=0;bossCast('up',n*gap+.3);bCry('HE PLANTS THE GROUND');
+  return {t:0,d:n*gap+w+.3,open:1.0,tick(a){bFloat(2.6);while(i<n&&a.t>i*gap){const c=bAim(.5);bPillar(c.x,c.z,3.5,w,.075);if(ph>1&&i%2){const q=Math.random()*TAU;bPillar(c.x+Math.cos(q)*7.5,c.z+Math.sin(q)*7.5,3.2,w+.12,.075);}i++;}}};},
+ cuts(ph){const n=[0,2,3,5][ph],w=[0,.82,.68,.55][ph],each=w+.38;let i=-1,S=null;bCry('HE CUTS THE LINE');
+  return {t:0,d:n*each+.15,open:1.5,armor:1,tick(a,dt){const f=P2,k=Math.floor(a.t/each);
+    if(k!==i&&k<n){i=k;const d=kFlat(f,P1);S={from:f.pos.clone(),d,m:bAdd('lane',BR,.30),e:bAdd('lane',BR2,.9),hit:0,go:0};S.from.y=f.pos.y;
+      const s=S;bRun(each,p=>{const u=p.t/w;[s.m,s.e].forEach((m,j)=>{m.rotation.y=Math.atan2(s.d.x,s.d.z);m.position.set(s.from.x+s.d.x*17,.1+j*.03,s.from.z+s.d.z*17);m.scale.set(j?.22+Math.min(1,u)*3.6:4.0,1,42);});s.e.material.opacity=u<1?.25+.35*u:Math.max(0,.9*(1-(p.t-w)/.35));s.m.material.opacity=u<1?.30:0;},[S.m,S.e]);
+      kAct(f,'hv2',w*.8,1,.3);sfx('dash',{pos:f.pos});}
+    if(!S)return;const t=a.t-i*each;f.vel.set(0,0,0);
+    if(t<w*.55){const g=kFlat(f,P1);S.d.lerp(g,Math.min(1,dt*9)).normalize();S.from.y+=(Math.max(0,P1.pos.y)-S.from.y)*Math.min(1,dt*5);f.pos.y=S.from.y;}
+    else if(t>=w&&!S.go){S.go=1;const e=S.from.clone().addScaledVector(S.d,Math.min(34,Math.max(16,P1.pos.distanceTo(S.from)+9)));for(let j=0;j<8;j++)spawnGhost(f,{at:S.from.clone().lerp(e,j/8),life:.32,opacity:.5,color:BR});
+      const r=Math.hypot(e.x,e.z);if(r>ARENA_R-4)e.multiplyScalar((ARENA_R-4)/r).setY(S.from.y);
+      const q=P1.pos.clone().sub(S.from),z=q.x*S.d.x+q.z*S.d.z,x=Math.abs(q.x*S.d.z-q.z*S.d.x);f.pos.copy(e);kAct(f,'m2',.03,1,.4);sfx('impact',{w:IMPACT.smash,pos:f.pos});shake(.5);
+      const A=S.from.clone().add(KV(0,1.5,0)),B=e.clone().add(KV(0,1.5,0));spawnStreak(A,B,0xffffff,.5,.3,1);spawnStreak(A,B,BR,1.5,.4,.7);kBurst('petal',A.lerp(B,.5),12,[BR,BR2],{size:.35,sp:9,rad:6,g:2,life:1,d:.4});
+      if(z>-1&&z<S.from.distanceTo(e)+1&&x<2.35&&Math.abs(q.y)<4.5&&bHit(.095,4))P1.vel.y+=7;}}};},
+ waves(ph){const n=[0,2,3,3][ph];let i=0;bossCast('hv',.7);bHint('waves');bCry('HE BREAKS THE FLOOR');const gap=[0,1.15,.95,.8][ph];
+  return {t:0,d:.75+n*gap+.7,open:1.1,armor:1,tick(a){const f=P2;if(a.t<.7){f.vel.set(0,f.pos.y>0?-30:0,0);if(kEvery(a,.07))kChip('petal',KV(f.pos.x+KR(5),KR(1)+1,f.pos.z+KR(5)),KV(0,4,0),BR2,.3,.5,{g:-4});}
+    while(i<n&&a.t>.72+i*gap){i++;f.pos.y=Math.min(f.pos.y,.2);kAct(f,'hv',.05,1,.4);shake(.9);sfx('boom',{pos:f.pos});addCrater(f.pos.x,f.pos.z,1.6);bWave(f.pos.x,f.pos.z,24+ph*2,.07);}}};},
+ garden(ph){const c=P1.pos.clone().setY(0),R0=27,T=[0,0,3.4,3.0][ph],gaps=ph>2?1:2,g0=Math.random()*TAU,hw=.42,spin=ph>2?(Math.random()<.5?.35:-.35):0;bossCast('up',1.4);bHint('garden');bCry('THE GARDEN CLOSES',1400);
+  const N=44,ms=[];for(let i=0;i<N;i++){const m=kMesh(i%3?'root':'spike',i%3?1.9:2.2,i%3?0x5a1430:0x8a1a44,{glow:false,ink:0x12020a});scene.add(m);ms.push(m);if(i%4===0){const b=kMesh('bloom',.8,BR,{glow:BR,gs:2.6});b.position.y=.85;m.add(b);}}
+  const arcs=[];for(let j=0;j<gaps;j++){const s=bAdd('lane',0x1684ff,.8),e=bAdd('lane',0xc8ecff,.95);e.scale.set(.16,1,1);e.position.y=.03;s.add(e);arcs.push(s);}ms.push(...arcs);let hit=0;
+  bRun(T+.9,(p,dt)=>{const grow=Math.min(1,p.t/.6),k=Math.max(0,(p.t-.6)/T),R=R0-(R0-1.5)*Math.min(1,k),rot=g0+spin*Math.max(0,p.t-.6),sh=Math.min(1,(T+.9-p.t)/.25);
+    for(let i=0;i<N;i++){const a=i/N*TAU;let gap=false;for(let j=0;j<gaps;j++){const d=Math.abs(Math.atan2(Math.sin(a-rot-j*TAU/gaps),Math.cos(a-rot-j*TAU/gaps)));if(d<hw*Math.max(1,2.4/Math.max(R,1)))gap=true;}
+      const m=ms[i],s=(i%3?1.9:2.2)*grow*sh*Math.min(1,.45+R/18);m.visible=!gap&&s>.05;m.position.set(c.x+Math.cos(a)*R,-.2+Math.sin(p.t*9+i)*.12,c.z+Math.sin(a)*R);m.scale.set(s,s*2.0,s);m.rotation.y=i*2.4;if(Math.hypot(m.position.x-camera.position.x,m.position.z-camera.position.z)<7)m.visible=false;}
+    arcs.forEach((s,j)=>{const a=rot+j*TAU/gaps;s.position.set(c.x+Math.cos(a)*(R/2+1.5),.12,c.z+Math.sin(a)*(R/2+1.5));s.rotation.y=-a+Math.PI/2;s.scale.set(Math.max(1.6,R*.42),1,R+3);s.material.opacity=(.72+.16*Math.sin(p.t*8))*sh;s.children[0].material.opacity=.95*sh;});
+    if(!hit&&p.t>.7&&R>1.6){const x=P1.pos.x-c.x,z=P1.pos.z-c.z,r=Math.hypot(x,z),a=Math.atan2(z,x);if(Math.abs(r-R)<1.4&&P1.pos.y<14){let ok=false;for(let j=0;j<gaps;j++){const d=a-rot-j*TAU/gaps;if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<hw+.12)ok=true;}if(!ok){hit=1;bHit(.13,10);}}}
+  },ms);
+  let i=0;return {t:0,d:T+.9,open:1.2,tick(a){bFloat(2.8);if(ph>2&&a.t>1+i*.9&&i<3){i++;const q=bAim(.2);bPillar(q.x,q.z,2.6,.9,.07);}}};},
+ wheel(ph){const n=ph>2?4:3,T=ph>2?6.2:5.6,L=46,ms=[],sg=Math.random()<.5?1:-1,o=KV(P2.pos.x,0,P2.pos.z);bossCast('up',T);bHint('wheel');bCry('EVERY PETAL HE EVER DROPPED',1400);let cool=0;const a0=Math.atan2(P1.pos.z-o.z,P1.pos.x-o.x)+Math.PI/n;
+  for(let i=0;i<n;i++){const w=bAdd('wall',BR,.3),e=bAdd('lane',BR2,.8),v=bAdd('wall',0xffd8e6,.9);v.scale.set(.985,.55,1);v.position.z=.02;w.add(v);ms.push(w,e);}
+  bRun(T,(p,dt)=>{const w=Math.max(0,p.t-1.0),rot=a0+sg*(w*.5+w*w*(ph>2?.045:.035)),on=p.t>1.0,fd=Math.min(1,(T-p.t)/.4);cool-=dt;
+    for(let i=0;i<n;i++){const a=rot+i*TAU/n,W=ms[i*2],E=ms[i*2+1];W.position.set(o.x,0,o.z);W.rotation.y=-a;W.scale.set(L,on?7.2*fd:.7,1);W.material.opacity=on?(.86+.12*Math.sin(p.t*30+i))*fd:.4;W.children[0].material.opacity=on?.8*fd:.2;
+      E.position.set(o.x+Math.cos(a)*L/2,.12,o.z+Math.sin(a)*L/2);E.rotation.y=-a+Math.PI/2;E.scale.set(on?1.1:.4,1,L);E.material.opacity=(on?.9:.5)*fd;
+      if(on&&Math.random()<.5){const u=4+Math.random()*(L-6);kChip('petal',KV(o.x+Math.cos(a)*u,.4+Math.random()*6,o.z+Math.sin(a)*u),KV(-Math.sin(a)*sg*5,1,Math.cos(a)*sg*5),i%2?BR:BR2,.34,.6,{g:2,d:.4});}
+      if(on&&fd>.9&&cool<=0&&P1.pos.y<6.6){const x=P1.pos.x-o.x,z=P1.pos.z-o.z,al=x*Math.cos(a)+z*Math.sin(a),ac=Math.abs(-x*Math.sin(a)+z*Math.cos(a));if(al>0&&al<L&&ac<1.05&&bHit(.08,9))cool=.8;}}
+  },ms);
+  let i=0;return {t:0,d:T,open:1.3,armor:1,tick(a){const f=P2;f.vel.set(0,0,0);f.pos.x+=(o.x-f.pos.x)*.2;f.pos.z+=(o.z-f.pos.z)*.2;bFloat(2.4);if(ph>2&&a.t>1.6+i*1.3&&i<3){i++;const q=bAim(.3);bPillar(q.x,q.z,2.6,1.0,.07);}}};},
+ sky(ph){const c=bAim(.1),r=15,W=2.5;bossCast('up',W);bHint('sky');bCry('THE SKY COMES DOWN',1600);const d=bAdd('disc',BR,.42),f=bAdd('disc',0xffffff,.3),q=bAdd('rim',BR2,1);[d,f,q].forEach((m,i)=>{m.position.set(c.x,.08+i*.02,c.z);m.scale.set(r,1,r);});
+  const M=kMesh('bloom',9,BR,{glow:BR,gs:2.6,ink:0x1a0010}),K=kMesh('rock',8,0x3a1028,{glow:false,ink:0x0a0006});M.rotation.x=Math.PI;scene.add(M);scene.add(K);let b=0;
+  bRun(W+.7,(p,dt)=>{const k=Math.min(1,p.t/W),e=k*k*k;f.scale.set(r*k,1,r*k);q.material.opacity=k>.65?(Math.sin(p.t*45)>0?1:.3):1;M.position.set(c.x,78*(1-e)+4,c.z);K.position.set(c.x,M.position.y+7,c.z);M.rotation.y+=dt*1.2;K.rotation.y-=dt*.7;if(k<1)shakeAmt=Math.max(shakeAmt,.03+e*.25);
+    if(k>=1&&!b){b=1;[d,f,q,M,K].forEach(m=>m.visible=false);cineFlash('#ffd8e8',500);shake(2);sfx('boom',{pos:c});sfx('ko',{vol:.6});bigExplosion(c.clone().add(KV(0,2,0)));addCrater(c.x,c.z,6);[BR,0xffffff,BR2].forEach((x,i)=>spawnRing(KV(c.x,.2,c.z),x,{from:3+i*2,grow:34+i*8,life:.7}));kBurst('petal',KV(c.x,2,c.z),34,[BR,BR2,0xffffff],{size:.7,sp:24,up:1.1,g:6,life:1.8,d:.5});kBurst('rock',KV(c.x,1,c.z),20,[0x4a2030,0x2a1018],{size:.8,sp:22,up:1.3,g:20,life:1.4});
+      if(Math.hypot(P1.pos.x-c.x,P1.pos.z-c.z)<r&&bHit(.27,18,{big:1,w:IMPACT.super}))P1.vel.y+=14;bWave(c.x,c.z,30,.06,r);}
+  },[d,f,q,M,K]);
+  return {t:0,d:W+.8,open:1.9,tick(){bFloat(2.6);}};},
+ still(ph){bossCast('open',2);bHint('still');const n=8,ms=[],e=$('bossStill');e.textContent='DON\'T MOVE';e.classList.add('on');for(let i=0;i<n;i++){const m=kMesh('crescent',1.5,i%2?BR:0xb01848,{glow:BR,gs:2.2,ink:0x14000a});scene.add(m);ms.push(m);}
+  let k=0,ok=0;const P=[1.5,2.15,2.8];sfx('charge',{vol:.7});
+  bRun(3.4,(p,dt)=>{const c=kChest(P1);
+    for(let i=0;i<n;i++){const a=i/n*TAU+p.t*.35,m=ms[i],w=P.find(x=>Math.abs(p.t-x-.06)<.12);let R=13-Math.min(1,p.t/.6)*3.5;if(w!==undefined){const u=(p.t-w+.06)/.24;R=9.5-19*Math.max(0,Math.min(1,u));}m.position.set(c.x+Math.cos(a)*R,c.y+Math.sin(i*2.1)*1.2,c.z+Math.sin(a)*R);m.rotation.set(1.57,0,a+p.t*8);m.scale.setScalar(1.5*Math.min(1,p.t/.3)*Math.min(1,(3.4-p.t)/.3));}
+    if(k<P.length&&p.t>=P[k]){k++;const mv=P1.movingInput||P1.dragonT>.2||Math.hypot(P1.vel.x,P1.vel.z)>7||!!P1.pendingAtk;for(let j=0;j<4;j++){const a=Math.random()*TAU,o=KV(Math.cos(a)*9,KR(1),Math.sin(a)*9);spawnStreak(c.clone().add(o),c.clone().sub(o),mv?BR:0xffffff,.22,.25,.9);}sfx('dash',{pos:P1.pos});
+      if(mv)bHit(.085,3);else{ok++;spawnGhost(P1,{life:.4,opacity:.5,color:BSAFE});spawnRing(P1.pos,BSAFE,{from:.6,grow:5,life:.4});}
+      if(k===P.length&&ok===P.length){P1.ki=Math.min(100,P1.ki+45);P1.spirit=Math.min(100,P1.spirit+20);bCry('THEY WENT STRAIGHT THROUGH.',1500);BOSS.brk=Math.min(1,BOSS.brk+.3);}}
+  },ms,()=>$('bossStill').classList.remove('on'));
+  return {t:0,d:3.4,open:1.6,tick(){bFloat(2.4);}};}
+};
+/* a low wall of petals running out along the ground: over it, or behind your guard */
+function bWave(x,z,sp,share,r0){const m=bAdd('wave',BR,.7),w=bAdd('wave',BR2,.9);let r=r0||2,hit=0;return bRun(60/sp,(p,dt)=>{r+=sp*dt;const k=1-p.t/p.life;m.position.set(x,1.15,z);m.scale.set(r,2.3,r);w.position.set(x,.35,z);w.scale.set(r+.25,.7,r+.25);m.material.opacity=.55*Math.min(1,k*3);w.material.opacity=.9*Math.min(1,k*3);
+    if(Math.random()<.7){const a=Math.random()*TAU;kChip('petal',KV(x+Math.cos(a)*r,1+Math.random(),z+Math.sin(a)*r),KV(Math.cos(a)*8,3,Math.sin(a)*8),BR2,.3,.5,{g:6});}
+    if(!hit&&P1.pos.y<2.0&&Math.abs(Math.hypot(P1.pos.x-x,P1.pos.z-z)-r)<1.3){hit=1;bHit(share,9);}},[m,w]);}
+function bossCast(p,T){kAct(P2,p==='up'||p==='open'?'bu':p,.16,Math.max(.4,T||.6),.4);sfx('charge',{pos:P2.pos,vol:.6});}
+function bFloat(y){const f=P2;f.vel.x*=.8;f.vel.z*=.8;f.vel.y=THREE.MathUtils.clamp((y-f.pos.y)*4,-14,14);f.thrustV=true;}
+const BDECK=[null,['pillars','cuts','waves','cuts'],['cuts','garden','wheel','waves','pillars'],['still','sky','cuts','garden','wheel','pillars','waves']];
+const BGAPT=[0,6.4,5.2,3.9];
+function bNext(){if(!BOSS.deck.length){const L=BDECK[Math.min(3,BOSS.ph)].slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}if(L[0]===BOSS.last&&L.length>1)L.push(L.shift());BOSS.deck=L;}return BOSS.last=BOSS.deck.shift();}
+function bossGo(k){const a=BMOVES[k](Math.min(3,BOSS.ph));a.k=k;a.t=0;BOSS.act=a;P2.guard=false;P2.pendingAtk=null;P2._multi=null;P2.stun=0;bHint(k);if(a.armor)P2.armorT=Math.max(P2.armorT||0,a.d);}
+/* ---------- the fight itself ---------- */
+function bossStart(){
+  BOSS.on=bossHere();bossClear();$('hud').classList.toggle('boss',BOSS.on);$('hud').classList.remove('bossDown');if(!BOSS.on)return;
+  Object.assign(BOSS,{ph:Math.max(1,BOSS.check||1),cd:4,brk:0,brkT:0,down:0,open:0,en:0,enCd:4,deck:[],shift:-1,end:0,hits:0,last:'',t:0});if(BOSS.ph===1)BOSS.seen={};
+  P2.hp=P2.maxhp*BGATE[BOSS.ph-1];P2.ultCd=22;(curChapter.barks||[]).forEach((b,i)=>{if(b[0]==='foe'&&b[1]>BGATE[BOSS.ph-1])BARK.said[i]=1;});bossSky(BOSS.ph,1);bossBar(true);
+}
+function bossSky(ph,k){const L=BSKY[Math.min(3,ph)];if(!L)return;[['uTop',0],['uMid',1],['uLow',2],['uClA',3],['uClB',4]].forEach(([q,i])=>skyUni[q].value.lerp(new THREE.Color(L[i]),k));const c=new THREE.Color(L[1]);if(scene.background&&scene.background.isColor)scene.background.lerp(c,k);if(scene.fog)scene.fog.color.lerp(c,k);}
+/* what he takes, and what it does to his footing. Called for every hit in the fight */
+function bossHurt(f,from,dmg,fx){
+  if(f===P1&&from===P2)return fx&&fx.tok==='BOSS'?dmg*1.3:dmg*1.5;
+  if(f!==P2||!from||from===f)return dmg;
+  const open=BOSS.open>0||BOSS.act&&!BOSS.act.armor;if(BOSS.down>0)dmg*=1.3;else if(BOSS.open>0)dmg*=1.15;
+  if(BOSS.down<=0&&BOSS.ph<4&&!f.guard){BOSS.brk=Math.min(1,BOSS.brk+(dmg/f.durMul())/(f.maxhp*.085)*(open?1.35:1));BOSS.brkT=2.6;BOSS.en++;BOSS.enT=1.3;}
+  return dmg;}
+function bossFloor(f){if(BOSS.on&&f===P2&&mode==='fight'&&BOSS.ph<4)f.hp=Math.max(f.hp,f.maxhp*BGATE[BOSS.ph]);else if(BOSS.on&&f===P2&&BOSS.ph===4&&BOSS.end<2)f.hp=Math.max(f.hp,f.maxhp*.05);}
+/* true = the big moves have him; the ordinary fighting waits */
+function bossAI(dt){
+  const f=P2;f.ki=Math.max(f.ki,55);if(BOSS.ph===4)return true;
+  if(BOSS.down>0||BOSS.shift>=0){f.guard=false;f.charging=false;f.movingInput=false;return true;}
+  if(BOSS.act)return true;
+  if(BOSS.open>0){f.guard=false;f.charging=false;f.movingInput=false;f.vel.x*=.9;f.vel.z*=.9;return true;}
+  return false;}
+function bossTick(dt){
+  if(!BOSS.on)return;if(!P1||!P2||over||!bossHere()){if(over)bossClear();return;}
+  if(UC.on||CINE.on||CINE.tf||mode!=='fight')return;
+  const f=P2;BOSS.t+=dt;
+  for(let i=BOSS.fx.length-1;i>=0;i--){const p=BOSS.fx[i];p.t+=dt;if(p.t>=p.life||p.tick(p,dt)===true){const j=BOSS.fx.indexOf(p);if(j>=0)BOSS.fx.splice(j,1);bDrop(p);}}
+  bossBar();
+  if(BOSS.enCd>0)BOSS.enCd-=dt;if(BOSS.enT>0){BOSS.enT-=dt;if(BOSS.enT<=0)BOSS.en=0;}
+  // on to the next phase once the hit that did it has landed
+  if(BOSS.ph<4&&BOSS.shift<0&&f.hp<=f.maxhp*(BGATE[BOSS.ph]+.001)){BOSS.shift=0;bossClear();BOSS.down=0;f.stun=1.2;P1.vanishInv=Math.max(P1.vanishInv,1.5);}
+  if(BOSS.shift>=0){BOSS.shift+=dt;f.stun=Math.max(f.stun,.2);if(BOSS.shift>.9){BOSS.shift=-1;bossShift();}return;}
+  if(BOSS.ph===4){bossEnd(dt);return;}
+  if(BOSS.down>0){BOSS.down-=dt;f.stun=Math.max(f.stun,.25);if(kEvery(BOSS,.12))kChip('petal',f.pos.clone().add(KV(KR(1.2),2.6,KR(1.2))),KV(0,-1,0),BR2,.22,.8,{g:1,d:.3});BOSS.brk=Math.max(0,BOSS.down/4.6);if(BOSS.down<=0){f.stun=0;BOSS.brk=0;$('hud').classList.remove('bossDown');bThrow();BOSS.cd=Math.max(BOSS.cd,2);}return;}
+  if(BOSS.brkT>0)BOSS.brkT-=dt;else BOSS.brk=Math.max(0,BOSS.brk-.035*dt);
+  if(BOSS.brk>=1){BOSS.down=4.6;BOSS.lt=undefined;bossClear();f.armorT=0;f.stun=.5;f.sigLock=0;f.vel.set(0,2,0);$('hud').classList.add('bossDown');bCry('HE\'S DOWN — HIT HIM!',1500);shake(1.2);hitstop=Math.max(hitstop,.16);cineFlash('#fff',240);sfx('ko',{vol:.7});kBurst('shard',kChest(f),24,[BR,0xffffff,BR2],{size:.4,sp:16,up:.6,g:7,life:1.2});spawnRing(kChest(f),0xffffff,{billboard:true,from:.6,grow:12,life:.5});return;}
+  if(BOSS.act){const a=BOSS.act;a.t+=dt;f.stun=Math.min(f.stun,.12);a.tick(a,dt);if(a.t>=a.d&&BOSS.act===a){BOSS.act=null;BOSS.open=a.open;BOSS.cd=BGAPT[BOSS.ph];BOSS.en=0;f.armorT=0;}return;}
+  if(BOSS.open>0){BOSS.open-=dt;return;}
+  // hit him too long without a break and he throws you off
+  if(BOSS.en>=[0,9,8,7][BOSS.ph]&&BOSS.enCd<=0){bHint('enough');bThrow();return;}
+  BOSS.cd-=dt;if(BOSS.cd<=0&&!(f.sigLock>0)&&!(f.stun>.3)&&!(P1.sigLock>0&&P1.pos.distanceTo(f.pos)<5))bossGo(bNext());
+}
+/* a burst of petals that clears the space round him: small, guardable, and it ends your turn */
+function bThrow(){const f=P2;BOSS.en=0;BOSS.enCd=6;f.stun=0;f.pendingAtk=null;f.armorT=.7;bossCast('bu',.4);const c=f.pos.clone(),d=bAdd('disc',BR,.3),q=bAdd('rim',BR2,1);[d,q].forEach((m,i)=>{m.scale.set(6.5,1,6.5);});let b=0;
+  bRun(.75,p=>{[d,q].forEach((m,i)=>m.position.set(f.pos.x,.1+i*.02,f.pos.z));if(p.t>.38&&!b){b=1;d.visible=q.visible=false;bCry('ENOUGH!',800);shake(.9);sfx('nova',{who:'sythabsolute',pos:f.pos});spawnRing(f.pos,BR,{from:1,grow:14,life:.5});kBurst('petal',kChest(f),26,[BR,BR2,0xffffff],{size:.45,sp:19,up:.3,g:3,life:1,d:.4});if(P1.pos.distanceTo(f.pos)<6.8)bHit(.05,22);}},[d,q]);}
+/* ---------- the last of him ---------- */
+function bossEnd(dt){const f=P2;BOSS.endT+=dt;f.ki=100;
+  if(BOSS.end===0){bFloat(3);f.armorT=.5;f.stun=0;const T=15,t=BOSS.endT,L=$('bossSub'),s=Math.max(0,Math.ceil(T-t));L.textContent='SURVIVE '+s;
+    BOSS.n1=(BOSS.n1||0)+dt;BOSS.n2=(BOSS.n2||0)+dt;
+    if(BOSS.n1>.62-t*.012&&t<T-1.4){BOSS.n1=0;const c=bAim(.55);bPillar(c.x,c.z,3.4,.85,.065);const q=Math.random()*TAU,r=6+Math.random()*9;bPillar(c.x+Math.cos(q)*r,c.z+Math.sin(q)*r,3.2,.95,.065);}
+    if(BOSS.n2>4&&t<T-2){BOSS.n2=0;bWave(f.pos.x,f.pos.z,24,.06);shake(.6);sfx('boom',{pos:f.pos});}
+    if(kEvery(BOSS,.5))bossCast('up',.6);
+    if(t>=T){BOSS.end=1;BOSS.endT=0;bossClear();f.armorT=0;f.guard=false;shake(1);cineFlash('#fff',500);kBurst('petal',kChest(f),40,[0x8a5a68,0x5a3a46,BR2],{size:.4,sp:12,g:2,life:2,d:.4});}
+    return;}
+  // everything he had is gone. He comes down, and he does not get up
+  f.stun=Math.max(f.stun,.5);f.guard=false;f.vel.x*=.9;f.vel.z*=.9;f.armorT=0;
+  if(BOSS.end===1&&BOSS.endT>1.1){BOSS.end=2;f.hp=1;$('bossSub').textContent='IT\'S OVER';BARK.t=3.4;coachSay('kairo','That\'s all of it. ...Come on, kid. Let go.','ONE LAST HIT');$('coach').classList.add('bark');P1.ki=100;P1.spirit=100;P1.ultCd=0;}
+}
+/* ---------- between the phases ---------- */
+const BSHOTS={2:()=>[
+ {d:3.0,say:['SYTH ABSOLUTE','NINE THOUSAND YEARS. NOTHING HAS EVER MADE ME STEP BACK.'],on:p=>{cineFade('#000',1,0,450);cineGrade('blood');CINE.amb='ash';p.put(P1,-2.2,0,Math.PI/2,'rest',0);p.put(P2,2.4,0,-Math.PI/2,'kneel',0);},cam:()=>{cineShot(V3(.2,.7,2.2),V3(.6,.8,1.9),V3(2.4,1.7,0),V3(2.4,1.85,0),42,3.2);cRoll(.07);}},
+ {d:2.4,say:['KAIRO','Two steps. I counted.'],on:p=>actSet(P1.model,'look'),cam:()=>{cineShot(V3(-.1,2.75,1.5),V3(-.35,2.75,1.3),V3(-2.2,2.62,0),null,36,2.6);}},
+ {d:2.8,say:['SYTH ABSOLUTE','THEN I WILL LEAVE YOU NOWHERE TO STAND.'],on:p=>{actSet(P2.model,'clench',.004);},cam:()=>{cineShot(V3(-.5,1.7,2.2),V3(-.1,1.9,1.8),V3(2.4,2.85,0),V3(2.4,3.0,0),44,2.8);},tick:(p,t)=>{shakeAmt=Math.max(shakeAmt,.02+t*.02);if(kEvery2C(p,.06,t))kChip('petal',V3(2.4+KR(2),.2,KR(2)),V3(0,4+Math.random()*3,0),kPick([BR,BR2]),.18,.9,{g:-1});}},
+ {d:3.2,on:p=>{actSet(P2.model,'roar',.0001);cineFade('#ff9ac0',.9,0,380);bossSky(2,1);cineGrade('fire');sfx('boom');sfx('transform',{big:true,prio:true});shake(1.4);litBurst(P2.pos.clone(),[BR,BR2]);proCard('THE GARDEN CLOSES','PHASE TWO');for(let i=0;i<26;i++){const a=i/26*TAU,R=9+(i%3)*4;if(Math.cos(a)<.25&&Math.sin(a)>.1)continue;setTimeout(()=>{if(PRO.on)kRise(P2,i%3?'root':'spike',V3(Math.cos(a)*R,0,Math.sin(a)*R),2.2+Math.random(),0x5a1430,{h:3.4,stay:2.6});},i*28);}},
+  cam:()=>{cineShot(V3(-4.5,1.0,5.5),V3(-6.5,2.6,8.5),V3(2.0,2.2,0),V3(1.4,2.6,0),56,3.2);cRoll(-.08);},tick:(p,t)=>{shakeAmt=Math.max(shakeAmt,.12*(1-t/3.2));},off:()=>$('cineCard').classList.remove('on')}],
+3:()=>[
+ {d:3.2,say:['NARRATOR','The god went down on one knee. And from somewhere a long way inside him, a boy was crying.'],on:p=>{cineFade('#000',1,0,600);cineGrade('night');CINE.amb='star';p.put(P1,-2.0,0,Math.PI/2,'rest',0);p.put(P2,2.4,0,-Math.PI/2,'kneel',0);},cam:()=>{cineShot(V3(1.0,2.6,2.6),V3(1.3,2.1,2.0),V3(2.4,1.4,0),V3(2.4,1.35,0),40,4.2);}},
+ {d:2.4,say:['KAIRO','There you are.'],on:p=>actSet(P1.model,'palm'),cam:()=>{cineShot(V3(.3,2.6,1.7),V3(.05,2.65,1.45),V3(-1.95,2.55,0),null,38,2.6);}},
+ {d:2.8,say:['SYTH ABSOLUTE','THAT IS NOT MINE. THAT NOISE IS NOT MINE!'],on:p=>actSet(P2.model,'hair',.004),cam:()=>{cineShot(V3(-.3,2.0,2.0),V3(.1,2.2,1.6),V3(2.4,2.9,0),null,44,2.8);cRoll(.12);},tick:(p,t)=>{shakeAmt=Math.max(shakeAmt,.03+t*.03);}},
+ {d:3.6,on:p=>{actSet(P2.model,'up',.0001);cineFade('#fff',1,0,420);bossSky(3,1);cineGrade('rose');sfx('boom');sfx('transform',{big:true,prio:true,rate:.8});shake(1.6);litBurst(P2.pos.clone(),[0xffffff,BR]);for(let i=0;i<9;i++)kZap(V3(0,30,-46),V3(Math.cos(i*2.4)*(24+i*3),24+Math.sin(i*2.4)*18,-46),i%2?0xffffff:BR,.8,1.6,2.6);proCard('THE SKY COMES DOWN','LAST PHASE');},
+  cam:()=>{cineShot(V3(-3.6,.6,5.2),V3(-4.4,.8,6.6),V3(1.6,2.6,0),V3(1.2,5.2,0),60,3.6);cRoll(.06);},tick:(p,t)=>{shakeAmt=Math.max(shakeAmt,.14*(1-t/3.6));if(kEvery2C(p,.4,t))kZap(V3(KR(30),34,-40),V3(KR(30),8,-42),kPick([0xffffff,BR]),.6,.5,2.4);},off:()=>$('cineCard').classList.remove('on')},
+ {d:2.4,say:['JIRO','Kairo?! He\'s pulling the SKY down!'],on:p=>{p.put(P2,2.4,0,-Math.PI/2,'up',0);actSet(P1.model,'watch',.0001);},cam:()=>{cineShot(V3(-3.6,1.0,1.8),V3(-3.4,1.1,1.6),V3(-1.6,2.6,0),V3(-1.4,3.0,0),50,2.6);}},
+ {d:2.4,say:['KAIRO','Then I\'d better be quick.'],on:p=>actSet(P1.model,'crack',.004),cam:()=>{cineShot(V3(.2,2.3,1.6),V3(-.1,2.45,1.35),V3(-2.0,2.58,0),null,38,2.6);}}]};
+function midFilm(L,done){
+  try{uBuild();}catch(e){}const A=P1.pos.clone(),B=P2.pos.clone(),h=[P1.hp,P2.hp,P1.ki,P2.ki,P1.spirit,P2.spirit];
+  [P1,P2].forEach(f=>{f.vel.set(0,0,0);f.stun=0;f.strike=null;f.pendingAtk=null;f._multi=null;f.sigLock=0;f.charging=false;f.guard=false;f.armorT=0;});for(const k in keys)keys[k]=false;barkStop();
+  CINE.on=true;CINE.outro=false;CINE.phase='pro';CINE.home=null;CINE.t=0;CINE.amb=null;CINE.props=[];CINE.orb=null;dialogActive=true;dialogQueue=[];dialogNext=null;
+  CINE.done=()=>{PRO.kid=1;[P1,P2].forEach((f,i)=>{f.pos.copy(i?B:A);f.vel.set(0,0,0);f._fy=0;f.hp=h[i];f.ki=h[2+i];f.spirit=h[4+i];});P2.model.group.scale.setScalar(P2.def.size||1);applyBuild(P2,P2.def.forms[P2.stage]);$('hud').style.display='block';mode='fight';last=performance.now();done();};
+  cineBars(true);$('hud').style.display='none';$('cineSkip').style.display='block';
+  PRO.on=true;PRO.i=-1;PRO.ms=[];PRO.kid=1;PRO.L=L;PRO.next();
+}
+function bossShift(){
+  const n=BOSS.ph+1;bossClear();clearKits();
+  const go=()=>{BOSS.ph=n;BOSS.brk=0;BOSS.down=0;BOSS.open=0;BOSS.en=0;BOSS.cd=2.4;BOSS.deck=[];BOSS.end=0;BOSS.endT=0;BOSS.n1=BOSS.n2=0;P2.stun=0;P2.ultCd=Math.max(P2.ultCd,14);P1.vanishInv=Math.max(P1.vanishInv,1.6);bossSky(n,1);bossBar(true);
+    if(n<4){BOSS.check=n;P1.hp=Math.min(P1.maxhp,P1.hp+P1.maxhp*.3);P1.ki=100;const d=kFlat(P1,P2);if(P1.pos.distanceTo(P2.pos)<9)P2.pos.addScaledVector(d,9);const r=Math.hypot(P2.pos.x,P2.pos.z);if(r>ARENA_R-8)P2.pos.multiplyScalar(.7);P2.pos.y=0;BOSS.deck=[n===2?'garden':'still'];}
+    else{P1.hp=Math.max(P1.hp,P1.maxhp*.35);bCry('HE\'S THROWING EVERYTHING HE HAS LEFT!',2000);BARK.t=3;coachSay('riala','Don\'t hit him! Just LIVE! He can\'t keep this up!','');$('coach').classList.add('bark');}
+    camCutNext=true;};
+  if(n<4&&cineAllowed())midFilm(BSHOTS[n](),go);else{cineFlash('#ffd0e0',500);shake(1.4);if(n<4)showMsg(BNAME[n],1800);go();}
+}
+/* ---------- his bar ---------- */
+function bossBar(full){const b=BOSS;if(full){$('bossNm').textContent='SYTH ABSOLUTE';$('bossSub').textContent=BNAME[b.ph];b._w=b._b=-1;}
+  const w=Math.max(0,P2.hp/P2.maxhp*100);if(b._w!==w){b._w=w;$('bossHp').style.width=w+'%';$('bossGh').style.width=w+'%';}
+  const q=b.brk*100;if(Math.abs(b._b-q)>.3){b._b=q;$('bossBk').style.width=q+'%';}}
+function bossWon(){BOSS.check=0;bossClear();}
+const bossTip=()=>kPick(['His BREAK bar fills faster just after a big move. Wait for it, then go in.','DON\'T MOVE means it. Let go of the stick.','Guard takes most of a petal wave. So does being in the air.','Vanish and sway go straight through anything he draws on the ground.','Charge ki while he is winding up something far away.']);
+/* step back while he winds up something big, so the warnings on the ground are in the picture */
+let bCamK=0;function bossCam(dt){const w=BOSS.on&&(BOSS.act||BOSS.ph===4&&BOSS.end===0)?1:0;bCamK+=(w-bCamK)*Math.min(1,dt*2.2);if(!BOSS.on)bCamK=0;return bCamK;}
+
 /* a cut hides the start of a move: by the time we see them they are most of the way into the pose */
 function actCut(who,o){const m=castOf(who);if(!m||!o.p)return;actSet(m,o.p);const A=m._act;if(!A.cur)actTick(m,.0001,false);A.w=1;const T=ACTS[o.p]||ACTS.rest;
   const was=A.cur.drop||0;ACT_K.forEach(q=>{A.cur[q]+=((T[q]||0)-A.cur[q])*.7;});A.cur.drop+=((T.drop||0)-was)*.7;m.group.position.y-=(A.cur.drop-was)*(m.group.scale.y||1);actTick(m,.0001,false);m.group.updateMatrixWorld(true);}
@@ -18901,7 +19134,7 @@ function playChapter(chapter){
   applyPreset(P1,chapter.pStage||0,0,chapter.pSpecial);
   applyPreset(P2,chapter.fStage||0,1,chapter.fSpecial);
   storyReady();barkLoad(chapter);
-  cineStory(chapter.lines,()=>{$('hud').style.display='block';showMsg("FIGHT!",1200);sfx('fight',{prio:true});last=performance.now();coachStart();});
+  cineStory(chapter.boss&&BOSS.check>1?[]:chapter.lines,()=>{$('hud').style.display='block';showMsg("FIGHT!",1200);sfx('fight',{prio:true});last=performance.now();coachStart();});
 }
 // put a fighter into a story-mandated form without spending resources
 function applyPreset(f,stage,idx,special){
@@ -19117,6 +19350,7 @@ function resJoined(ids){
 }
 // match lifecycle
 function endMatchCleanup(){
+  try{if(BOSS.on){bossClear();BOSS.on=false;$('hud').classList.remove('boss','bossDown');}}catch(e){}
   try{if(!CINE.outro)cineReset();}catch(e){}
   try{tutEnd();coachStop();}catch(e){}
   try{trialEnd();}catch(e){}
@@ -19203,7 +19437,7 @@ function checkEnd(){
         const alive=teamState1.filter(s=>!s.dead).length;
         if(alive===2)setTimeout(()=>{if(mode==='fight')showMsg("LAST STAND — +25% POWER!",1600);},1200);
       }
-      let reward=0,nextLabel=null,unlockTxt='',joined=null;
+      let reward=0,nextLabel=null,unlockTxt='',joined=null;const bossF=bossHere();if(bossF&&won)bossWon();
       if(fightMode==='team'||fightMode==='fighterz'){
         // mark the fallen fighter dead
         // team state can be absent if a mode was entered without drafting — never
@@ -19296,7 +19530,7 @@ function checkEnd(){
           }
         }
         profile.shards+=reward;
-      } else if(fightMode==='story'||fightMode==='arcade')nextLabel='RETRY';
+      } else if(fightMode==='story'||fightMode==='arcade'){nextLabel=bossF&&BOSS.check>1?'RETRY FROM PHASE '+BOSS.check:'RETRY';if(bossF)unlockTxt=bossTip();}
       $('resTitle').textContent=won?(fightMode==='story'&&storyReplay===null&&profile.storyCh>=STORY.length?'STORY CLEAR!':'VICTORY!'):'DEFEAT...';
       $('resShards').textContent=won?('+'+reward+' SKY SHARDS'):'NO SHARDS EARNED';
       $('resUnlock').textContent=unlockTxt;resJoined(joined);
