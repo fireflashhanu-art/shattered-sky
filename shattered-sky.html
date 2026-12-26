@@ -61,6 +61,26 @@
   #sigHud{position:absolute;left:50%;top:140px;transform:translateX(-50%) skewX(-10deg);padding:3px 12px;
     font-size:11px;font-weight:900;letter-spacing:2px;color:#9aa4b8;background:rgba(8,10,18,.72);border:2px solid #2a3244;
     pointer-events:none;z-index:5;opacity:0;transition:opacity .2s;white-space:nowrap}
+  .duoOnly{display:none}body.duo .duoOnly{display:inline-block}
+  body.duo #controls,body.duo #sigHud,body.duo #chain,body.duo #spHud{display:none!important}
+  .duoSp{position:absolute;bottom:16px;display:flex;flex-direction:column;gap:3px;width:min(232px,25vw);pointer-events:none;z-index:5;opacity:.8}
+  #duoL{left:16px;transform:skewX(-8deg)}#duoR{right:16px;transform:skewX(8deg)}
+  .duoSp .spH{font-size:10px;font-weight:900;letter-spacing:3px;color:#ffd54a;text-shadow:0 2px 4px #000}#duoR .spH{text-align:right}
+  .duoSp .spR{position:relative;display:flex;align-items:center;gap:8px;padding:3px 9px;background:rgba(8,10,18,.82);border-left:3px solid #4a5468;overflow:hidden;font-size:11px;font-weight:800;color:#8a94a8}
+  .duoSp .spR i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,213,74,.10)}.duoSp .spR b{position:relative;min-width:15px;text-align:center;color:#cfd8ea}
+  .duoSp .spR span{position:relative;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duoSp .spR em{position:relative;font-style:normal;color:#8a94a8;font-size:9.5px}
+  .duoSp .spR.ok{color:#fff;border-left-color:#ffd54a}.duoSp .spR.ok b{color:#ffd54a}
+  .duoTag{position:absolute;left:0;top:0;padding:1px 9px 2px;font-size:13px;font-weight:900;letter-spacing:1px;color:#fff;background:#2a7ae0;clip-path:polygon(0 0,100% 0,100% 74%,60% 74%,50% 100%,40% 74%,0 74%);padding-bottom:8px;z-index:4;pointer-events:none}.duoTag.p2{background:#e0402a}
+  #duoC{position:absolute;right:4vw;top:34%;font-weight:900;font-style:italic;color:#ffd54a;text-shadow:3px 3px 0 #000;pointer-events:none}
+  body.duo #combo{right:auto;left:4vw;text-align:left}
+  #duoCards{display:flex;gap:14px;margin:14px 0 16px;justify-content:center;flex-wrap:wrap}
+  .duoCard{width:min(270px,29vw);padding:14px 16px;text-align:left;background:rgba(12,16,28,.92);border:0;border-left:5px solid #4a5468;color:#cfd8ea;cursor:pointer;transform:skewX(-6deg);font-family:inherit}
+  .duoCard b{display:block;font-size:17px;letter-spacing:1px;color:#fff;margin-bottom:5px}.duoCard span{font-size:13px;line-height:1.35;display:block}
+  .duoCard.on{border-left-color:#ffb020;background:#2a2010}.duoCard.on b{color:#ffd54a}.duoCard.padFocus{outline:3px solid #fff}
+  #duoWho{display:flex;gap:16px;justify-content:center}.duoP{width:min(415px,45vw);background:rgba(8,10,18,.88);border-top:4px solid #2a7ae0;padding:10px 16px 12px;text-align:left}.duoP.p2{border-color:#e0402a}
+  .duoP h3{margin:0;font-size:20px;letter-spacing:2px;font-style:italic}.duoDev{font-size:12px;font-weight:900;color:#ff9a8a;margin:3px 0 8px}.duoDev.on{color:#8fe08a}.duoDev.live{color:#ffd54a}
+  .duoKs{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}.duoKs p{margin:0;font-size:12px;font-weight:700;color:#cfd8ea;display:flex;gap:8px;align-items:center}.duoKs b{min-width:58px;text-align:center;padding:1px 6px;background:#e8eef8;color:#0a0d18;border-radius:3px;font-size:11px;white-space:nowrap}
+  #duoNote{max-width:min(840px,90vw);margin:12px auto 12px;font-size:13px;color:#aab4c8;min-height:18px;text-align:center}
   #spHud{position:absolute;right:20px;bottom:60px;display:none;flex-direction:column;gap:3px;width:264px;pointer-events:none;z-index:5;opacity:.62;
     transform:skewX(-8deg);transform-origin:bottom right;transition:opacity .12s,transform .12s}
   #spHud.open{opacity:1;transform:skewX(-8deg) scale(1.16)}
@@ -515,6 +535,9 @@
   <div id="chain"></div>
   <div id="sigHud"></div>
   <div id="spHud"></div>
+  <div id="duoL" class="duoSp" style="display:none"></div><div id="duoR" class="duoSp" style="display:none"></div>
+  <div id="duoT0" class="duoTag" style="display:none">P1</div><div id="duoT1" class="duoTag p2" style="display:none">P2</div>
+  <div id="duoC" style="display:none"></div>
   <div id="clash">
     <div class="ct">CLASH — PRESS LIGHT AS LATE AS YOU DARE</div>
     <div class="cbar"><div id="clashFill"></div><div class="cpeak"></div></div>
@@ -559,6 +582,7 @@
   <div class="mnGrid">
     <button class="btn" data-mode="arcade">ARCADE LADDER</button>
     <button class="btn" data-mode="versus">VERSUS</button>
+    <button class="btn" id="duoBtn" data-mode="duo">2 PLAYERS</button>
     <button class="btn" id="tutBtn" data-mode="tutorial">TUTORIAL</button>
     <button class="btn" data-mode="practice">TRAINING</button>
     <button class="btn" data-mode="trials">COMBO TRIALS</button>
@@ -757,12 +781,21 @@
   #chapList .chap .cv{font-size:11px;letter-spacing:1px;opacity:.75;white-space:nowrap;margin-left:12px}
 </style>
 
+<div class="overlay" id="duoSel">
+  <h1 class="title" style="font-size:44px">2 PLAYERS</h1>
+  <div id="duoCards"></div>
+  <div id="duoWho"><div class="duoP" id="duoP0"></div><div class="duoP p2" id="duoP1"></div></div>
+  <div id="duoNote"></div>
+  <div><button class="btn" id="duoGo">CHOOSE FIGHTERS</button> <button class="btn gray" id="duoSwap" style="display:none">SWAP CONTROLLERS</button> <button class="btn gray" id="duoBack">BACK</button></div>
+</div>
+
 <div class="overlay" id="result">
   <h1 class="title" id="resTitle" style="font-size:52px">VICTORY!</h1>
   <div class="shards" id="resShards"></div>
   <div class="shards" id="resUnlock" style="color:#ffd54a"></div>
   <div id="resArt"></div>
   <button class="btn" id="resNext" style="display:none">CONTINUE</button>
+  <button class="btn duoOnly" id="resDuo">CHANGE FIGHTERS</button>
   <button class="btn gray" id="resMenu">MAIN MENU</button>
 </div>
 
@@ -7627,7 +7660,7 @@ const DIFFS=[
 const $=id=>document.getElementById(id);
 // any click handler that throws reports instead of dying quietly
 function safeClick(el,fn){ if(!el)return; el.onclick=function(ev){ try{ fn(ev); }catch(e){ reportError('click',e); } }; }
-function showMsg(t,ms){$('msg').textContent=t;$('msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.opacity=0,ms);}
+function showMsg(t,ms){if(DUO.on)t=duoSay(t);$('msg').textContent=t;$('msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.opacity=0,ms);}
 function shake(a){shakeAmt=Math.max(shakeAmt,a);}
 function updateCombo(){
   if(isFZ()&&P1.combo>=2){
@@ -9904,8 +9937,8 @@ function special(f,i){
   if(f.sigLock>0||f.pursuing)return false;
   const S=spOf(f,i),cd=spCds(f);if(!S)return false;
   if(f.quietT>0){if(f===P1)showMsg('SILENCED',500);return false;}
-  if(cd[i]>0){if(f===P1){SPHUD.deny=i;SPHUD.dt=.3;sfx('ui');}return false;}
-  if(f.ki<S.ki){if(f===P1){SPHUD.deny=i;SPHUD.dt=.3;showMsg('NOT ENOUGH KI',600);}return false;}
+  if(cd[i]>0){if(f===P1||DUO.on){SPHUD.deny=i;SPHUD.dt=.3;sfx('ui');}return false;}
+  if(f.ki<S.ki){if(f===P1||DUO.on){SPHUD.deny=i;SPHUD.dt=.3;showMsg('NOT ENOUGH KI',600);}return false;}
   f.pendingAtk=null;f._multi=null;f.charging=false;f.guard=false;f.volley=0;
   f.ki-=S.ki;cd[i]=S.cd;f.sigLock=.25;f._tok=SPTOK[i];f._tokKey=++TOKSER;f._shotTok=null;f._spN=(f._spN||0)+1;
   showMsg((f===P1?'':'ENEMY ')+S.nm+'!',900);
@@ -12444,7 +12477,7 @@ function openClash(a,b){
     el.style.display='flex';
     // name the key the player actually has bound, not the shipped default
     const ct=el.querySelector('.ct');
-    if(ct)ct.textContent='CLASH — PRESS '+keyLabel(BINDS.light)+' AS LATE AS YOU DARE';
+    if(ct)ct.textContent='CLASH — PRESS '+(DUO.on?'LIGHT':keyLabel(BINDS.light))+' AS LATE AS YOU DARE';
     $('clashNote').textContent='';
   }
   hitstop=Math.max(hitstop,0.12);
@@ -12466,7 +12499,9 @@ function clashValue(t){
   return Math.round(1000*(1-over)*(1-over));
 }
 function clashPress(){
-  if(!clash||clash.locked!==null||clash.resolved)return;
+  if(!clash||clash.resolved)return;
+  if(SIDE){if(clash.p2)return;clash.p2=true;clash.aiScore=clashValue(clash.t);sfx('ui');return;}
+  if(clash.locked!==null)return;
   clash.locked=clashValue(clash.t);
   sfx('ui');
   const mid=clash.mine.m.position.clone().lerp(clash.theirs.m.position,0.5);
@@ -12498,19 +12533,19 @@ function updateClash(dt){
   if(clash.locked===null&&clash.t>CLASH_RISE+CLASH_FALL)clash.locked=0;   // never pressed
 
   // the AI commits on its own schedule
-  if(!clash.aiScore&&clash.t>=clash.aiAt)clash.aiScore=clashValue(clash.t);
+  if(!DUO.on&&!clash.aiScore&&clash.t>=clash.aiAt)clash.aiScore=clashValue(clash.t);
 
   // bar + readout
   const fill=$('clashFill'), num=$('clashNum');
-  const v=clash.locked!==null?clash.locked:clashValue(clash.t);
+  const v=clash.locked!==null&&!DUO.on?clash.locked:clashValue(clash.t);
   if(fill)fill.style.width=Math.max(0,Math.min(100,v/10))+'%';
   if(num)num.textContent=v;
   if(fill)fill.style.background=clash.t>CLASH_RISE?'#ff5a4a':(v>820?'#ffd54a':'#8fe0ff');
 
   // resolve once both sides have committed, or the window has fully closed
-  const bothIn=clash.locked!==null&&clash.aiScore;
+  const bothIn=clash.locked!==null&&(clash.aiScore||clash.p2);
   if(bothIn||clash.t>CLASH_RISE+CLASH_FALL+0.1){
-    if(!clash.aiScore)clash.aiScore=clashValue(Math.min(clash.t,clash.aiAt));
+    if(!clash.aiScore&&!DUO.on)clash.aiScore=clashValue(Math.min(clash.t,clash.aiAt));
     resolveClash();
   }
 }
@@ -12657,8 +12692,8 @@ function updateShots(dt){
       s.owner.vel.x*=bd;s.owner.vel.z*=bd;
       s.owner.beamHeld=(s.owner.beamHeld||0)+dt;
       const canCancel=s.owner.beamHeld>0.45;
-      const wantsOut=(s.owner===P1)&&canCancel&&
-        (((KIT[P1.def.id]||{beam:{}}).beam.free?false:(held('left')||held('right')||held('up')||held('down')||held('ascend')))||s.owner.cancelBeam);
+      const wantsOut=(s.owner===P1||DUO.on)&&canCancel&&duoAs(s.owner===P2?1:0,()=>
+        ((KIT[s.owner.def.id]||{beam:{}}).beam.free?false:(held('left')||held('right')||held('up')||held('down')||held('ascend')))||s.owner.cancelBeam);
       if(wantsOut||(s.owner.isAI&&canCancel&&Math.random()<0.006)){
         kBeamOff(s);scene.remove(s.m);shots.splice(i,1);
         s.owner.beam=null;s.owner.beamHeld=0;s.owner.cancelBeam=false;
@@ -12782,7 +12817,7 @@ function updateShots(dt){
     }
   } else {
     struggle.timer-=dt;
-    struggle.val-=(P2.stage>0?9:7)*aiAggr*dt*(Math.random()*0.6+0.7);
+    if(!DUO.on)struggle.val-=(P2.stage>0?9:7)*aiAggr*dt*(Math.random()*0.6+0.7);
     const mid=struggle.a.m.position.clone().lerp(struggle.b.m.position,0.5);
     /* ESCALATION. Intensity climbs as the struggle runs on and as the
        balance tips — so a clash that is about to break looks nothing like
@@ -12931,18 +12966,19 @@ const CHORD_MS=110;
 const lastPress={light:0,heavy:0};
 function chordCheck(a){
   if(clash||struggle)return false;
+  const me=SIDE?P2:P1,LP=SIDE?DUO.press:lastPress;
   const other=a==='light'?'heavy':'light';
   const now=performance.now();
-  if(now-lastPress[other]<CHORD_MS){
-    lastPress[other]=0;lastPress[a]=0;
-    if(P1){P1.pendingAtk=null;P1.atkCd=0;P1._multi=null;
+  if(now-LP[other]<CHORD_MS){
+    LP[other]=0;LP[a]=0;
+    if(me){me.pendingAtk=null;me.atkCd=0;me._multi=null;
       if(other==='light'){                       // the cancelled light doesn't count toward the string
         if(isFZ())FZ.autoStep=Math.max(0,FZ.autoStep-1);
-        if(P1.m1T>0)P1.m1i=((P1.m1i||0)+3)%4;}}
-    trainInput('signature');signature(P1);
+        if(me.m1T>0)me.m1i=((me.m1i||0)+3)%4;}}
+    if(!SIDE)trainInput('signature');signature(me);
     return true;
   }
-  lastPress[a]=now;
+  LP[a]=now;
   return false;
 }
 
@@ -13497,34 +13533,34 @@ function doAction(a){
   if(mode!=='fight'||paused||over||!P1)return;
   if(TRIAL.demo)return;            // the demo has the controls
   if(UC.on){if(a==='ultimate'&&isFZ()&&UC.p.f===P1&&!UC.p.dhc&&P1.fzm>=1&&teamState1.some((q,i)=>!q.dead&&i!==teamIdx1)){UC.p.dhc=true;sfx('ui');}return;}
-  trainInput(a);
+  const me=SIDE?P2:P1;if(!SIDE)trainInput(a);
   if((a==='light'||a==='heavy')&&chordCheck(a))return;
   switch(a){
-    case 'signature':  signature(P1); break;
-    case 'light':      if(clash)clashPress(); else if(struggle)struggle.val+=2.2; else if(isFZ())autoCombo(P1); else melee(P1,false); break;
-    case 'medium':     melee(P1,false,true); break;
-    case 'heavy':      if(isFZ())melee(P1,true); else melee(P1,true); break;
-    case 'blastDown':  lastBlastDown=performance.now(); break;
-    case 'blastUp':    fireBlast(P1,performance.now()-lastBlastDown>420); break;
-    case 'volley':     startVolley(P1); break;
-    case 'burst':      novaBurst(P1); break;
-    case 'special1':   special(P1,0); break;
-    case 'special2':   special(P1,1); break;
-    case 'special3':   special(P1,2); break;
-    case 'special4':   special(P1,3); break;
+    case 'signature':  signature(me); break;
+    case 'light':      if(clash)clashPress(); else if(struggle)struggle.val+=SIDE?-2.2:2.2; else if(isFZ())autoCombo(me); else melee(me,false); break;
+    case 'medium':     melee(me,false,true); break;
+    case 'heavy':      if(isFZ())melee(me,true); else melee(me,true); break;
+    case 'blastDown':  if(SIDE)DUO.lastBlast=performance.now();else lastBlastDown=performance.now(); break;
+    case 'blastUp':    fireBlast(me,performance.now()-(SIDE?DUO.lastBlast:lastBlastDown)>420); break;
+    case 'volley':     startVolley(me); break;
+    case 'burst':      novaBurst(me); break;
+    case 'special1':   special(me,0); break;
+    case 'special2':   special(me,1); break;
+    case 'special3':   special(me,2); break;
+    case 'special4':   special(me,3); break;
     case 'fuse':       doFusion(); break;
-    case 'ultimate':   if(isFZ())level3Super(P1); else signatureUltimate(P1); break;
-    case 'superDash':  if(isFZ())superDash(P1); break;
-    case 'throw':      if(isFZ())fzThrow(P1); break;
-    case 'reflect':    if(isFZ())fzReflect(P1); break;
-    case 'jump':       if(isFZ())fzJump(P1); break;
-    case 'dash':       if(isFZ())fzDash(P1); else if(P1.pursuitWindow>0)pursuit(P1); break;
-    case 'vanish':     vanish(P1); break;
-    case 'sway':       sway(P1); break;
-    case 'sparking':   igniteSparking(P1); break;
-    case 'revenge':    revengeCounter(P1); break;
-    case 'transform':  transform(P1,'normal'); break;
-    case 'transformAlt':transform(P1,'alt'); break;
+    case 'ultimate':   if(isFZ())level3Super(me); else signatureUltimate(me); break;
+    case 'superDash':  if(isFZ())superDash(me); break;
+    case 'throw':      if(isFZ())fzThrow(me); break;
+    case 'reflect':    if(isFZ())fzReflect(me); break;
+    case 'jump':       if(isFZ())fzJump(me); break;
+    case 'dash':       if(isFZ())fzDash(me); else if(me.pursuitWindow>0)pursuit(me); break;
+    case 'vanish':     vanish(me); break;
+    case 'sway':       sway(me); break;
+    case 'sparking':   igniteSparking(me); break;
+    case 'revenge':    revengeCounter(me); break;
+    case 'transform':  transform(me,'normal'); break;
+    case 'transformAlt':transform(me,'alt'); break;
     case 'slot1':      if(isFZ()){held('guard')?tagSwap(0):callAssist(0);} else tagSwap(0); break;
     case 'slot2':      if(isFZ()){held('guard')?tagSwap(1):callAssist(1);} else tagSwap(1); break;
     case 'slot3':      if(isFZ()){held('guard')?tagSwap(2):callAssist(2);} else tagSwap(2); break;
@@ -13646,7 +13682,8 @@ function rebuildKeymap(){
   }
 }
 // every gameplay key read in the game funnels through these two
-function held(action){ return !!keys[BINDS[action]]||!!(PAD.connected&&PAD.hold[action]); }
+function held(action){ if(DUO.on&&mode==='fight'){if(SIDE)return DUO.kind==='keys'?duoHeld(1,action):!!DUO.pad.hold[action];if(DUO.kind==='keys')return duoHeld(0,action);}
+  return !!keys[BINDS[action]]||!!(PAD.connected&&PAD.hold[action]); }
 function bindOf(action){ return BINDS[action]; }
 function saveBinds(){
   try{localStorage.setItem('ss_binds',JSON.stringify(BINDS));}catch(e){}
@@ -13774,6 +13811,7 @@ addEventListener('keydown',e=>{
   // the Controls screen swallows the next key press and binds it
   if(rebinding){ captureBind(k,e); return; }
   if(mode==='fight'&&cineKey(k)){keys[k]=true;if(k===' ')e.preventDefault();return;}
+  if(duoFight()&&DUO.kind==='keys'&&!CINE.tf&&duoKey(e,true))return;
   if(!keys[k]&&csKey(k,e)){keys[k]=true;KBUI.on=true;setTimeout(kbSync,0);return;}
   if(!keys[k]&&kbMenu(k,e)){keys[k]=true;return;}
   if(!keys[k]&&mode==='fight'&&!paused&&!over){
@@ -13799,6 +13837,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{
   const k=e.key.toLowerCase();keys[k]=false;
+  if(DUO.on&&DUO.kind==='keys'){if(duoFight())duoKey(e,false);else DUO.down[e.code]=false;return;}
   if(mode!=='fight'||paused||over)return;
   // releases are derived from the bindings, so rebinding the blast key
   // moves its release with it
@@ -13809,6 +13848,7 @@ addEventListener('keyup',e=>{
    dashing or guarding on return. Release every held key the same way a real
    key-up would, so held actions (a charged blast) finish cleanly too. */
 function releaseAllKeys(){
+  if(DUO.on)duoRelease();
   const fighting=mode==='fight'&&!paused&&!over;
   for(const k in keys){
     if(!keys[k])continue;
@@ -14577,6 +14617,43 @@ function padRead(gp){
   const dz=v=>Math.abs(v)<0.22?0:(v-Math.sign(v)*0.22)/0.78;
   return {now:out,axes:axes.map(dz)};
 }
+function padFight(PD,now,press,release){
+    const me=SIDE?P2:P1;
+    const map=isFZ()?PAD.mapFz:PAD.map3d;
+    PD.hold.special=!!now[7];
+    // R2 a hair late: the face button that just went down was meant for a special
+    if(press(7)&&PD.face.i>=0&&performance.now()-PD.face.t<90&&now[PD.face.i]&&me){const i=PD.face.i;me.pendingAtk=null;me._multi=null;me.atkCd=0;if(i===0&&me.m1T>0)me.m1i=((me.m1i||0)+3)%4;PD.eat[i]=1;PD.face.i=-1;doAction(SPACT[i]);}
+    for(let i=0;i<18;i++){
+      const act=map[i];if(!act)continue;
+      if(i<4){
+        if(now[7]&&press(i)){PD.eat[i]=1;doAction(SPACT[i]);continue;}
+        if(PD.eat[i]){if(!now[i])PD.eat[i]=0;continue;}
+        if(press(i)){PD.face.i=i;PD.face.t=performance.now();}
+      }
+      // held actions follow the button
+      if(act==='guardHold'){PD.hold.guard=now[i];continue;}
+      if(act==='chargeHold'){PD.hold.charge=now[i];continue;}
+      if(act==='dashHold'){PD.hold.dash=now[i];if(press(i)&&me&&me.pursuitWindow>0)pursuit(me);continue;}
+      if(act==='blastHold'){if(press(i))doAction('blastDown');if(release(i))doAction('blastUp');continue;}
+      if(act==='specialHold')continue;
+      if(!press(i))continue;
+      if(act==='pause'){togglePause();continue;}
+      if(act==='vanishOrRevenge'){doAction(me&&me.stun>0?'revenge':'vanish');continue;}
+      if(act==='volleyOrTag'){doAction(fightMode==='team'?'tagNext':'volley');continue;}
+      if(isFZ()&&(act==='slot1'||act==='slot2'||act==='slot3')){
+        const sl={slot1:0,slot2:1,slot3:2}[act];
+        if(now[6])tagSwap(sl);else callAssist(sl);   // L2 held = tag in, otherwise assist
+        continue;
+      }
+      doAction(act);
+    }
+    // Fighter Arcade: jump by pushing the left stick up
+    if(isFZ()){
+      const up=PD.axes[1]<-0.65;
+      if(up&&!PD._stickUp)doAction('jump');
+      PD._stickUp=up;
+    }
+}
 function pollGamepad(){
   if(padBlocked||!navigator.getGamepads)return;
   let pads;
@@ -14589,6 +14666,7 @@ function pollGamepad(){
     return;
   }
   if(!pads)return;
+  if(DUO.on&&duoPoll(pads))return;
   let gp=PAD.index!=null?pads[PAD.index]:null;
   if(!gp||!gp.connected){ // adopt a pad: prefer a PlayStation one, then any with the standard layout
     gp=null;
@@ -14616,40 +14694,7 @@ function pollGamepad(){
       padMenu(now,was);
       return;
     }
-    const map=isFZ()?PAD.mapFz:PAD.map3d;
-    PAD.hold.special=!!now[7];
-    // R2 a hair late: the face button that just went down was meant for a special
-    if(press(7)&&PAD.face.i>=0&&performance.now()-PAD.face.t<90&&now[PAD.face.i]&&P1){const i=PAD.face.i;P1.pendingAtk=null;P1._multi=null;P1.atkCd=0;if(i===0&&P1.m1T>0)P1.m1i=((P1.m1i||0)+3)%4;PAD.eat[i]=1;PAD.face.i=-1;doAction(SPACT[i]);}
-    for(let i=0;i<18;i++){
-      const act=map[i];if(!act)continue;
-      if(i<4){
-        if(now[7]&&press(i)){PAD.eat[i]=1;doAction(SPACT[i]);continue;}
-        if(PAD.eat[i]){if(!now[i])PAD.eat[i]=0;continue;}
-        if(press(i)){PAD.face.i=i;PAD.face.t=performance.now();}
-      }
-      // held actions follow the button
-      if(act==='guardHold'){PAD.hold.guard=now[i];continue;}
-      if(act==='chargeHold'){PAD.hold.charge=now[i];continue;}
-      if(act==='dashHold'){PAD.hold.dash=now[i];if(press(i)&&P1&&P1.pursuitWindow>0)pursuit(P1);continue;}
-      if(act==='blastHold'){if(press(i))doAction('blastDown');if(release(i))doAction('blastUp');continue;}
-      if(act==='specialHold')continue;
-      if(!press(i))continue;
-      if(act==='pause'){togglePause();continue;}
-      if(act==='vanishOrRevenge'){doAction(P1&&P1.stun>0?'revenge':'vanish');continue;}
-      if(act==='volleyOrTag'){doAction(fightMode==='team'?'tagNext':'volley');continue;}
-      if(isFZ()&&(act==='slot1'||act==='slot2'||act==='slot3')){
-        const sl={slot1:0,slot2:1,slot3:2}[act];
-        if(now[6])tagSwap(sl);else callAssist(sl);   // L2 held = tag in, otherwise assist
-        continue;
-      }
-      doAction(act);
-    }
-    // Fighter Arcade: jump by pushing the left stick up
-    if(isFZ()){
-      const up=PAD.axes[1]<-0.65;
-      if(up&&!PAD._stickUp)doAction('jump');
-      PAD._stickUp=up;
-    }
+    padFight(PAD,now,press,release);
   } finally { PAD.prev=now; }
 }
 /* ---- MENUS BY CONTROLLER ----
@@ -14728,15 +14773,16 @@ function padMenu(now,was){
   }
 }
 function movePlayer(f,dt){
+  const PD=DUO.on?(SIDE?DUO.pad:DUO.kind==='pads'?PAD:DUO.none):PAD;
   if(f.stun>0||struggle)return;
   // ---- FIGHTER BATTLE: grounded 2D fighter movement ----
   if(isFZ()){
-    const padX=PAD.connected?PAD.axes[0]:0;
+    const padX=PD.connected?PD.axes[0]:0;
     const dirx=((held('right')?1:0)-(held('left')?1:0))||padX;
-    const run=held('dash')||(PAD.connected&&Math.abs(padX)>0.85);
+    const run=held('dash')||(PD.connected&&Math.abs(padX)>0.85);
     const targetVx=dirx*(run?22:12)*f.def.stats.spd;
     f.vel.x=THREE.MathUtils.lerp(f.vel.x,targetVx+f.vel.x*0.25,1-Math.pow(0.0008,dt));
-    const fastFall=held('descend')||(PAD.connected&&PAD.axes[1]>0.7);
+    const fastFall=held('descend')||(PD.connected&&PD.axes[1]>0.7);
     if(fastFall&&!f.grounded)f.vel.y-=70*dt; // fast fall
     f.guard=held('guard');
     f.charging=held('charge')&&f.grounded;
@@ -14750,14 +14796,14 @@ function movePlayer(f,dt){
   if(held('up'))acc.add(camF);if(held('down'))acc.sub(camF);
   if(held('left'))acc.sub(camR);if(held('right'))acc.add(camR);
   // left stick = planar flight, right stick Y = ascend/descend
-  if(PAD.connected){
-    acc.addScaledVector(camF,-PAD.axes[1]);
-    acc.addScaledVector(camR,PAD.axes[0]);
+  if(PD.connected){
+    acc.addScaledVector(camF,-PD.axes[1]);
+    acc.addScaledVector(camR,PD.axes[0]);
   }
   let vert=0;
   if(held('ascend'))vert+=1;
   if(held('descend'))vert-=1;
-  if(PAD.connected&&Math.abs(PAD.axes[3])>0)vert-=PAD.axes[3];
+  if(PD.connected&&Math.abs(PD.axes[3])>0)vert-=PD.axes[3];
   acc.y=vert*1.25;
   const moving=acc.lengthSq()>0.02;
   const dashing=held('dash')&&f.ki>0.2&&moving;
@@ -15945,6 +15991,7 @@ function updateCamera(dt){
     }
     return;
   }
+  if(DUO.on){duoCamera(dt);return;}
   const mid=P1.pos.clone().lerp(P2.pos,0.5).add(new THREE.Vector3(0,1.6,0));
   const dir=P1.pos.clone().sub(P2.pos);dir.y=0;
   if(dir.lengthSq()<0.01)dir.set(0,0,1);dir.normalize();
@@ -15989,12 +16036,12 @@ function updateCamera(dt){
 }
 
 // ============ SCREENS / FLOW ============
-const overlays=['menu','chapters','select','diffSel','stageSel','formSel','shop','cheats','codex','gfx','result','pause','ctrlScreen','movesScreen'];
+const overlays=['duoSel','menu','chapters','select','diffSel','stageSel','formSel','shop','cheats','codex','gfx','result','pause','ctrlScreen','movesScreen'];
 function show(id){
   setTimeout(()=>{try{updateScrollHint();}catch(e){}},0);
   overlays.forEach(o=>$(o).style.display='none');
   if(id)$(id).style.display='flex';
-  if(id==='menu')try{menuRefresh();}catch(e){}
+  if(id==='menu'){try{duoOff();}catch(e){}try{menuRefresh();}catch(e){}}
   $('hud').style.display=(id===null)?'block':'none';
   if(id!==null){$('lbT').classList.remove('on');$('lbB').classList.remove('on');}
   else if(isFZ()){$('lbT').classList.add('on');$('lbB').classList.add('on');}
@@ -16049,6 +16096,7 @@ document.querySelectorAll('#menu .btn').forEach(b=>{
     if(m==='shop'){openShop();return;}
     if(m==='tutorial'){startTutorial();return;}
     if(m==='trials'){startTrials();return;}
+    if(m==='duo'){duoOpen();return;}
     TRIAL.pending=false;
     fightMode=m;
     if(m==='story'){startStory();return;}
@@ -16575,7 +16623,7 @@ function openSelect(){
   mode='select';selStep=0;selP1=null;selP2=null;CS.step=0;hoverArm();
   const team=(fightMode==='team'||fightMode==='fighterz');
   if(team){teamP1=[];teamP2=[];updateTeamTitle();}
-  else $('selTitle').textContent='CHOOSE YOUR FIGHTER';
+  else $('selTitle').textContent=DUO.on?'PLAYER 1 — CHOOSE':'CHOOSE YOUR FIGHTER';
   buildGrid();updateShardLabels();show('select');
   csCentreLastRow();                     // needs the grid laid out, so after show
   if(team)updateTeamTitle();
@@ -16768,13 +16816,13 @@ function csConfirm(){
 }
 function csEnterRival(){
   CS.step=1;
-  $('csSlotR').textContent='RIVAL';
+  $('csSlotR').textContent=DUO.on?'PLAYER 2':'RIVAL';
   const def=CS.list[CS.idx];
   CS.skin.R=csDefaultSkin(def,'R');
   csMarks();csPreview('R');csHelp();
 }
 function csResetR(){
-  $('csNameR').textContent='?';$('csRoleR').textContent=CS.step===0?'CHOOSE YOUR FIGHTER FIRST':'';
+  $('csNameR').textContent='?';$('csRoleR').textContent=CS.step===0?(DUO.on?'PLAYER 1 CHOOSES FIRST':'CHOOSE YOUR FIGHTER FIRST'):'';if(DUO.on)$('csSlotR').textContent='PLAYER 2';
   $('csSkinR').innerHTML='';
   const a=$('csArtR');a.style.visibility='hidden';
   $('cs').style.setProperty('--accR','#ff4a5a');
@@ -16783,7 +16831,7 @@ function csBack(){
   sfx('ui');
   if(CS.step===1){
     CS.step=0;selStep=0;selP1=null;
-    $('selTitle').textContent='CHOOSE YOUR FIGHTER';
+    $('selTitle').textContent=DUO.on?'PLAYER 1 — CHOOSE':'CHOOSE YOUR FIGHTER';
     // back on the fighter you had chosen
     const i=CS.list.findIndex(c=>c.id===CS.lastPick);
     csResetR();CS.idx=-1;csMove(Math.max(0,i));csHelp();
@@ -16867,8 +16915,9 @@ function pickChar(c){
     return;
   }
   if(fightMode==='arcade'){selP1=c;openDiffSel();return;}
-  if(selStep===0){selP1=c;selStep=1;$('selTitle').textContent='CHOOSE YOUR RIVAL';return;}
+  if(selStep===0){selP1=c;selStep=1;$('selTitle').textContent=DUO.on?'PLAYER 2 — CHOOSE':'CHOOSE YOUR RIVAL';return;}
   selP2=c;
+  if(DUO.on){if(!Object.prototype.hasOwnProperty.call(c,'forms'))c.forms=c.forms.slice();selForm=null;selFormOwner=null;openStageSel();return;}
   if(allFormsMastered(selP1))openFormSel(()=>openStageSel());
   else{selForm=null;selFormOwner=null;openStageSel();}
 }
@@ -17136,7 +17185,8 @@ function openStageSel(){
         arcadeIdx=0;
         const D=DIFFS[arcadeDiff];rewardMul=D.rew;
         startMatch(selP1,arcadeLadder[0],{aggr:D.aggr,hpScale:D.hp*0.9});
-      } else {
+      } else if(DUO.on){rewardMul=1;duoStart();}
+      else {
         rewardMul=1;
         startMatch(selP1,selP2,{aggr:fightMode==='practice'?0.5:1,hpScale:1});
         if(fightMode==='practice'&&TRIAL.pending){TRIAL.pending=false;setTimeout(()=>{if(P1)trialBegin(P1.def.id);},40);}
@@ -19100,12 +19150,13 @@ function startMatch(defA,defB,opts){
   aiAggr=opts.aggr||1;
   const spawnX=isFZ()?10:8;
   P1=new Fighter(defA,-spawnX,0,false,1);
-  P2=new Fighter(defB,spawnX,0,true,opts.hpScale||1);
+  P2=new Fighter(defB,spawnX,0,!DUO.on,opts.hpScale||1);
   if(isFZ()){FZ.assistCd=[0,0,0];FZ.autoStep=0;FZ.autoT=0;}
   P1.foe=P2;P2.foe=P1;
   setTimeout(buildTrainHud,0);
   $('name1').textContent=defA.nm+' — '+defA.role;
   $('name2').textContent=defB.nm+' — '+defB.role;
+  if(DUO.on){$('name1').textContent='P1 · '+defA.nm;$('name2').textContent=defB.nm+' · P2';}
   applyForm(P1,0);applyForm(P2,1);
   const diffTag=fightMode==='arcade'?(' · '+DIFFS[arcadeDiff].nm):'';
   $('ladder').textContent=fightMode==='arcade'?('ARCADE — MATCH '+(arcadeIdx+1)+' / 5'+diffTag):(fightMode==='fighterz'?('FIGHTER ARCADE — ROUND '+(fzRound+1)+' / '+FZ_ROUNDS+'  ·  '+(3-teamIdx1)+' vs '+teamState2.filter(s=>!s.dead).length):(fightMode==='team'?('TEAM BATTLE — '+(3-teamIdx1)+' vs '+(3-teamIdx2)):(fightMode==='story'?('CH.'+((curChapter?STORY.indexOf(curChapter):profile.storyCh)+1)+' / '+STORY.length+(curTitle?'   ·   '+chName(curTitle):'')):(fightMode==='practice'?'TRAINING':''))));
@@ -19142,10 +19193,11 @@ function checkEnd(){
     over=true;
     const won=P2.hp<=0;
     impactFrame(1.0);                         // the KO lands on an impact frame
-    bigExplosion((won?P2:P1).pos.clone().add(new THREE.Vector3(0,1.5,0)));sfx('ko',{prio:true});setTimeout(()=>sfx(won?'win':'lose',{prio:true}),1100);
+    bigExplosion((won?P2:P1).pos.clone().add(new THREE.Vector3(0,1.5,0)));sfx('ko',{prio:true});setTimeout(()=>sfx(won||DUO.on?'win':'lose',{prio:true}),1100);
     const fought=P1;
     setTimeout(()=>{
       if(P1!==fought||!over)return;            // quit or restarted during the ending
+      if(DUO.on){duoResult();return;}
       // ---- LAST STAND announcement ----
       if(isFZ()&&!won){
         const alive=teamState1.filter(s=>!s.dead).length;
@@ -19255,6 +19307,7 @@ function checkEnd(){
   }
 }
 $('resNext').onclick=()=>{
+  if(DUO.on){duoStart();return;}
   if(fightMode==='team'||fightMode==='fighterz'){
     const aggr=fightMode==='fighterz'?(0.9+fzRound*0.18):1;
     startMatch(teamP1[teamIdx1],teamP2[teamIdx2],{aggr:aggr,hpScale:1});
@@ -19289,6 +19342,186 @@ $('resNext').onclick=()=>{
   }
 };
 $('resMenu').onclick=()=>{endMatchCleanup();mode='menu';show('menu');updateShardLabels();};
+
+/* ===================================================================
+   TWO PLAYERS, ONE COMPUTER
+   Versus with a person on both sides. Player 2 goes through the very same
+   doors as Player 1 (doAction, movePlayer, the same costs and cooldowns);
+   SIDE says whose hands are on the controls while an input is being read.
+   =================================================================== */
+let SIDE=0;
+const duoPad=()=>({index:null,connected:false,prev:[],axes:[0,0,0,0],name:'',kind:'',hold:{guard:false,charge:false,dash:false,special:false},eat:[0,0,0,0],face:{i:-1,t:0}});
+const DUO={on:false,kind:'kc',pad:duoPad(),none:duoPad(),ix:[null,null],down:{},eat:[{},{}],wins:[0,0],side:null,lastBlast:0,press:{light:0,heavy:0},marks:null};
+/* one keyboard, two people. Physical keys (e.code), so holding shift or a different
+   language layout never changes what a key does */
+const DUO_KEYS=[
+ {up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],ascend:['Space'],descend:['KeyC'],dash:['ShiftLeft'],
+  light:['KeyF'],medium:['KeyG'],heavy:['KeyH'],blast:['KeyR'],special:['KeyT'],ultimate:['KeyY'],guard:['KeyQ'],vanish:['KeyE'],charge:['KeyZ'],transform:['KeyX'],sparking:['KeyV'],signature:['KeyB'],
+  volley:['Digit1'],burst:['Digit2'],sway:['Digit3'],revenge:['Digit4'],transformAlt:['Digit5']},
+ {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],ascend:['ShiftRight','Numpad0'],descend:['Slash','NumpadDecimal'],dash:['Period','NumpadAdd'],
+  light:['KeyJ','Numpad4'],medium:['KeyK','Numpad5'],heavy:['KeyL','Numpad6'],blast:['KeyI','Numpad7'],special:['KeyO','Numpad8'],ultimate:['KeyP','Numpad9'],guard:['KeyU','Numpad1'],vanish:['KeyM','Numpad2'],charge:['KeyN','Numpad3'],transform:['Comma','NumpadEnter'],sparking:['Semicolon','NumpadSubtract'],signature:['Quote','NumpadDivide'],
+  volley:['Digit7'],burst:['Digit8'],sway:['Digit9','NumpadMultiply'],revenge:['Digit0'],transformAlt:['Minus']}];
+const DUO_CODE={};DUO_KEYS.forEach((L,s)=>{for(const a in L)L[a].forEach(c=>DUO_CODE[c]=[s,a]);});
+const DUO_LAB={Space:'SPACE',ShiftLeft:'L SHIFT',ShiftRight:'R SHIFT',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Slash:'/',Period:'.',Comma:',',Semicolon:';',Quote:"'",Minus:'-'};
+const duoLab=(s,a)=>{const c=DUO_KEYS[s][a][0];return DUO_LAB[c]||c.replace(/^Key|^Digit/,'');};
+const duoFight=()=>DUO.on&&mode==='fight'&&!paused&&!over;
+const duoUsesPad=s=>DUO.kind==='pads'||(DUO.kind==='kc'&&s===1);
+const duoHeld=(s,a)=>DUO_KEYS[s][a]?DUO_KEYS[s][a].some(c=>DUO.down[c]):false;
+function duoAs(s,fn){const o=SIDE;SIDE=s;try{return fn();}finally{SIDE=o;}}
+function duoOff(){if(!DUO.on)return;DUO.on=false;SIDE=0;DUO.down={};DUO.wins=[0,0];document.body.classList.remove('duo');duoMarks(false);PAD.prev=[];PAD.hold.guard=PAD.hold.charge=PAD.hold.dash=PAD.hold.special=false;}
+/* ---------- shared keyboard ---------- */
+function duoKey(e,dn){
+  if(e.code==='Escape')return false;
+  const h=DUO_CODE[e.code],was=DUO.down[e.code];DUO.down[e.code]=dn;
+  if(dn)e.preventDefault();
+  if(!h||was===dn)return true;
+  const [s,a]=h,E=DUO.eat[s];
+  duoAs(s,()=>{
+    const f=s?P2:P1;if(!f)return;
+    if(!dn){if(a==='blast'){if(E.blast)E.blast=0;else doAction('blastUp');}return;}
+    if(BIND_HELD_ONLY[a])return;
+    if(a==='dash'){if(f.pursuitWindow>0)pursuit(f);return;}
+    const i=SPKEY.indexOf(a);
+    if(i>=0&&duoHeld(s,'special')){doAction(SPACT[i]);E[a]=1;return;}
+    if(a==='blast'){E.blast=0;doAction('blastDown');return;}
+    doAction(a);
+  });
+  return true;
+}
+function duoRelease(){const f=duoFight();for(const c in DUO.down){if(!DUO.down[c])continue;DUO.down[c]=false;const h=DUO_CODE[c];if(f&&h&&h[1]==='blast')duoAs(h[0],()=>{const E=DUO.eat[h[0]];if(E.blast)E.blast=0;else doAction('blastUp');});}}
+/* ---------- controllers: pad one is player 1's, pad two is player 2's ---------- */
+function duoList(pads){const L=[];for(const p of pads||[])if(p&&p.connected&&p.buttons&&p.buttons.length>=10)L.push(p);return L;}
+function duoAssign(pads){
+  const L=duoList(pads),has=i=>i!==null&&L.some(p=>p.index===i);
+  DUO.ix=DUO.ix.map(i=>has(i)?i:null);
+  if(DUO.kind==='kc'){DUO.ix[0]=null;if(DUO.ix[1]===null&&L[0])DUO.ix[1]=L[0].index;}
+  else if(DUO.kind==='pads')for(let s=0;s<2;s++)if(DUO.ix[s]===null){const p=L.find(q=>!DUO.ix.includes(q.index));if(p)DUO.ix[s]=p.index;}
+}
+function duoPoll(pads){
+  const pp=DUO.pp||{};DUO.pp={};for(const p of duoList(pads))DUO.pp[p.index]=padRead(p).now;     // what each pad was doing a frame ago
+  if(duoFight()&&!CINE.on&&!CINE.tf){
+    duoAssign(pads);
+    for(let s=0;s<2;s++){
+      const D=s?DUO.pad:PAD,gp=duoUsesPad(s)&&DUO.ix[s]!==null?pads[DUO.ix[s]]:null;
+      if(!gp||!gp.connected){
+        D.connected=false;D.hold.guard=D.hold.charge=D.hold.dash=D.hold.special=false;D.axes=[0,0,0,0];
+        if(duoUsesPad(s)&&!DUO.lost){DUO.lost=true;showPadToast('PLAYER '+(s+1)+'\'S CONTROLLER IS GONE — PLUG IT IN OR PRESS A BUTTON ON IT');if(!paused)togglePause();return true;}
+        continue;}
+      const R=padRead(gp),was=D.prev;D.connected=true;D.axes=R.axes;
+      if(!AC&&R.now.some(Boolean))_audWake();
+      try{duoAs(s,()=>padFight(D,R.now,i=>R.now[i]&&!was[i],i=>!R.now[i]&&was[i]));}finally{D.prev=R.now;}
+      if(paused)return true;
+    }
+    if(DUO.ix.every((v,s)=>!duoUsesPad(s)||v!==null))DUO.lost=false;
+    return true;
+  }
+  // menus, scenes and pauses: whoever pressed something last is driving
+  for(const p of duoList(pads)){const n=padRead(p);if(p.index!==PAD.index&&(n.now.some((v,i)=>v&&!(pp[p.index]||[])[i])||Math.abs(n.axes[0])>.6||Math.abs(n.axes[1])>.6))PAD.index=p.index;
+    if(DUO.ix[1]===p.index)DUO.pad.prev=n.now;}
+  PAD.prev=pp[PAD.index]||[];
+  DUO.pad.hold.guard=DUO.pad.hold.charge=DUO.pad.hold.dash=DUO.pad.hold.special=false;
+  return false;
+}
+/* ---------- the shared camera: side on, both of them always in the picture ---------- */
+const DUO_FAR=44;
+function duoCamera(dt){
+  const up=1.7,mid=P1.pos.clone().lerp(P2.pos,.5);mid.y+=up;
+  const d=P2.pos.clone().sub(P1.pos),dy=Math.abs(d.y);d.y=0;const g=d.length();
+  if(!DUO.side)DUO.side=new THREE.Vector3(0,0,1);
+  // square to the line between them, on whichever side the camera already is: nobody's left and right ever swap
+  if(g>1.6){const n=new THREE.Vector3(-d.z,0,d.x).divideScalar(g);if(n.dot(DUO.side)<0)n.negate();
+    if(camCutNext)DUO.side.copy(n);else DUO.side.lerp(n,1-Math.pow(.12,dt)).normalize();}
+  const asp=camera.aspect||1.78,t=Math.tan(THREE.MathUtils.degToRad(LENS_FOV/2));
+  let r=Math.max(10.5,(g/2+3.6)/(t*asp),(dy/2+3.4)/t);
+  // near the edge of the arena the camera stops at the wall and opens the lens instead
+  const lim=ARENA_R-3,b=mid.x*DUO.side.x+mid.z*DUO.side.z,c=mid.x*mid.x+mid.z*mid.z-lim*lim,far=c<0?Math.max(7,-b+Math.sqrt(b*b-c)):r;
+  let fov=LENS_FOV;if(r>far){fov=Math.min(82,2*THREE.MathUtils.radToDeg(Math.atan(t*r/far)));r=far;}
+  const want=mid.clone().addScaledVector(DUO.side,r);want.y=Math.max(1.1,mid.y+.7+r*.13);
+  camera.position.lerp(want,camCutNext?1:1-Math.pow(.0012,dt));camCutNext=false;
+  if(camera.position.y<.6)camera.position.y=.6;
+  camera.lookAt(mid);
+  fov+=Math.max(P1.dragonT||0,P2.dragonT||0)*5-camPunch*12;
+  if(Math.abs(camera.fov-fov)>.05){camera.fov=THREE.MathUtils.lerp(camera.fov,fov,1-Math.pow(.004,dt));camera.updateProjectionMatrix();}
+  if(shakeAmt>.001){camera.position.add(new THREE.Vector3((Math.random()-.5)*shakeAmt*2,(Math.random()-.5)*shakeAmt*2,(Math.random()-.5)*shakeAmt*2));shakeAmt*=Math.pow(.0001,dt);}
+}
+/* they can't leave the picture: running away past this gap just stops */
+function duoLeash(){
+  const d=P2.pos.clone().sub(P1.pos);d.y=0;const g=d.length();if(g<=DUO_FAR)return;d.divideScalar(g);
+  const over=(g-DUO_FAR)/2;P1.pos.addScaledVector(d,over);P2.pos.addScaledVector(d,-over);
+  const a=P1.vel.dot(d),b=P2.vel.dot(d);if(a<0)P1.vel.addScaledVector(d,-a);if(b>0)P2.vel.addScaledVector(d,-b);
+}
+function duoTurn(dt){duoAs(1,()=>movePlayer(P2,dt));duoLeash();}
+/* ---------- on screen: a panel each, a tag over each head, a combo count each ---------- */
+const DUO_PADL={special:'R2',light:'✕',medium:'○',heavy:'□',blast:'△',signature:'□+✕',ultimate:'R3',transform:'L3',guard:'L2',vanish:'L1',charge:'↑',dash:'R1'};
+const duoL=(s,a)=>duoUsesPad(s)?DUO_PADL[a]||'':DUO.kind==='keys'?duoLab(s,a):keyLabel(BINDS[a]);
+function duoMarks(on){['duoL','duoR','duoT0','duoT1','duoC'].forEach(i=>{const e=$(i);if(e)e.style.display=on?'':'none';});}
+function duoHUD(dt){
+  const on=mode==='fight'&&P1&&P2&&!CINE.on&&!CINE.tf&&!UC.on&&!over;
+  if(DUO.marks!==on){DUO.marks=on;duoMarks(on);}
+  if(!on)return;
+  [P1,P2].forEach((f,s)=>{
+    const el=$(s?'duoR':'duoL'),id=f.def.id+DUO.kind+s;
+    if(el._id!==id){el._id=id;const row=(k,n)=>'<div class="spR"><i></i><b>'+k+'</b><span>'+n+'</span><em></em></div>';
+      el.innerHTML='<div class="spH">HOLD '+duoL(s,'special')+'</div>'+spList(f.def).map((S,i)=>row(duoL(s,SPKEY[i]),S.nm)).join('')+row(duoL(s,'ultimate'),'ULTIMATE')+row(duoL(s,'transform'),'TRANSFORM');
+      el._r=[...el.querySelectorAll('.spR')];}
+    const cd=spCds(f),put=(r,ok,t,w)=>{const c='spR'+(ok?' ok':'');if(r.className!==c)r.className=c;if(r.lastChild.textContent!==t)r.lastChild.textContent=t;w=w.toFixed(0)+'%';if(r._w!==w){r._w=w;r.firstChild.style.width=w;}};
+    for(let i=0;i<4;i++){const S=spOf(f,i),q=cd[i]>0;put(el._r[i],!q&&f.ki>=S.ki,q?cd[i].toFixed(1):S.ki?S.ki+' KI':'FREE',q?100*(1-cd[i]/S.cd):100);}
+    const full=f.spirit>=100,uok=full&&f.ki>=40&&!(f.ultCd>0);
+    put(el._r[4],uok,uok?'READY':Math.floor(f.spirit)+'%',f.spirit);
+    const can=f.stage<stageCap(f);put(el._r[5],full&&can,can?(full?'READY':Math.floor(f.spirit)+'%'):'MAX',can?f.spirit:0);
+    // the tag over the head
+    const g=$('duoT'+s),sc=(f.model.group.scale.y||1),v=f.pos.clone();v.y+=3.5*sc;v.project(camera);
+    g.style.transform='translate(-50%,-100%) translate('+((v.x*.5+.5)*innerWidth).toFixed(1)+'px,'+((-v.y*.5+.5)*innerHeight).toFixed(1)+'px)';
+  });
+  const c=$('duoC'),n=P2.combo||0,t=n>=2?n+' HITS':'';if(c._t!==t){c._t=t;c.textContent=t;c.style.fontSize=Math.min(60,34+n*2.4)+'px';}
+}
+const DUO_SAY={'CLASH WON!':'PLAYER 1 WINS THE CLASH!','CLASH LOST!':'PLAYER 2 WINS THE CLASH!','BREAKTHROUGH!':'PLAYER 1 BREAKS THROUGH!','OVERPOWERED!':'PLAYER 2 BREAKS THROUGH!','YOUR GUARD CRUSH!':'PLAYER 1\'S GUARD IS BROKEN!','GUARD CRUSH!':'PLAYER 2\'S GUARD IS BROKEN!'};
+const duoSay=t=>DUO_SAY[t]||String(t).replace(/^ENEMY /,'P2 — ');
+/* ---------- how do you want to play ---------- */
+const DUO_CARDS=[['kc','KEYBOARD + CONTROLLER','Player 1 takes the keyboard. Player 2 takes the controller.'],['pads','TWO CONTROLLERS','A controller each. The first one plugged in is Player 1.'],['keys','ONE KEYBOARD','Player 1 on the left half, Player 2 on the arrows and right half.']];
+let duoTimer=null;
+function duoOpen(){
+  try{if(!localStorage.getItem('ss_duo'))DUO.kind='kc';else DUO.kind=localStorage.getItem('ss_duo');}catch(e){}
+  if(!DUO_CARDS.some(c=>c[0]===DUO.kind))DUO.kind='kc';
+  duoPaint();show('duoSel');clearInterval(duoTimer);duoTimer=setInterval(()=>{if($('duoSel').style.display==='none'){clearInterval(duoTimer);return;}duoStatus();},150);
+}
+function duoPaint(){
+  const w=$('duoCards');w.innerHTML='';
+  DUO_CARDS.forEach(c=>{const b=document.createElement('button');b.className='duoCard'+(DUO.kind===c[0]?' on':'');b.dataset.k=c[0];b.innerHTML='<b>'+c[1]+'</b><span>'+c[2]+'</span>';b.onclick=()=>{sfx('ui');DUO.kind=c[0];DUO.ix=[null,null];try{localStorage.setItem('ss_duo',c[0]);}catch(e){}[...w.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c[0]));duoChart();duoStatus();};w.appendChild(b);});
+  duoChart();duoStatus();
+}
+const DUO_ROWS=[['light','LIGHT'],['medium','MEDIUM'],['heavy','HEAVY'],['blast','BLAST'],['special','SPECIALS (HOLD)'],['ultimate','ULTIMATE'],['guard','GUARD (HOLD)'],['charge','CHARGE KI (HOLD)'],['transform','TRANSFORM'],['dash','DASH (HOLD)'],['vanish','VANISH']];
+function duoChart(){
+  for(let s=0;s<2;s++){const pad=duoUsesPad(s),L=a=>duoL(s,a);
+    const mv=pad?'L-STICK':DUO.kind==='keys'?(s?'↑ ↓ ← →':'W A S D'):[ 'up','left','down','right'].map(a=>keyLabel(BINDS[a])).join(' '),ud=pad?'R-STICK':L('ascend')+' / '+L('descend');
+    $('duoP'+s).innerHTML='<h3>PLAYER '+(s+1)+'</h3><div class="duoDev" id="duoDev'+s+'"></div><div class="duoKs">'+[[mv,'MOVE'],[ud,'UP / DOWN']].concat(DUO_ROWS.map(r=>[L(r[0]),r[1]])).map(r=>'<p><b>'+r[0]+'</b>'+r[1]+'</p>').join('')+'</div>';}
+  $('duoNote').textContent=DUO.kind==='keys'?'Player 2 can also use the number pad: 4 5 6 to hit, 7 blast, 8 specials, 9 ultimate, 1 guard. Many keyboards miss a key when lots are held at once. A controller avoids that.':'ESC or OPTIONS pauses. Both fighters start with the same rules: no computer help for either side.';
+}
+function duoStatus(){
+  let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[];}catch(e){}
+  duoAssign(pads);let ok=true;
+  for(let s=0;s<2;s++){const e=$('duoDev'+s);if(!e)return;
+    if(!duoUsesPad(s)){e.textContent='KEYBOARD';e.className='duoDev on';continue;}
+    const gp=DUO.ix[s]!==null?pads[DUO.ix[s]]:null;
+    if(!gp){ok=false;e.textContent='WAITING — PRESS A BUTTON ON THE CONTROLLER';e.className='duoDev';}
+    else{const live=padRead(gp).now.some(Boolean);e.textContent='CONTROLLER READY';e.className='duoDev on'+(live?' live':'');}}
+  $('duoSwap').style.display=DUO.kind==='pads'&&ok?'':'none';
+  const g=$('duoGo');g.classList.toggle('gray',!ok);g._ok=ok;
+}
+$('duoGo').onclick=()=>{duoStatus();if(!$('duoGo')._ok){sfx('ui');$('duoNote').textContent='Plug in the controller and press any button on it, or choose ONE KEYBOARD.';return;}
+  sfx('ui');DUO.on=true;DUO.lost=false;DUO.wins=[0,0];DUO.side=null;DUO.down={};fightMode='versus';TRIAL.pending=false;document.body.classList.add('duo');openSelect();};
+$('duoSwap').onclick=()=>{sfx('ui');DUO.ix.reverse();duoStatus();};
+$('duoBack').onclick=()=>{sfx('ui');show('menu');};
+/* ---------- the end of a round ---------- */
+function duoResult(){
+  const a=P1.hp>0,b=P2.hp>0,w=a===b?-1:a?0:1;if(w>=0)DUO.wins[w]++;
+  $('resTitle').textContent=w<0?'DOUBLE KO!':'PLAYER '+(w+1)+' WINS!';
+  $('resShards').textContent='P1  '+DUO.wins[0]+' — '+DUO.wins[1]+'  P2';$('resUnlock').textContent='';resJoined([]);
+  $('resNext').style.display='inline-block';$('resNext').textContent='REMATCH';
+  mode='result';show('result');
+}
+function duoStart(){DUO.side=null;camCutNext=true;startMatch(selP1,selP2,{aggr:1,hpScale:1});}
+$('resDuo').onclick=()=>{sfx('ui');endMatchCleanup();fightMode='versus';openSelect();};
 
 // ============ MAIN LOOP ============
 let last=performance.now();
@@ -19406,7 +19639,7 @@ function loopBody(){
   }
   else if(mode==='fight'&&!paused&&!over){
     movePlayer(P1,dt);
-    updateAI(dt);
+    if(DUO.on)duoTurn(dt);else updateAI(dt);
     physics(P1,0,dt);physics(P2,1,dt);
     resolveMelee(P1,dt);resolveMelee(P2,dt);
     for(let i=craterQueue.length-1;i>=0;i--){craterQueue[i].t-=dt;if(craterQueue[i].t<=0){const f=craterQueue[i].f;if(f.grounded)addCrater(f.pos.x,f.pos.z,1.2);craterQueue.splice(i,1);}}
@@ -19416,7 +19649,7 @@ function loopBody(){
     updateFinishers(dt);
     updateSignatures(dt);
     kWarmUp();updateKits(dt);
-    updateTrain(dt);updateSpHUD(dt);
+    updateTrain(dt);if(!DUO.on)updateSpHUD(dt);
     updateTutorial(dt);
     updateTrial(dt);
     updateFusion(dt);
@@ -19489,6 +19722,7 @@ function loopBody(){
       });
     }
   }
+  if(DUO.on)duoHUD(dt);
   updateContactShadows();
   shadowTick();adaptTick();
   drawScene();
