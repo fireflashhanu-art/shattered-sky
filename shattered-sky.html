@@ -748,7 +748,7 @@
     <button class="btn small" id="vol_master">MASTER VOLUME: 90%</button>
     <button class="btn small" id="vol_music">MUSIC VOLUME: 60%</button>
     <button class="btn small" id="vol_sfx">EFFECTS VOLUME: 100%</button>
-    <button class="btn small" id="vol_voice">VOICES VOLUME: 100%</button>
+    <button class="btn small" id="vol_voice">VOICES VOLUME: 0%</button>
   </div>
   <div style="width:min(620px,92vw);font-size:11px;line-height:1.7;color:#7d8ba4;text-align:left">
     The game draws as fast as your machine and monitor allow — there is no frame cap.
@@ -13916,8 +13916,8 @@ function ultimateLanded(attacker,victim,pos){
    graphics & sound screen. */
 let AC=null,masterGain=null;
 const AUD={sfx:null,music:null,duck:null,muffle:null,rev:null,revIn:null,noise:null,active:0,
-  vol:{master:0.9,music:0.6,sfx:1.0,voice:1.0}};
-try{const v=JSON.parse(localStorage.getItem('ss_vol')||'null');if(v)Object.assign(AUD.vol,v);}catch(e){}
+  vol:{master:0.9,music:0.6,sfx:1.0,voice:0,vc:1}};
+try{const v=JSON.parse(localStorage.getItem('ss_vol')||'null');if(v){if(v.vc!==AUD.vol.vc){delete v.voice;delete v.vc;}Object.assign(AUD.vol,v);}}catch(e){}
 /* ===================================================================
    RECORDED SOUNDS — the menu theme and the hits are rendered offline
    (sounds/make.py builds every hit, blast, beam and transformation) and kept here as MP3.
