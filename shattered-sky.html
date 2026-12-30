@@ -532,6 +532,25 @@
   @keyframes dlgNext{to{transform:translateY(5px)}}
   #coach.bark{border-left-width:9px}#coach.bark #coSay{font-weight:800}
   #sagaBanner{font-size:15px;font-weight:800;letter-spacing:3px;color:#7fe0ff;margin-bottom:4px}
+  #dare,#readTag{position:absolute;top:136px;padding:5px 12px 6px;background:rgba(10,12,22,.78);font-size:12px;letter-spacing:.1em;font-weight:800;line-height:1.35;opacity:0;transition:opacity .25s,transform .25s;max-width:min(330px,30vw)}
+  #dare{left:22px;border-left:4px solid #ffd54a;transform:skewX(-8deg) translateX(-24px)}#readTag{right:22px;border-right:4px solid #ff5a4a;text-align:right;transform:skewX(8deg) translateX(24px)}
+  #dare.on{opacity:1;transform:skewX(-8deg)}#readTag.on{opacity:1;transform:skewX(8deg)}
+  #dare b,#readTag b{display:block;font-size:10px;letter-spacing:.2em;color:#ffd54a}#readTag b{color:#ff7a6a}#dare span,#readTag span{display:block}
+  #dare em,#readTag em{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:#b9c3d6}
+  #dare.ok{border-color:#7ae08a;background:rgba(18,52,30,.88)}#dare.ok b{color:#9affb0}
+  #hud.boss #dare,#hud.boss #readTag,body.duo #dare,body.duo #readTag,body.surv #dare,body.surv #readTag{display:none}
+  #rate{display:none;align-items:center;justify-content:center;gap:26px;margin:6px 0 16px;padding:14px 26px;background:rgba(10,12,22,.72);border:2px solid rgba(255,255,255,.16);transform:skewX(-6deg);max-width:min(640px,90vw)}
+  #rate>*{transform:skewX(6deg)}
+  #rate .rg{font-size:104px;line-height:.95;font-weight:900;font-style:italic;color:var(--g);text-shadow:0 0 30px var(--g),5px 5px 0 #000;min-width:92px;text-align:center;animation:rgIn .45s cubic-bezier(.2,1.6,.4,1) both}
+  #rate .rg small{display:block;font-size:11px;letter-spacing:.16em;color:#fff;text-shadow:none;font-style:normal}
+  @keyframes rgIn{from{transform:skewX(6deg) scale(2.6);opacity:0}to{transform:skewX(6deg) scale(1);opacity:1}}
+  #rate .rb{display:grid;grid-template-columns:112px 150px 92px;gap:12px;align-items:center;font-size:12px;font-weight:800;letter-spacing:.1em;margin:5px 0}
+  #rate .rb i{height:9px;background:#20243a;display:block}#rate .rb u{display:block;height:100%;background:var(--g)}#rate .rb em{font-style:normal;color:#cfd6e6;text-align:left}#rate .rb span{text-align:right;color:#8f9ab2}
+  #rate .rs{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.12em;color:#7fe0ff;text-align:center}
+  #rate.lose{flex-direction:column}#rate .rn{font-size:16px;font-weight:900;letter-spacing:.1em;color:#ffb0a4;text-align:center}
+  #rate p{margin:8px 0 0;font-size:15px;line-height:1.45;color:#e6ebf5;text-align:center}#rate p b{color:#ffd54a}#rate p.q{color:#9fe0ff;font-size:14px}
+  .lvBtn i{font-style:normal;color:#14161f;background:var(--lv,#7fc8ff);padding:2px 9px;margin-left:5px}
+  .cr{display:inline-block;font-weight:900;font-style:italic;margin-left:12px;padding:0 9px 0 7px;background:#1a1420;color:#ffd54a;letter-spacing:0;transform:skewX(-8deg)}
 </style>
 </head>
 <body>
@@ -590,6 +609,7 @@
   <div id="combo">0 HITS</div>
   <div id="msg"></div>
   <div id="defTip"></div>
+  <div id="dare"></div><div id="readTag"></div>
   <div id="struggle">BEAM STRUGGLE — MASH J!</div>
   <div id="chain"></div>
   <div id="sigHud"></div>
@@ -653,6 +673,7 @@
     <button class="btn gray" id="gfxBtn">GRAPHICS &amp; SOUND</button>
     <button class="btn gray" id="codexBtn">CHARACTERS</button>
     <button class="btn gray" id="cheatsBtn">CHEATS</button>
+    <button class="btn gray lvBtn" id="mnLv"></button>
     <button class="btn gray" id="outBtn">MODEL TESTER</button>
   </div>
   <div class="mnFoot"><span class="shards" id="menuShards">SKY SHARDS: 0</span><span class="shards" id="menuForms" style="color:#ffd54a"></span></div>
@@ -770,6 +791,7 @@
     <button class="btn small gray timeBtn" data-time="dusk">DUSK</button>
     <button class="btn small gray timeBtn" data-time="night">NIGHT</button>
   </div>
+  <button class="btn small gray lvBtn" id="stLv" style="margin-top:8px"></button>
   <div id="stageRow"></div>
   <button class="btn small gray" id="stageBack">BACK</button>
 </div>
@@ -885,8 +907,11 @@
   <h1 class="title" id="resTitle" style="font-size:52px">VICTORY!</h1>
   <div class="shards" id="resShards"></div>
   <div class="shards" id="resUnlock" style="color:#ffd54a"></div>
+  <div id="rate"></div>
   <div id="resArt"></div>
   <button class="btn" id="resNext" style="display:none">CONTINUE</button>
+  <button class="btn" id="resSwap" style="display:none">CHANGE FIGHTERS</button>
+  <button class="btn gray lvBtn" id="resLv" style="display:none"></button>
   <button class="btn duoOnly" id="resDuo">CHANGE FIGHTERS</button>
   <button class="btn gray" id="resMenu">MAIN MENU</button>
 </div>
@@ -905,6 +930,7 @@
   <button class="btn trainOnly" id="dummyBtn">DUMMY: STAND</button>
   <button class="btn trainOnly" id="resetPosBtn">RESET POSITIONS</button>
   <button class="btn trainOnly gray" id="trainHudBtn">TRAINING DISPLAY: ON</button>
+  <button class="btn gray lvBtn" id="pzLv"></button>
   <button class="btn" id="ctrlBtn">SEE CONTROLS</button>
   <button class="btn gray" id="quitBtn">QUIT TO MENU</button>
 </div>
@@ -8761,7 +8787,7 @@ class Fighter{
     // With high-tier forms a single super could erase a full health bar outright.
     // Cap any one hit at 55% of max HP so big forms hit hard but leave counterplay.
     dmg=Math.min(dmg,this.maxhp*0.55);
-    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);bossFloor(this);if(SURV.on)survDealt(this,from,dmg);
+    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);bossFloor(this);if(SURV.on)survDealt(this,from,dmg);if(STY.on)styHit(this,from,dmg,fx);
     if(isFZ())from.comboDmg=(from.combo>0?from.comboDmg:0)+dmg;
     else if(from&&from!==this)from.comboDmg=(from.combo>0?(from.comboDmg||0):0)+dmg;
     // EGO: a clean hit on Riala in Ego-Filled Zenith makes him stronger (a beam counts once)
@@ -8815,10 +8841,10 @@ let aiAggr=1,rewardMul=1;
 let arcadeLadder=[],arcadeIdx=0,arcadeDiff=1;
 let msgT=null,shakeAmt=0,aiTimer=0;
 const DIFFS=[
- {nm:'EASY',aggr:0.55,hp:0.75,rew:0.6},
- {nm:'NORMAL',aggr:0.85,hp:0.95,rew:1},
- {nm:'HARD',aggr:1.15,hp:1.15,rew:1.5},
- {nm:'INSANE',aggr:1.5,hp:1.4,rew:2.2}
+ {nm:'EASY',aggr:0.6,hp:0.9,rew:0.6},
+ {nm:'NORMAL',aggr:0.95,hp:1.02,rew:1},
+ {nm:'HARD',aggr:1.2,hp:1.1,rew:1.5},
+ {nm:'INSANE',aggr:1.5,hp:1.18,rew:2.2}
 ];
 const $=id=>document.getElementById(id);
 // any click handler that throws reports instead of dying quietly
@@ -9228,6 +9254,7 @@ function dropForm(f){
 
 // ============ ATTACKS ============
 function fireBlast(f,charged){
+  f._blN=(f._blN||0)+1;
   const cost=charged?18:6;if(f.ki<cost)return;f.ki-=cost;
   f._shotTok=null;
   if(TUT.active&&f===P1)TUT.blasted=true;
@@ -14313,7 +14340,7 @@ function aiDefence(f,d){
 }
 function aiPerfect(f,d){
   const a=P1.pendingAtk;if(isFZ())return;if(!a){f._pbA=null;return;}
-  if(a!==f._pbA){f._pbA=a;f._pbGo=d<4.4&&Math.random()<Math.max(0,Math.min(.14,(aiAggr-.6)*.16));}
+  if(a!==f._pbA){f._pbA=a;f._pbGo=d<4.4&&Math.random()<.17*aiQ()+(P1._hab&&P1._hab.read===(a.heavy?'H':a.med?'M':'L')?.14:0);}
   if(f._pbGo&&P1.windup<.06&&!(f.grabT>0)&&!(f.sigLock>0)&&!f.pendingAtk){f._pbGo=false;f.guard=true;f.pbT=.14;aiTimer=Math.max(aiTimer,.2);}
 }
 function defHud(){
@@ -14321,10 +14348,212 @@ function defHud(){
     const w=e.parentNode;w.classList.toggle('on',v<100);w.classList.toggle('low',v<36);w.classList.toggle('brk',f.gbT>0);});
 }
 
+/* ===================================================================
+   THE RIVAL'S BRAIN
+   What the computer does in a fight. It plays by the player's rules: the
+   same speeds, the same costs, the same recovery, and no free energy. What
+   makes it hard is that it watches. It sees an attack after a human delay,
+   carries a hit on into a string, goes for you when you miss or stop to
+   charge, throws you when you hide behind a guard — and learns what you
+   lean on. It also takes turns: a stretch of pressure, then room to breathe,
+   and that room is yours.
+   One number, 0 to 1, says how good it is; the difficulty sets it.
+   =================================================================== */
+const LEVELS=[
+ {q:.07,ag:.6,hp:.85,say:'Rivals are slow to react and leave you plenty of room.'},
+ {q:.34,ag:.95,hp:1,say:'Rivals block, combo, and punish big mistakes.'},
+ {q:.64,ag:1.2,hp:1.08,say:'Rivals learn your habits. Mix it up or pay for it.'},
+ {q:.90,ag:1.5,hp:1.15,say:'Rivals see nearly everything coming. Good luck.'}];
+let LEVEL=1;try{const v=localStorage.getItem('ss_level');if(v!==null&&LEVELS[+v])LEVEL=+v;}catch(e){}
+function setLevel(i){LEVEL=(i+LEVELS.length)%LEVELS.length;try{localStorage.setItem('ss_level',LEVEL);}catch(e){}levelSync();}
+/* the story's rivals used to be padded with extra health to make up for how little they thought. They think now */
+const storyHp=(h,id)=>(h>1?1+(h-1)*.3:h)*(id==='kairosyth'?.8:1)*LEVELS[LEVEL].hp;
+const LV_SHIFT=[-.26,0,.24,.46];
+function aiQ(){
+  let q;
+  if(SURV.on)q=.10+(aiAggr-.55)*.62;
+  else if(BOSS.on)q=.42+LV_SHIFT[LEVEL]*.7;
+  else if(fightMode==='story')q=aiAggr<=.6&&LEVEL<2?.03:.20+(aiAggr-.6)*.13-(P2&&P2.def.id==='kairosyth'?.07:0)+LV_SHIFT[LEVEL]*(.6+.4*Math.min(1,aiAggr-.6));
+  else if(fightMode==='arcade')q=LEVELS[arcadeDiff].q+arcadeIdx*.035;
+  else q=LEVELS[LEVEL].q;
+  return Math.max(.03,Math.min(1,q));
+}
+/* how each of them likes to fight: rush in · stay out · grab · wait for a mistake · signature · how far off they circle */
+const TEMPER={
+  kairo:[1.1,.5,.6,1,1,6],jiro:[1.4,.4,.5,.4,1.2,8],riala:[.9,.6,1.3,.9,1,5.5],karialia:[1.1,.8,.6,.7,1.2,6],vesk:[.9,.7,1.1,.7,1,6],torg:[1.1,.3,1.6,.4,1.1,5],
+  nyx:[.9,1,.3,1.4,1.1,7.5],oru:[.6,.8,.7,1.7,1.2,6.5],grib:[.9,1,.6,1,1,7],unit9:[.7,1.6,.4,.7,1,9.5],vane:[1.1,.6,.5,1.2,1.1,6.5],kaelum:[.7,1.2,.7,1,1.1,8],
+  zephyra:[1.3,.7,.3,.8,1.2,7],drakkon:[1.2,.6,1.1,.3,1.1,5.5],miraj:[.8,.9,.4,1.6,1.1,7.5],volta:[1.6,.7,.3,.5,1.2,7],syth:[.8,1,.8,.8,1.3,7],kairosyth:[1.2,.7,.8,.7,1,6],
+  sythabsolute:[1,1,.6,.8,1,7.5],mfusion:[1,.7,.6,1.4,1.2,6]};
+const mix=(a,b,k)=>a+(b-a)*k;
+const _bA=new THREE.Vector3(),_bB=new THREE.Vector3();
+/* ---------- what the player keeps doing ----------
+   The last few things they opened with. When one of them is most of the list,
+   that is a habit, and a good rival starts waiting for it. */
+const HABIT={L:'LIGHT ATTACKS',M:'MEDIUM ATTACKS',H:'HEAVY ATTACKS',S:'SIGNATURE',1:'SPECIAL 1',2:'SPECIAL 2',3:'SPECIAL 3',4:'SPECIAL 4',T:'THROWS',K:'KI BLASTS',G:'GUARD'};
+function habitLog(t,k){const h=t._hab||(t._hab={l:[],t:0,at:null,sp:0,bl:0,sg:0,th:0,g:0,read:null});h.l.push(k);if(h.l.length>7)h.l.shift();h.t=1.1;}
+function habitWatch(t,dt,q){
+  const h=t._hab||(t._hab={l:[],t:0,at:null,sp:t._spN||0,bl:t._blN||0,sg:0,th:0,g:0,read:null});h.t-=dt;
+  if(t.pendingAtk&&t.pendingAtk!==h.at){h.at=t.pendingAtk;if(h.t<=0||!(t.combo>0)&&!(t.pendingAtk.m1i>0))habitLog(t,t.pendingAtk.heavy?'H':t.pendingAtk.med?'M':'L');}
+  if((t._spN||0)!==h.sp){h.sp=t._spN||0;const i='1234'.indexOf(t._tok);if(i>=0)habitLog(t,t._tok);}
+  if((t._blN||0)>=h.bl+2){h.bl=t._blN;habitLog(t,'K');}else if((t._blN||0)<h.bl)h.bl=t._blN||0;
+  if((t.sigCd||0)>h.sg+1)habitLog(t,'S');h.sg=t.sigCd||0;
+  if((t.throwCd||0)>h.th+.8)habitLog(t,'T');h.th=t.throwCd||0;
+  if(t.guard&&t.stun<=0){h.g+=dt;if(h.g>1.3){h.g=0;habitLog(t,'G');}}else h.g=Math.max(0,h.g-dt*.7);
+  const need=q>.6?4:q>.3?5:9,n={};let r=null;h.l.forEach(k=>{n[k]=(n[k]||0)+1;if(n[k]>=need)r=k;});h.read=r;
+  return r;
+}
+/* ---------- moving: the player's own speeds ---------- */
+function brGo(f,dir,dt,dash,k){
+  const spd=f.def.stats.spd;dash=dash&&f.ki>14;
+  f.dragonT=dash?Math.min(1,(f.dragonT||0)+dt*.9):Math.max(0,(f.dragonT||0)-dt*2.2);
+  if(dash){f.ki=Math.max(0,f.ki-(7+f.dragonT*7)*dt);f.dashT+=dt;if(f.dashT>.06-f.dragonT*.035){spawnGhost(f);f.dashT=0;}}
+  _bB.copy(dir).multiplyScalar((dash?46*(1+f.dragonT*.85):20)*spd*(k||1));
+  f.vel.lerp(_bB,1-Math.pow(.0001,dt*(dash?7.5:5.5)*.35));f.movingInput=dir.lengthSq()>.02;
+}
+/* ---------- strings: what it does once it is close ----------
+   L M H the three attacks · P chase the launch · S a special that reaches · G its signature · T a throw */
+const STR=[['L','L'],['M'],['L','L','L'],['H'],['L','M'],['L','L','L','L'],['L','M','H'],['M','H','P','L','L'],['H','P','L','L','L'],['L','L','M','S'],['L','M','H','P','L','L','S'],['L','L','L','L','S'],['H','P','L','L','H'],['M','H','P','L','M','S']];
+function brString(f,t,q,B,P){
+  const r=Math.random();if(t.gbT>.3)return q>.3?['M','H','P','L','L','S']:['H'];
+  if(t.guard&&t.stun<=0&&r<(.14+.3*q)*P[2]&&!(f.throwCd>0))return ['T'];
+  if(!(f.sigCd>0)&&r>1-(.10+.10*q)*P[4])return ['G'];
+  if(f.ki>=34&&r>.58-.12*q&&r<.86)return ['S'];
+  const lo=q>.6?2:0,hi=Math.min(STR.length,Math.round(mix(4,STR.length+1,q)));const S=STR[lo+(Math.random()*(hi-lo)|0)];return f.ki>=55&&S[S.length-1]!=='S'&&Math.random()<.4+.4*q?S.concat('S'):S;   // plenty in the tank: finish with something worth seeing
+}
+/* the slow signatures reach further than an arm */
+const SIG_FAR=['heavenpalm','tether','roots','secondtheft','thunderrail','slingride','phantom','mirrortwin','comet'];
+function brPlan(B,p,t){B.plan=p;B.t=t;B.n=0;}
+function brAttack(f,t,q,B,P){B.s=brString(f,t,q,B,P).slice();B.wait=0;B.hit0=f.combo;brPlan(B,'string',2.6);}
+/* one frame of thinking */
+function brain(f,t,dt){
+  const q=Math.min(1,aiQ()+((f._br&&f._br.wind>0)?.1:0)),P=TEMPER[f.def.id]||TEMPER.kairo;
+  const B=f._br||(f._br={plan:'stalk',t:.5+Math.random()*.6,side:Math.random()<.5?1:-1,press:0,g:0,ans:0,seen:null,s:[],wait:0,near:0,wind:0,winded:false,esc:0,big:.5,shot:null,cb:0,slip:0});
+  const R=Math.random,read=habitWatch(t,dt,q);
+  const to=_bA.copy(t.pos).sub(f.pos),d=to.length(),dy=to.y;to.y=0;const flat=to.length();if(flat>.01)to.divideScalar(flat);else to.set(1,0,0);
+  const sz=f.def.size||1,arm=2.55+sz*.55,ko=f.hp/f.maxhp,kt=t.hp/t.maxhp;
+  B.t-=dt;B.esc-=dt;B.big-=dt;if(B.wind>0)B.wind-=dt;if(B.g>0)B.g-=dt;if(B.slip>0)B.slip-=dt;
+  // how much room it gives. When you are far behind it eases off a little; on its last legs it does not
+  // ...and if you have dropped out of your form while it is still in its own, it waits to see what else you have
+  const lost=q<.55?Math.max(0,Math.min(2,f.tier()-t.tier())):0,ease=(q<.75&&ko-kt>.35?1.3:1)*(1+lost*.55)*(B.wind>0?.45:1);
+  /* ---- caught in a combo: it can spend a stock to get out, as you can ---- */
+  if(f.stun>0){
+    B.press=0;B.ans=0;B.g=0;B.s.length=0;if(B.plan!=='rest')brPlan(B,'rest',mix(.7,.15,q)*ease);
+    if(t.combo>B.cb){if(t.combo>=3&&B.esc<=0&&f.skill>=2&&f.ki>=20&&!(f.heldT>0)&&!(f.gbT>0)&&R()<q*q*.2){B.esc=9;vanish(f);f.stun=0;brPlan(B,'rest',.4);}}
+    B.cb=t.combo;return;
+  }
+  B.cb=t.combo;
+  // the moment it nearly loses, it stops being polite
+  if(!B.winded&&ko<.3&&q>.25&&!BOSS.on&&!SURV.on&&fightMode!=='practice'){B.winded=true;B.wind=8;B.big=0;
+    showMsg(f.def.nm+' ISN\'T DONE!',1100);const c=kChest(f);for(let i=0;i<3;i++)spawnRing(c,i%2?0xffffff:sigCol(f),{billboard:true,from:.5,grow:5+i*3,life:.35+i*.08});shake(.5);sfx('ignite',{pos:f.pos});}
+  f.guard=false;f.charging=false;
+  if(f.sigLock>0||f.heldT>0||f.grabT>0){f.movingInput=false;return;}
+  /* ---- it sees something coming ---- */
+  const sp=t.sigLock>0&&(t._spN||0)!==B.spn?(B.spn=t._spN,1):0,key=t.pendingAtk||(sp?'sp'+t._spN:null);
+  if(key&&key!==B.seen){B.seen=key;
+    const k=sp?t._tok:t.pendingAtk.heavy?'H':t.pendingAtk.med?'M':'L',reach=sp?16:arm+1.8+(t.pendingAtk.move&&t.pendingAtk.move.reach||0)+jFar(t);
+    if(d<reach&&!f.pendingAtk&&R()<(sp?.10+.5*q:.14+.5*q)*(B.plan==='rest'?mix(.6,1,q):1)+(read===k?.30:0)){B.ans=mix(.34,.13,q)+R()*.09;B.how=sp?'sp':'hit';}
+  }
+  // a rush at it is as good as a swing, if it is awake
+  const close=-((t.vel.x-f.vel.x)*to.x+(t.vel.z-f.vel.z)*to.z);B.near-=dt;
+  if(d<arm+2.6&&close>9&&B.near<=0&&!t.pendingAtk&&t.stun<=0){B.near=1.1;if(R()<(.10+.34*q)*(read==='T'?.25:1)+(read&&'LMH'.includes(read)?.2:0)){B.g=.28+R()*.3;}else if(read==='T'&&R()<q)brAttack(f,t,q,B,P);}
+  if(B.ans>0){B.ans-=dt;if(B.ans<=0&&(d<arm+3||B.how==='sp')){
+    const r=R();
+    if(movesetOf(f).sig.id==='parry'&&!(f.sigCd>0)&&d<3.8&&t.pendingAtk&&r<.25+.3*q){signature(f);return;}
+    if(r<.10+.22*q&&f.swayCd<=0&&f.ki>=18){sway(f);if(f.counterWindow>0&&R()<.4+.5*q)B.punish=1;}
+    else B.g=B.how==='sp'?.55+R()*.35:.3+R()*.3;}}
+  aiPerfect(f,d);if(f.pbT>0){f.guard=true;B.t=Math.max(B.t,.1);return;}
+  // shots in the air: step out of the line, or put an arm up
+  if(B.slip<=0)for(let i=0;i<shots.length;i++){const s=shots[i];if(s.owner!==t||s._ai===f||!s.vel||s.beam)continue;
+    const x=f.pos.x-s.m.position.x,z=f.pos.z-s.m.position.z,g=Math.hypot(x,z),v=Math.hypot(s.vel.x,s.vel.z);if(v<4||g/v>.42||(x*s.vel.x+z*s.vel.z)<g*v*.8)continue;
+    s._ai=f;if(R()<.12+.55*q+(read==='K'?.25:0)){if(s.homing||R()<.3)B.g=Math.max(B.g,.35);else{B.slip=.34;B.side=R()<.5?1:-1;}}break;}
+  if(B.g>0){f.guard=true;f.vel.x*=Math.pow(.02,dt);f.vel.z*=Math.pow(.02,dt);f.movingInput=false;
+    // held a swing off? then it is its turn
+    if(f._guardedHit&&!t.pendingAtk&&t.atkCd>.12&&d<arm+.6&&R()<dt*mix(1,9,q)){B.g=0;f._guardedHit=false;brAttack(f,t,q,B,P);}
+    return;}
+  const side=_bB.set(to.z,0,-to.x).multiplyScalar(B.side).clone(),mv=new THREE.Vector3(),lift=v=>{v.y=Math.max(-1,Math.min(1,dy*.55));return v;};
+  if(B.slip>0){brGo(f,mv.copy(side).addScaledVector(to,.35).normalize(),dt,false,1.25);return;}
+  /* ---- the big buttons ---- */
+  if(B.big<=0){B.big=.35+R()*.3;
+    const room=d>5.5||t.stun>.3||t.kd>1,cost=45+f.stage*12;
+    if(f._lastForm&&f.stage===0&&f.ki>=40&&room){transform(f,'normal');return;}
+    if(f.stage<stageCap(f)&&!(f._tfHold>0)&&f.spirit>=100&&f.ki>=cost&&room&&R()<.45+.5*q){transform(f,'normal');return;}
+    const top=f.stage>=stageCap(f);
+    if(top&&f.spirit>=100&&f.ultCd<=0&&f.ki>=40&&(d>6&&d<30||t.gbT>0)&&!t.guard&&R()<(t.charging||t.stun>.2||t.gbT>0?.5:.16)*(.4+q)){signatureUltimate(f);return;}
+    if(f.spirit>=100&&f.sparking<=0&&f.sparkCd<=0&&(top||ko<.3)&&q>.25&&R()<.22){igniteSparking(f);return;}
+    if(q>.5&&!BOSS.on&&f.overdrive<=0&&f.spirit>=60&&canOverdrive(f)&&ko>.45&&ko<kt&&R()<.2)toggleOverdrive(f);
+    if(f.overdrive>0&&ko<.22)f.overdrive=0;
+    // you stopped to charge, right in front of it
+    if(t.charging&&t.stun<=0&&B.plan!=='string'&&R()<(.25+.6*q)*(lost?.3:1)){if(d>9&&f.ki>30&&R()<.35*P[1])fireBlast(f,f.ki>50);brPlan(B,'rush',2.4);}
+  }
+  // you are down: stand off, and be ready for how you get up
+  if(t.kd>1){
+    if(d<4.2&&t.kd===5&&R()<(.02+.10*q))B.g=.35;
+    const want=B.plan==='charge'||f.ki<40?9:mix(4.6,3.6,q);if(f.ki<70&&d>5.5)f.charging=true;
+    else brGo(f,lift(mv.copy(side).multiplyScalar(.6).addScaledVector(to,d>want+.5?1:d<want-.5?-1:0)).normalize(),dt);
+    if(B.plan!=='rest'&&B.plan!=='charge')brPlan(B,'rest',.25+R()*mix(.8,.25,q));return;}
+  // you missed, or your guard just went: that is an invitation
+  const open=t.gbT>.2||!t.pendingAtk&&t.stun<=0&&!t.guard&&(t.atkCd>.2&&!(t.combo>0)||t.sigLock>.25);
+  if((open||B.punish)&&B.plan!=='string'&&d<arm+3){if(B.punish||B.opened!==1&&R()<.10+.75*q){B.punish=0;brAttack(f,t,q,B,P);}B.opened=1;}else if(!open)B.opened=0;
+  /* ---- the plan ---- */
+  const poor=f.ki<26||f.spirit>=100&&f.stage<stageCap(f)&&f.ki<45+f.stage*12||f.stage>0&&f.ki<34;
+  const next=()=>{
+    const W={rush:1*P[0]*(read==='K'?1.8:1),stalk:.45,zone:.5*P[1]*(f.ki>34?1:.2),bait:.35*P[3]*(.3+q),grab:.22*P[2]*(read==='G'?4:1)*(.4+q),charge:poor?1.9:f.ki<64&&d>5?.8:0};
+    let x=R()*Object.values(W).reduce((a,b)=>a+b,0),k='rush';for(const n in W){x-=W[n];if(x<=0){k=n;break;}}
+    if(R()<.4)B.side*=-1;
+    brPlan(B,k,k==='rush'||k==='grab'?2.4:k==='charge'?3:k==='bait'?1.5:mix(1.5,.7,q)*(.6+R()*.8)*ease);};
+  switch(B.plan){
+  case 'rush':case 'grab':{
+    if(d<arm+(B.plan==='grab'?.1:.25)&&Math.abs(dy)<2.2){if(B.plan==='grab'&&!(f.throwCd>0)&&!t.pendingAtk){B.s=['T'];B.hit0=f.combo;B.wait=0;brPlan(B,'string',1.6);}else brAttack(f,t,q,B,P);break;}
+    // it does not come in on a rail: it curves, and it dashes when there is ground to cover
+    mv.copy(to).addScaledVector(side,d>7?.35:.12);brGo(f,lift(mv).normalize(),dt,d>7&&f.ki>32);
+    if(d>4&&d<11&&f.ki>=44&&!B.n&&R()<dt*(.3+1.1*q)){B.n=1;const i=spPick(f,d);if(i>=0){special(f,i);brPlan(B,'rest',mix(1,.3,q)*ease);}}
+    if(B.t<=0)next();break;}
+  case 'string':{
+    B.press+=dt;B.wait-=dt;const a=B.s[0];
+    if(!a||B.t<=0){const over=B.press>mix(1.3,3.6,q)/(1+lost*.5);if(over||R()>.25+.5*q){B.press=0;brPlan(B,'rest',mix(1.65,.5,q)*(.7+R()*.6)*ease);}else brPlan(B,'rush',1.2);break;}
+    if(d>arm+2.2&&a!=='P'&&a!=='S'){brPlan(B,'rest',mix(.8,.3,q)*ease);break;}
+    if(d>arm-.3)brGo(f,lift(mv.copy(to)).normalize(),dt);else brGo(f,mv.set(0,0,0),dt);
+    if(f.pendingAtk||B.wait>0)break;
+    if(a==='T'){if(f.atkCd<=0){B.s.shift();throwTry(f);f.throwCd=Math.max(f.throwCd,mix(4,2.2,q));B.wait=.3;}break;}
+    if(a==='G'){B.s.length=0;if(d<(SIG_FAR.indexOf(movesetOf(f).sig.id)>=0?11:3.8)&&movesetOf(f).sig.id!=='parry')signature(f);break;}
+    if(a==='S'){B.s.length=0;const i=spPick(f,d);if(i>=0)special(f,i);break;}
+    if(a==='P'){if(f.pursuitWindow>0&&f.ki>=15){if(R()<dt*mix(4,14,q)){pursuit(f);B.s.shift();B.wait=.05;}}else B.s.length=0;break;}
+    const tier=a==='H'?2:a==='M'?1:0,cut=f.hitConfirm>0&&tier>f.lastTier;
+    if(f.atkCd>0&&!cut)break;
+    // your guard is up: it stops, or it finds another way in
+    if(t.guard&&t.stun<=0&&f.combo>B.hit0){if(R()<(.2+.45*q)*Math.min(1.3,P[2])&&!(f.throwCd>0))B.s=['T'];else if(R()<.25+.2*q&&a!=='H')B.s=['H'];else B.s.length=0;B.hit0=f.combo;break;}
+    if(cut&&R()>.35+.7*q){B.s.length=0;break;}
+    B.s.shift();melee(f,tier===2,tier===1);B.wait=mix(.13,.02,q)*R();break;}
+  case 'rest':{      // your turn. It gives ground and watches
+    const want=Math.max(4.8,P[5]*.85);mv.copy(side).multiplyScalar(.8);if(d<want)mv.addScaledVector(to,-.9);else if(d>want+4)mv.addScaledVector(to,.7);
+    if((poor||f.ki<55)&&d>6.5&&!t.pendingAtk){f.charging=true;f.vel.multiplyScalar(Math.pow(.05,dt));}else brGo(f,lift(mv).normalize(),dt);
+    if(d<3&&f.ki>=45&&f.burstCd<=0&&t.combo>1&&R()<dt*q)novaBurst(f);
+    if(B.t<=0)next();break;}
+  case 'charge':{
+    if(d<7){brGo(f,lift(mv.copy(to).negate().addScaledVector(side,.5)).normalize(),dt,f.ki>30&&d<5);if(B.t<=0)next();break;}
+    f.charging=true;f.vel.multiplyScalar(Math.pow(.05,dt));f.movingInput=false;
+    if(d<9.5&&close>6&&R()<dt*mix(2,9,q)||f.ki>=mix(60,88,q)||B.t<=0)next();break;}
+  case 'zone':{
+    const far=P[5]+3;mv.copy(side);if(d<far)mv.addScaledVector(to,-.8);else if(d>far+6)mv.addScaledVector(to,.8);brGo(f,lift(mv).normalize(),dt);
+    if(!B.n&&f.volley<=0&&R()<dt*3){B.n=1;const r=R(),i=r<.68?spPick(f,d):-1;if(i>=0)special(f,i);else if(r<.75&&f.ki>=45&&P[1]>.8)startVolley(f);else fireBlast(f,r>.88&&f.ki>50);}
+    if(B.t<=0)next();break;}
+  case 'bait':{      // in, almost close enough, and out again
+    B.n+=dt;const inn=B.n<.55;if(inn&&d<arm+1.3)B.n=.55;mv.copy(side).multiplyScalar(.4).addScaledVector(to,inn?1:-1);brGo(f,lift(mv).normalize(),dt);
+    if(!inn&&B.n>1.0&&R()<dt*6||B.t<=0)next();break;}
+  default:{          // circling
+    const want=P[5];mv.copy(side);if(d<want-1)mv.addScaledVector(to,-.7);else if(d>want+2)mv.addScaledVector(to,.9);
+    brGo(f,lift(mv).normalize(),dt,d>18&&f.ki>40);
+    if(!B.n&&d>6&&f.ki>=30&&R()<dt*.7*P[1]){B.n=1;fireBlast(f,false);}
+    if(B.t<=0)next();}
+  }
+  f.vel.y+=Math.max(-1,Math.min(1,dy))*6*dt;
+}
+
 // ============ AI ============
 function updateAI(dt){
   if(BOSS.on&&P2&&!struggle&&bossAI(dt))return;
-  const f=P2;if(!f||f.stun>0||struggle)return;
+  const f=P2;if(!f||struggle)return;
+  if(f.stun>0){if(!isFZ()&&!(fightMode==='practice'&&(TUT.active||TRAIN.dummy!=='fight')))brain(f,P1,dt);return;}
   if(fightMode==='practice'&&TUT.active){f.guard=!!TUT.guard;f.movingInput=false;return;}
   if(fightMode==='practice'&&TRAIN.dummy!=='fight'){
     f.movingInput=false;f.charging=false;
@@ -14333,6 +14562,7 @@ function updateAI(dt){
     else if(Math.random()<0.02)f.guard=!f.guard;
     return;
   }
+  if(!isFZ()){brain(f,P1,dt);return;}
   aiTimer-=dt;
   const d=f.pos.distanceTo(P1.pos);
   const dir=P1.pos.clone().sub(f.pos);dir.y=0;dir.normalize();
@@ -14537,6 +14767,7 @@ function trainReset(){
 }
 function trainSyncPause(){
   const pz=$('pause');if(!pz)return;
+  $('pzLv').style.display=!DUO.on&&!SURV.on&&!TUT.active&&!TRIAL.on&&(fightMode==='versus'||fightMode==='story'||fightMode==='practice')?'':'none';
   pz.classList.toggle('train',fightMode==='practice');
   pz.classList.toggle('tut',!!TUT.active);
   trialSyncPause();
@@ -16440,7 +16671,7 @@ function physics(f,idx,dt){
     }
   }
   // AI banks Spirit passively so it actually reaches its higher forms during a fight
-  if(f.isAI&&fightMode!=='practice'){
+  if(f.isAI&&isFZ()){
     if(f.stage<stageCap(f))f.gainSpirit(3.6*Math.max(0.7,aiAggr)*dt);
     // a baseline trickle so the AI can afford to ascend and then hold the form
     f.ki=Math.min(100,f.ki+5.5*dt);
@@ -18504,10 +18735,10 @@ function updateTeamTitle(){
    fighter on the left, the five rivals waiting as silhouettes on the right,
    four slanted bars in the middle. */
 const DIFF_LOOK=[
-  {sub:'ROOKIE SKIES',col:'#7ae08a',pips:1,say:'Rivals hold back and go down quickly. Rewards ×0.6.'},
-  {sub:'DRIFTER',col:'#7fc8ff',pips:2,say:'The ladder as it was meant to be fought. Rewards ×1.'},
-  {sub:'STORMBORN',col:'#ff7a4a',pips:3,say:'Rivals press hard and take more to put down. Rewards ×1.5.'},
-  {sub:'SKYBREAKER',col:'#c24aff',pips:4,say:'Relentless, and built to outlast you. Rewards ×2.2.'}];
+  {sub:'ROOKIE SKIES',col:'#7ae08a',pips:1,say:'Slow to react, and they leave you room. Rewards ×0.6.'},
+  {sub:'DRIFTER',col:'#7fc8ff',pips:2,say:'They block, combo, and punish big mistakes. Rewards ×1.'},
+  {sub:'STORMBORN',col:'#ff7a4a',pips:3,say:'They learn your habits. Mix it up or pay for it. Rewards ×1.5.'},
+  {sub:'SKYBREAKER',col:'#c24aff',pips:4,say:'They see nearly everything coming. Rewards ×2.2.'}];
 const DF={idx:1,rivals:[]};
 function dfActive(){const el=$('diffSel');return !!el&&el.style.display==='flex';}
 function openDiffSel(){
@@ -18551,7 +18782,7 @@ function dfMove(i,force){
   const D=DIFFS[i],K=DIFF_LOOK[i];
   $('dfx').style.setProperty('--accR',K.col);
   $('dfTier').textContent=K.sub;
-  $('dfTierSub').textContent='RIVAL HP '+Math.round(D.hp*90)+'% · AGGRESSION '+Math.round(D.aggr*100)+'% · SHARDS ×'+D.rew;
+  $('dfTierSub').textContent='RIVAL HP '+Math.round(D.hp*90)+'% · SKILL '+Math.round(LEVELS[i].q*100)+'% · SHARDS ×'+D.rew;
   $('dfInfo').textContent=K.say;
 }
 function dfConfirm(){
@@ -18733,6 +18964,7 @@ function uiPad(now){
   else if(press(1)){if(df)openSelect();else fmBack();}
 }
 function openStageSel(){
+  $('stLv').style.display=(fightMode==='versus'||fightMode==='practice')&&!DUO.on?'inline-block':'none';
   const row=$('stageRow');row.innerHTML='';
   document.querySelectorAll('.timeBtn').forEach(b=>{
     b.classList.toggle('gray',b.dataset.time!==selTime);
@@ -18763,7 +18995,7 @@ function openStageSel(){
       } else if(DUO.on){rewardMul=1;duoStart();}
       else {
         rewardMul=1;
-        startMatch(selP1,selP2,{aggr:fightMode==='practice'?0.5:1,hpScale:1});
+        startMatch(selP1,selP2,fightMode==='versus'?versusOpts():{aggr:.5,hpScale:1});
         if(fightMode==='practice'&&TRIAL.pending){TRIAL.pending=false;setTimeout(()=>{if(P1)trialBegin(P1.def.id);},40);}
       }
     };
@@ -19780,7 +20012,7 @@ function openChapters(){
     if(c.saga!==saga){saga=c.saga;h+='<div class="saga">'+saga+'</div>';}
     const t=(c.title||('Chapter '+(i+1))).replace(/^Chapter\s+\d+\s*/,'');
     const you=byId(c.play||'kairo'),foe=byId(c.foe);
-    h+='<button class="btn chap" data-ch="'+i+'"><span><span class="cn">'+(i+1)+'</span>'+t+'</span><span class="cv">'+
+    h+='<button class="btn chap" data-ch="'+i+'"><span><span class="cn">'+(i+1)+'</span>'+t+(RATES[i]?'<span class="cr">'+RATES[i]+'</span>':'')+'</span><span class="cv">'+
        (you?you.nm:'?')+' vs '+(foe?foe.nm:'?')+'</span></button>';
   });
   L.innerHTML=h;
@@ -20690,7 +20922,7 @@ function playChapter(chapter){
      the scene is played by the real models. */
   const you=byId(chapter.play||'kairo');
   const them=byId(chapter.foe);
-  startMatch(you,them,{aggr:chapter.aggr,hpScale:chapter.hp,cine:true});
+  startMatch(you,them,{aggr:chapter.aggr,hpScale:chapter.boss?chapter.hp:storyHp(chapter.hp,chapter.foe),cine:true});
   // scenes set the power level narratively, the way the saga demands
   applyPreset(P1,chapter.pStage||0,0,chapter.pSpecial);
   applyPreset(P2,chapter.fStage||0,1,chapter.fSpecial);
@@ -20981,6 +21213,7 @@ function startMatch(defA,defB,opts){
   if(opts.cine)$('hud').style.display='none';
   else{showMsg("FIGHT!",1200);sfx('fight',{prio:true});}
   last=performance.now();
+  styBegin();
 }
 function checkEnd(){
   if(over||!P1||!P2||fightMode==='practice')return;
@@ -21058,7 +21291,7 @@ function checkEnd(){
         mode='result';show('result');updateShardLabels();return;
       }
       if(won){
-        if(fightMode==='versus')reward=50;
+        if(fightMode==='versus'){reward=Math.round(50*DIFFS[LEVEL].rew);nextLabel='REMATCH';}
         if(fightMode==='arcade'){reward=Math.round((60+arcadeIdx*15)*rewardMul);if(arcadeIdx<4)nextLabel='NEXT CHALLENGER';}
         if(fightMode==='story'&&storyReplay!==null){
           reward=40;nextLabel='CHAPTER SELECT';
@@ -21091,10 +21324,12 @@ function checkEnd(){
             unlockTxt+=(unlockTxt?' · ':'')+'KAIRO SYTH · KARIALIA · SYTH ABSOLUTE UNLOCKED · DIVINE PATH OPENED (R AT FINAL FORM)';
           }
         }
-        profile.shards+=reward;
-      } else if(fightMode==='story'||fightMode==='arcade'){nextLabel=bossF&&BOSS.check>1?'RETRY FROM PHASE '+BOSS.check:'RETRY';if(bossF)unlockTxt=bossTip();}
+        reward+=styResult(true,fightMode==='story'?(storyReplay!==null?storyReplay:profile.storyCh-1):null);profile.shards+=reward;
+      } else if(fightMode==='versus'){nextLabel='REMATCH';}
+      else if(fightMode==='story'||fightMode==='arcade'){nextLabel=bossF&&BOSS.check>1?'RETRY FROM PHASE '+BOSS.check:'RETRY';if(bossF)unlockTxt=bossTip();}
       $('resTitle').textContent=won?(fightMode==='story'&&storyReplay===null&&profile.storyCh>=STORY.length?'STORY CLEAR!':'VICTORY!'):'DEFEAT...';
       $('resShards').textContent=won?('+'+reward+' SKY SHARDS'):'NO SHARDS EARNED';
+      if(!won)styResult(false,fightMode==='story'?(storyReplay!==null?storyReplay:profile.storyCh):null);
       $('resUnlock').textContent=unlockTxt;resJoined(joined);
       $('resNext').style.display=nextLabel?'inline-block':'none';
       $('resNext').textContent=nextLabel||'';
@@ -21113,12 +21348,13 @@ $('resNext').onclick=()=>{
     updateTagHUD();
     return;
   }
+  if(fightMode==='versus'){startMatch(selP1,selP2,versusOpts());return;}
   const won=$('resTitle').textContent.startsWith('VICTORY')||$('resTitle').textContent.startsWith('STORY');
   if(fightMode==='arcade'){
     if(won)arcadeIdx++;
     if(arcadeIdx<5){
       const D=DIFFS[arcadeDiff];
-      startMatch(P1.def,arcadeLadder[arcadeIdx],{aggr:D.aggr+arcadeIdx*0.12,hpScale:(D.hp*0.9)+arcadeIdx*0.12});
+      startMatch(P1.def,arcadeLadder[arcadeIdx],{aggr:D.aggr+arcadeIdx*0.12,hpScale:(D.hp*0.9)+arcadeIdx*0.05});
     }
     else{mode='menu';show('menu');}
   } else if(fightMode==='story'&&storyReplay!==null){
@@ -21751,7 +21987,7 @@ function loopBody(){
     kWarmUp();updateKits(dt);
     updateTrain(dt);if(!DUO.on)updateSpHUD(dt);
     updateTutorial(dt);
-    updateTrial(dt);
+    updateTrial(dt);styTick(dt);
     updateFusion(dt);
     if(swapCd>0)swapCd=Math.max(0,swapCd-dt);
     if(isFZ()){
@@ -21832,6 +22068,103 @@ function loopBody(){
   drawScene();
   warmTick();
 }
+/* ===================================================================
+   HOW WELL YOU FOUGHT
+   A letter at the end of every fight, a small dare to chase in the middle
+   of it, and — when you lose — what actually beat you and what to do about it.
+   =================================================================== */
+const STY={on:false,t:0,best:0,mv:{},dealt:0,by:{},pb:0,thr:0,ctr:0,hp0:0,res:null,d:null,dT:0,done:0,got:0,ids:[],lost:{}};
+const LAND={L:'LIGHT',M:'MEDIUM',H:'HEAVY',S:'SIGNATURE',F:'RUSH FINISHER',T:'THROW',1:'SPECIAL 1',2:'SPECIAL 2',3:'SPECIAL 3',4:'SPECIAL 4',K:'KI BLAST',U:'ULTIMATE',P:'COUNTER'};
+const spHits=()=>['1','2','3','4'].filter(k=>STY.mv[k]).length;
+const DARES=[
+ {id:'c8',t:'LAND AN 8-HIT COMBO',ok:()=>STY.best>=8},
+ {id:'c14',t:'LAND A 14-HIT COMBO',hard:1,ok:()=>STY.best>=14},
+ {id:'pb1',t:'LAND A PERFECT BLOCK',tip:()=>'tap '+tg('guard')+' just before a hit',ok:()=>P1.pb-STY.pb>=1},
+ {id:'pb3',t:'LAND 3 PERFECT BLOCKS',hard:1,ok:()=>P1.pb-STY.pb>=3},
+ {id:'thr',t:'THROW THEM',tip:()=>PAD.connected?tg('guard')+' + '+tg('light')+' up close':tg('throw')+' up close',ok:()=>P1.thr-STY.thr>=1},
+ {id:'thr2',t:'THROW THEM TWICE',hard:1,ok:()=>P1.thr-STY.thr>=2},
+ {id:'sig',t:'HIT WITH YOUR SIGNATURE',tip:()=>tg('light')+' + '+tg('heavy')+' together',no:['kairo'],ok:()=>STY.mv.S},
+ {id:'fin',t:'LAND YOUR RUSH FINISHER',tip:()=>'four clean light hits',ok:()=>STY.mv.F},
+ {id:'sp2',t:'HIT WITH 2 DIFFERENT SPECIALS',ok:()=>spHits()>=2},
+ {id:'sp4',t:'HIT WITH ALL 4 SPECIALS',hard:1,ok:()=>spHits()>=4},
+ {id:'ctr',t:'LAND A COUNTER HIT',tip:()=>'hit them while they are swinging',ok:()=>(P1.counters||0)-STY.ctr>=1},
+ {id:'form',t:'TRANSFORM',tip:()=>'full Spirit bar, then '+tg('transform'),ok:()=>P1.stage>STY.st0},
+ {id:'ult',t:'HIT WITH YOUR ULTIMATE',hard:1,ok:()=>STY.mv.U}];
+const styOn=()=>!DUO.on&&!SURV.on&&!isFZ()&&(fightMode==='versus'||fightMode==='arcade'||fightMode==='story');
+function styBegin(){
+  Object.assign(STY,{on:styOn(),t:0,best:0,mv:{},dealt:0,by:{},pb:0,thr:0,ctr:0,res:null,d:null,dT:7,done:0,got:0,ids:[],st0:0});
+  $('dare').classList.remove('on','ok');$('readTag').classList.remove('on');$('rate').style.display='none';$('resLv').style.display='none';$('resSwap').style.display='none';
+  if(P1){P1.pb=P1.thr=P1.counters=0;P1._hab=null;}
+}
+/* read by Fighter.takeHit once the damage is known */
+function styHit(t,from,dmg,fx){
+  if(!from||from===t||!(dmg>0))return;const k=(fx&&fx.tok)||from._tok||'L';
+  if(from===P1){STY.dealt+=dmg;if(!t._guardedHit)STY.mv[k]=(STY.mv[k]||0)+dmg;}
+  else if(t===P1)STY.by[k]=(STY.by[k]||0)+dmg;
+}
+function styNewDare(){
+  const L=DARES.filter(d=>STY.ids.indexOf(d.id)<0&&!d.ok()&&!(d.no&&d.no.indexOf(P1.def.id)>=0)&&(!d.hard||STY.done>0||LEVEL>1)&&(d.id!=='form'||P1.stage<stageCap(P1)));
+  if(!L.length)return;const d=STY.d=kPick(L);STY.ids.push(d.id);if(d.id==='form')STY.st0=P1.stage;
+  $('dare').innerHTML='<b>DARE</b><span>'+d.t+'</span>'+(d.tip?'<em>'+d.tip()+'</em>':'');$('dare').classList.remove('ok');$('dare').classList.add('on');
+}
+function styTick(dt){
+  if(!STY.on||!P1||!P2||over)return;STY.t+=dt;if(P1.combo>STY.best)STY.best=P1.combo;
+  if(!BOSS.on&&STY.done<3){
+    if(STY.d){if(STY.d.ok()){const n=STY.d.hard?20:10;STY.done++;STY.got+=n;STY.d=null;STY.dT=5;const e=$('dare');e.innerHTML='<b>DONE!</b><span>+'+n+' SKY SHARDS</span>';e.classList.add('ok');sfx('select');setTimeout(()=>{if(!STY.d)e.classList.remove('on','ok');},2200);}}
+    else{STY.dT-=dt;if(STY.dT<=0&&!(typeof COACH!=='undefined'&&COACH&&COACH.on))styNewDare();}
+  }
+  // what it has noticed about you, said out loud: change it and it goes away
+  const r=P1._hab&&P1._hab.read,e=$('readTag');
+  if(e._r!==r){e._r=r;e.classList.toggle('on',!!r);if(r)e.innerHTML='<b>READING YOU</b><span>'+('1234'.indexOf(r)>=0&&spOf(P1,r-1)?spOf(P1,r-1).nm:HABIT[r])+'</span><em>mix it up</em>';}
+}
+const GRADE=[['S',84,30,'#ffd54a'],['A',68,20,'#ff9a3a'],['B',50,10,'#7fe0ff'],['C',32,0,'#9ad07a'],['D',-99,0,'#a8adb8']];
+function styScore(){
+  const h=Math.max(0,P1.hp/P1.maxhp),v=Object.keys(STY.mv).length,q=[Math.min(1,h*1.25),Math.min(1,STY.best/14),Math.min(1,v/7),Math.min(1,((P1.pb||0)*1.2+(P1.thr||0)+(P1.counters||0)*.5)/3)];
+  const n=q[0]*34+q[1]*24+q[2]*24+q[3]*18+(fightMode==='arcade'?[-6,0,6,10][arcadeDiff]:[-6,0,6,10][LEVEL]);
+  return {n,q,v,g:GRADE.find(g=>n>=g[1])};
+}
+/* what beat you, and what to do about it */
+function styTip(){
+  let k=null,m=0,sum=0;for(const i in STY.by){sum+=STY.by[i];const w='LMH'.indexOf(i)>=0?'m':i;const x=w==='m'?(STY.by.L||0)+(STY.by.M||0)+(STY.by.H||0):STY.by[i];if(x>m){m=x;k=w;}}
+  if(!k||!sum)return '';const pc=Math.round(m/sum*100)+'%',G=tg('guard'),i='1234'.indexOf(k);
+  if(i>=0){const S=spOf(P2,i);return pc+' of the damage came from <b>'+(S?S.nm:'one special')+'</b>. Hold '+G+' when you see it start, or slip it with '+tg('sway')+'.';}
+  return {m:pc+' of the damage came from <b>close-up strings</b>. Tap '+G+' just before the first hit, then hit back while they recover.',
+    K:pc+' of the damage came from <b>ki blasts</b>. Step sideways while they are in the air, and close the gap.',
+    S:pc+' of the damage came from <b>their signature move</b>. Keep moving, and guard when they set up.',
+    T:pc+' of the damage came from <b>throws</b>. Don\'t sit in guard; press '+tg('light')+' the moment you are grabbed.',
+    F:pc+' of the damage came from <b>rush finishers</b>. Blocking any one of the four light hits stops it.',
+    U:pc+' of the damage came from <b>their ultimate</b>. When their Spirit bar is full, stay close or keep your guard ready.',
+    P:pc+' of the damage came from <b>counters</b>. Don\'t swing first every time: wait, then hit.'}[k]||'';
+}
+let RATES={};try{RATES=JSON.parse(localStorage.getItem('ss_rates')||'{}')||{};}catch(e){}
+/* called by checkEnd: returns the shards it adds */
+function styResult(won,ch){
+  if(!STY.on)return 0;$('dare').classList.remove('on','ok');$('readTag').classList.remove('on');$('readTag')._r=null;
+  const E=$('rate');E.style.display='flex';let add=STY.got;
+  if(won){
+    const r=styScore(),g=r.g;add+=g[2];let rec='';
+    if(ch!==null&&ch!==undefined){const o=RATES[ch],rank=x=>'DCBAS'.indexOf(x);if(!o||rank(g[0])>rank(o)){RATES[ch]=g[0];rec=o?'NEW BEST':'';try{localStorage.setItem('ss_rates',JSON.stringify(RATES));}catch(e){}}}
+    E.className='win';E.style.setProperty('--g',g[3]);
+    const bar=(n,v,t)=>'<div class="rb"><span>'+n+'</span><i><u style="width:'+Math.round(v*100)+'%"></u></i><em>'+t+'</em></div>';
+    E.innerHTML='<div class="rg">'+g[0]+(rec?'<small>'+rec+'</small>':'')+'</div><div class="rl">'
+      +bar('HEALTH LEFT',r.q[0],Math.round(P1.hp/P1.maxhp*100)+'%')+bar('BEST COMBO',r.q[1],STY.best+(STY.best===1?' HIT':' HITS'))+bar('VARIETY',r.q[2],r.v+(r.v===1?' MOVE':' MOVES'))+bar('DEFENCE',r.q[3],(P1.pb||0)+' PERFECT')
+      +(add?'<div class="rs">'+(g[2]?'RATING +'+g[2]:'')+(g[2]&&STY.got?' · ':'')+(STY.got?'DARES +'+STY.got:'')+'</div>':'')+'</div>';
+    STY.lost={};
+  }else{
+    const id=fightMode+':'+(ch!==null&&ch!==undefined?ch:P2.def.id),n=STY.lost[id]=(STY.lost[id]||0)+1,tip=BOSS.on?'':styTip(),left=Math.max(1,Math.ceil(P2.hp/P2.maxhp*100));
+    E.className='lose';E.innerHTML='<div class="rl"><div class="rn">'+(left<=20?'SO CLOSE — ':'')+P2.def.nm+' HAD '+left+'% LEFT</div>'+(tip?'<p>'+tip+'</p>':'')+(n>=2&&LEVEL>0&&fightMode!=='arcade'?'<p class="q">Tough one? You can change the difficulty below. You keep everything.</p>':'')+'</div>';
+    add=0;
+  }
+  if(fightMode==='versus'||fightMode==='story'&&!won)$('resLv').style.display='inline-block';
+  if(fightMode==='versus')$('resSwap').style.display='inline-block';
+  return add;
+}
+/* ---------- difficulty: one setting, reachable from anywhere it matters ---------- */
+function levelSync(){document.querySelectorAll('.lvBtn').forEach(b=>{b.innerHTML='DIFFICULTY: <i>'+DIFFS[LEVEL].nm+'</i>';b.style.setProperty('--lv',DIFF_LOOK[LEVEL].col);b.title=LEVELS[LEVEL].say;});}
+document.querySelectorAll('.lvBtn').forEach(b=>{b.addEventListener('click',()=>{if(!b.closest('#menu')){try{audioInit();}catch(e){}sfx('ui');}setLevel(LEVEL+1);});});
+levelSync();
+const versusOpts=()=>({aggr:LEVELS[LEVEL].ag,hpScale:LEVELS[LEVEL].hp});
+$('resSwap').onclick=()=>{sfx('ui');endMatchCleanup();fightMode='versus';openSelect();};
 try{if(localStorage.getItem('ss_adapt')==='0')ADAPT.on=false;adaptSync();}catch(e){}
 try{const q=localStorage.getItem('ss_gfx');if(q&&GFX.presets[q])applyGfx(q);}catch(e){}
 loadBinds();              // restore the player's key layout before anything reads a key
