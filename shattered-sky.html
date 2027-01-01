@@ -179,6 +179,9 @@
     font-weight:900;font-style:italic;font-size:clamp(30px,5.4vh,52px);letter-spacing:2px;color:#ff5a3a;
     -webkit-text-stroke:2px #fff;text-shadow:4px 4px 0 #05060b,0 0 22px rgba(255,90,58,.7);
     transform:translate(-50%,-50%) rotate(-8deg) scale(.4)}
+  #smashPop{position:absolute;left:50%;top:40%;pointer-events:none;z-index:7;opacity:0;font-weight:900;font-style:italic;font-size:34px;letter-spacing:.04em;white-space:nowrap;color:#ffe9b8;-webkit-text-stroke:5px #2a1208;paint-order:stroke fill}
+  #smashPop small{font-size:26px;color:#ffb03a}
+  #smashPop.go{animation:counterPop 1s cubic-bezier(.2,1.6,.4,1) forwards}
   #counterPop.go{animation:counterPop .75s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes counterPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.4)}
     18%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1.15)}
@@ -561,7 +564,7 @@
   background:rgba(8,12,20,.72);border:1px solid #223047;border-radius:6px;padding:5px 10px;
   white-space:pre;text-align:left"></div>
 <div id="hud">
-  <div id="counterPop">COUNTER!</div>
+  <div id="counterPop">COUNTER!</div><div id="smashPop"></div>
   <div id="trialPanel"><div id="trStep"></div><div id="trTitle"></div><div id="trNote"></div>
     <div id="trSteps"></div><div id="trDone"></div><div id="trPct"></div><div id="trHint"></div></div>
   <div id="tutPanel"><div class="tpStep" id="tpStep"></div><div class="tpTitle" id="tpTitle"></div>
@@ -1878,8 +1881,8 @@ function A(m){scene.add(m);arenaMeshes.push(m);return m;}
    nothing. Purely to look at: nothing here is ever collided with. */
 /* ================= SMASHING THROUGH THE MAP =================
    Launch somebody hard enough and the scenery does not stop them. Every prop knows which pieces of the merged map are its own, so when it
-   goes, its real pieces go: a cliff comes apart in its layers and topples the way the body was travelling. It is all show: no damage, no
-   change to where the launch ends. The map is whole again for the next match. */
+   goes, its real pieces go: a cliff comes apart in its layers and topples the way the body was travelling. It costs them a
+   little health too, more for bigger things, once per launch. Where the launch ends does not change, and the map is whole again next match. */
 const SMASH={props:[],mats:[],bits:[],rub:[],key:'',n:0,t:0};
 const SMASH_COL={rock:0xd8b48a,ice:0xdff4ff,wood:0xb08a62,tree:0xe8d8c8,bone:0xf0e2c0,stone:0xcfc4e4};
 const SMASH_MSG={cliff:'STRAIGHT THROUGH THE CLIFF!',arch:'THERE GOES THE ARCH!',gate:'THROUGH THE GATE!',ice:'THROUGH THE ICE!',pillar:'THROUGH THE PILLAR!',skull:'RIGHT BETWEEN THE TEETH!'};
@@ -1902,11 +1905,23 @@ function smashHit(p,ax,az,bx,bz,y){
 }
 function smashStep(f){
   const ax=f._smx===undefined?f.pos.x:f._smx,az=f._smz===undefined?f.pos.z:f._smz,bx=f.pos.x,bz=f.pos.z;f._smx=bx;f._smz=bz;
-  if(CINE.on||CINE.tf||!SMASH.props.length||!(f.stun>0||f.launched>0||f.spiking)){f._smv=0;return;}
+  if(CINE.on||CINE.tf||!SMASH.props.length||!(f.stun>0||f.launched>0||f.spiking)){f._smv=0;if(f.stun<=0&&!(f.launched>0)&&!f.spiking)f._smPaid=0;return;}
   const vh=Math.hypot(f.vel.x,f.vel.z),v=Math.hypot(vh,f.vel.y),was=f._smv||0;f._smv=vh;if(vh>20&&vh>was+6)smashAim(f,vh);if(v<7.5||vh<5&&!f.spiking)return;
   const far=Math.hypot(bx-ax,bz-az)>5,x0=far?bx:ax,z0=far?bz:az;
-  for(const p of SMASH.props)if(!p.gone&&p.cs.length&&Math.abs(p.x-bx)<p.reach&&Math.abs(p.z-bz)<p.reach&&smashHit(p,x0,z0,bx,bz,f.pos.y))smashBreak(p,f,v);
+  for(const p of SMASH.props)if(!p.gone&&p.cs.length&&Math.abs(p.x-bx)<p.reach&&Math.abs(p.z-bz)<p.reach&&smashHit(p,x0,z0,bx,bz,f.pos.y)){smashBreak(p,f,v);smashHurt(f,p);}
 }
+/* What it costs: a loose rock is a light poke, a boulder a little more than a ki blast, a cliff a charged one. One launch pays once, for the
+   biggest thing it went through, so a row of rocks is not a row of hits. Same forms, scaling and story limits as any other damage. */
+const SMASH_DMG=[3,7,14],smashTier=p=>p.h>10||p.r>3.2?2:p.r>=.9?1:0;
+function smashHurt(f,p){
+  if(over||TRIAL.on||mode!=='fight'||f.hp<=0||f.kd>1&&f.vanishInv>0)return;
+  const from=f._by&&f._by!==f&&crew().includes(f._by)?f._by:f.foe,full=SMASH_DMG[smashTier(p)],raw=full-(f._smPaid||0);if(!from||raw<=0)return;f._smPaid=full;
+  let d=raw*from.dmgMul()*(isFZ()?1:comboScale(from))/f.durMul();if(f.sparking>0)d*=.72;if(f.shellT>0)d*=.7;if(SURV.on&&f.up)d*=f.up.take||1;d=Math.min(d,f.maxhp*.06);
+  f.hp=Math.max(0,f.hp-d);coachFloor(f);skyFloor(f);bossFloor(f);if(SURV.on)survDealt(f,from,d);if(STY.on)styHit(f,from,d);if(from.combo>0)from.comboDmg=(from.comboDmg||0)+d;
+  if(p.nm&&SMASH_MSG[p.nm]&&!UC.on)showMsg(SMASH_MSG[p.nm]+' +'+Math.max(1,Math.round(d)),1100);else smashPop(f,d);if(from===P1)defTip(P1,'map',()=>'Launch them into cliffs, boulders or pillars for <b>extra damage</b>. The bigger it is, the more it hurts.',4200);
+}
+function smashPop(f,d){const el=$('smashPop');if(!el)return;_seV.copy(f.pos);_seV.y+=3.1;_seV.project(camera);if(_seV.z>1)return;
+  el.innerHTML='SMASH! <small>+'+Math.max(1,Math.round(d))+'</small>';el.style.left=Math.max(12,Math.min(88,(_seV.x*.5+.5)*100))+'%';el.style.top=Math.max(20,Math.min(75,(-_seV.y*.5+.5)*100))+'%';el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
 // a hard launch leans a little toward whatever is there to be hit: same speed, same distance
 function smashAim(f,vh){
   if(isFZ())return;const dx=f.vel.x/vh,dz=f.vel.z/vh,reach=vh/6+1.5;let best=null,bs=0;
@@ -9054,7 +9069,7 @@ class Fighter{
     // With high-tier forms a single super could erase a full health bar outright.
     // Cap any one hit at 55% of max HP so big forms hit hard but leave counterplay.
     dmg=Math.min(dmg,this.maxhp*0.55);
-    this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);bossFloor(this);if(SURV.on)survDealt(this,from,dmg);if(STY.on)styHit(this,from,dmg,fx);
+    if(from&&from!==this)this._by=from;this.hp=Math.max(0,this.hp-dmg);coachFloor(this);skyFloor(this);bossFloor(this);if(SURV.on)survDealt(this,from,dmg);if(STY.on)styHit(this,from,dmg,fx);
     if(isFZ())from.comboDmg=(from.combo>0?from.comboDmg:0)+dmg;
     else if(from&&from!==this)from.comboDmg=(from.combo>0?(from.comboDmg||0):0)+dmg;
     // EGO: a clean hit on Riala in Ego-Filled Zenith makes him stronger (a beam counts once)
